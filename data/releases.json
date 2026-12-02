@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": null,
+  "windowStart": null,
+  "windowEnd": null,
+  "source": "FindMeComics / Metron-derived solicitation listings; candidates require human verification",
+  "comics": [],
+  "errors": [],
+  "note": "Üres induló adatbázis. A GitHub Actions gyűjtő futása tölti fel a jelölteket."
+}
