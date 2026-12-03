@@ -294,9 +294,19 @@
         return item.cover_gallery;
       }
       if (item.cover_image) {
-        return [{ url: item.cover_image, fallback: item.cover_fallback || item.cover_image, label: "Cover A" }];
+        return [{
+          url: item.cover_image,
+          fallback: item.cover_fallback || item.cover_image,
+          proxy: item.cover_proxy || `https://wsrv.nl/?url=${encodeURIComponent(item.cover_image.replace(/^https?:\/\//, ""))}&w=480&output=webp`,
+          label: "Cover A"
+        }];
       }
       return [];
+    }
+
+    function wsrvFallback(url) {
+      if (!url || url.includes("wsrv.nl")) return "";
+      return `https://wsrv.nl/?url=${encodeURIComponent(url.replace(/^https?:\/\//, ""))}&w=480&output=webp`;
     }
 
     function handleCoverImgError(imgEl) {
@@ -304,6 +314,12 @@
       if (fb && imgEl.src !== fb) {
         imgEl.dataset.fallback = "";
         imgEl.src = fb;
+        return;
+      }
+      const px = imgEl.dataset.proxy || wsrvFallback(imgEl.src);
+      if (px && imgEl.src !== px) {
+        imgEl.dataset.proxy = "";
+        imgEl.src = px;
         return;
       }
       const btn = imgEl.closest("button");
@@ -542,8 +558,8 @@
                 ${gallery.slice(1, 9).map((g, gIdx) => `
                   <button type="button" data-lb-id="${item.id}" data-lb-idx="${gIdx + 1}" title="${g.label || `Variáns #${gIdx + 1}`}"
                     class="lb-trigger aspect-[2/3] rounded overflow-hidden border border-purple-500/45 bg-slate-950 hover:border-amber-400 hover:scale-105 transition">
-                    <img src="${g.url}" data-fallback="${g.fallback || ""}" loading="lazy" referrerpolicy="no-referrer"
-                      onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}else{this.closest('button').style.display='none';}"
+                    <img src="${g.url}" data-fallback="${g.fallback || ""}" data-proxy="${g.proxy || wsrvFallback(g.url)}" loading="lazy" referrerpolicy="no-referrer"
+                      onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else if(this.dataset.proxy && this.src!==this.dataset.proxy){const p=this.dataset.proxy;this.dataset.proxy='';this.src=p;}else{this.closest('button').style.display='none';}"
                       class="w-full h-full object-cover" />
                   </button>
                 `).join("")}
@@ -555,7 +571,7 @@
             ? `<div class="shrink-0">
                  <button type="button" data-lb-id="${item.id}" data-lb-idx="0" title="Borítók és variánsok nagyítása"
                     class="lb-trigger w-24 sm:w-28 aspect-[2/3] rounded-lg overflow-hidden border border-slate-700/80 bg-slate-950 block group relative shadow-md cursor-zoom-in">
-                   <img src="${primarySlide.url}" data-fallback="${primarySlide.fallback || ""}" alt="${item.title} cover" loading="lazy" referrerpolicy="no-referrer"
+                   <img src="${primarySlide.url}" data-fallback="${primarySlide.fallback || ""}" data-proxy="${primarySlide.proxy || wsrvFallback(primarySlide.url)}" alt="${item.title} cover" loading="lazy" referrerpolicy="no-referrer"
                         onerror="handleCoverImgError(this)"
                         class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                    <span class="absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-bold rounded bg-slate-950/85 text-amber-300 border border-slate-700/70">

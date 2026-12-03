@@ -32,7 +32,7 @@ from datetime import date, datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import List, Literal, Optional
-from urllib.parse import urljoin
+from urllib.parse import quote_plus, urljoin
 
 from google import genai
 from google.genai import types
@@ -80,21 +80,67 @@ MAX_DEEP_DIVE_CANDIDATES = int(os.getenv("PANELWATCH_MAX_DEEP_DIVES", "24"))
 
 IMAGE_EXT_RE = re.compile(r"\.(?:jpe?g|png|webp)(?:[?#].*)?$", re.IGNORECASE)
 
+PUBLISHER_DOMAINS = {
+    "image": "imagecomics.com",
+    "boom!": "boom-studios.com",
+    "boom": "boom-studios.com",
+    "dc": "dc.com",
+    "marvel": "marvel.com",
+    "dark horse": "darkhorse.com",
+    "idw": "idwpublishing.com",
+    "dynamite": "dynamite.com",
+    "oni press": "onipress.com",
+    "vault": "vaultcomics.com",
+    "mad cave": "madcavestudios.com",
+    "dstlry": "dstlry.co",
+}
+
 
 def next_lite_model() -> str:
     return next(_lite_cycle)
 
 
 def upgrade_wp_image_url(url: str) -> str:
-    """Strips WordPress resized thumbnail suffixes (e.g. -300x450.jpg -> .jpg) for HD covers."""
+    """Strips WordPress resized thumbnail suffixes (e.g. -300x450.jpg -> .jpg) and Photon resize params."""
     if not url:
         return ""
-    return re.sub(r"-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp)(?:[?#].*)?$)", "", url, flags=re.IGNORECASE)
+    cleaned = re.sub(r"[?&](?:resize|w|h|fit)=[^&]+", "", url)
+    cleaned = cleaned.rstrip("?&")
+    return re.sub(r"-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp)(?:[?#].*)?$)", "", cleaned, flags=re.IGNORECASE)
+
+
+def proxy_image_url(url: str) -> str:
+    """Returns a hotlink-safe, fast cached thumbnail URL via images.weserv.nl."""
+    if not url or not url.startswith("http"):
+        return ""
+    stripped = re.sub(r"^https?://", "", url)
+    return f"https://wsrv.nl/?url={quote_plus(stripped)}&w=480&output=webp"
+
+
+def verify_image_url_live(url: str, timeout: int = 8) -> bool:
+    """Verifies that a candidate cover URL actually returns HTTP 200 and an image content-type."""
+    if not url or not url.startswith("http"):
+        return False
+    try:
+        req = urllib.request.Request(url, headers=HEADERS, method="HEAD")
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            return resp.status == 200 and ("image/" in ctype or IMAGE_EXT_RE.search(url) is not None)
+    except Exception:
+        try:
+            req = urllib.request.Request(url, headers={**HEADERS, "Range": "bytes=0-1024"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                ctype = (resp.headers.get("Content-Type") or "").lower()
+                return resp.status in (200, 206) and "image/" in ctype
+        except Exception:
+            return False
 
 
 def sanitize_exact_foc_date(raw_foc: str) -> str:
-    """Accepts ONLY strict YYYY-MM-DD exact dates; rejects estimates or vague strings."""
-    val = (raw_foc or "").strip()
+    """Allows ONLY strict YYYY-MM-DD dates; strips any estimated or non-ISO strings."""
+    if not raw_foc:
+        return ""
+    val = raw_foc.strip()
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", val):
         return ""
     try:
@@ -477,113 +523,152 @@ class SkilledAnalystItem(BaseModel):
 
 class BatchSkilledAnalystResponse(BaseModel):
     evaluations: List[SkilledAnalystItem]
-
-
-# ==============================================================================
-# Stateful Memory & Post Content Cache
-# ==============================================================================
-
-
-def load_previous_state() -> dict[str, dict]:
-    if not OUT.exists():
-        return {}
-    try:
-        data = json.loads(OUT.read_text(encoding="utf-8"))
-        return {c["id"]: c for c in data.get("comics", []) if "id" in c}
-    except Exception:
-        return {}
-
-
-def load_post_cache() -> dict[str, dict]:
-    if not POST_CACHE_PATH.exists():
-        return {}
-    try:
-        return json.loads(POST_CACHE_PATH.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
-
-
-def save_post_cache(cache: dict[str, dict]) -> None:
-    POST_CACHE_PATH.parent.mkdir(exist_ok=True)
-    POST_CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
-
-
-def scout_solicitation_posts(
-    today: date, max_latest_posts: int = MAX_LATEST_POSTS
+def fetch_external_cover_gallery(
+    title: str, publisher: str, client: Optional[genai.Client] = None
 ) -> list[dict[str, str]]:
-    print(f"[Scout] Fetching latest posts from: {SOLICITATIONS_INDEX}")
-    discovered: dict[str, dict[str, str]] = {}
+    """
+    Multi-source cover & variant cover harvester:
+    1. Publisher official website search (Image, BOOM!, DC, Marvel, Dark Horse, IDW, Dynamite, etc.)
+    2. League of Comic Geeks & Previewsworld cover CDNs
+    3. Gemini Google Search grounding fallback for newly solicited #1 covers/variants
+    Every candidate image URL is verified live before being added.
+    """
+    clean_query = re.sub(r"\s+", " ", title).strip()
+    series_only = re.sub(r"#\s*1\b", "", clean_query).strip()
+    tokens = _series_tokens(title)
+    found: list[dict[str, str]] = []
+    seen: set[str] = set()
 
-    allowed_ym: set[tuple[int, int]] = set()
-    y, m = today.year, today.month
-    for _ in range(3):
-        allowed_ym.add((y, m))
-        m -= 1
-        if m < 1:
-            m = 12
-            y -= 1
+    def _try_add(raw_url: str, label_hint: str = "") -> None:
+        if not raw_url or not raw_url.startswith("http") or len(found) >= 8:
+            return
+        lower = raw_url.lower()
+        if any(
+            bad in lower
+            for bad in ("logo", "avatar", "icon", "banner", "favicon", "sprite", "placeholder", "default-cover", "no-image")
+        ):
+            return
+        hi = upgrade_wp_image_url(re.sub(r"-(?:small|medium)\.", "-large.", raw_url.strip()))
+        if hi.lower() in seen:
+            return
+        if not verify_image_url_live(hi):
+            if hi != raw_url and verify_image_url_live(raw_url):
+                hi = raw_url
+            else:
+                return
+        seen.add(hi.lower())
+        idx = len(found) + 1
+        label = (
+            label_hint
+            or ("Cover A (Main)" if idx == 1 else f"Cover {chr(64 + idx)}" if idx <= 8 else f"Variant #{idx}")
+        )
+        found.append(
+            {
+                "url": hi,
+                "fallback": proxy_image_url(hi),
+                "proxy": proxy_image_url(hi),
+                "label": label,
+            }
+        )
 
-    feed_pages = [
-        SOLICITATIONS_INDEX,
-        f"{SOLICITATIONS_INDEX}page/2/",
-        f"{SOLICITATIONS_INDEX}page/3/",
-    ]
-
-    for page_url in feed_pages:
+    # Source 1: Publisher official site WordPress / site search
+    pub_key = (publisher or "").strip().lower()
+    pub_domain = next((dom for k, dom in PUBLISHER_DOMAINS.items() if k in pub_key), "")
+    if pub_domain and len(series_only) >= 2:
         try:
-            html = fetch_url(page_url)
-            parser = PageParser(page_url)
-            parser.feed(html)
-            for link in parser.links:
-                href = urljoin(BASE_URL, link["href"]).split("#")[0].split("?")[0]
-                text = " ".join(link["text"].split())
-                if not href.startswith(BASE_URL):
-                    continue
-                if any(
-                    skip in href.lower()
-                    for skip in ("/category/", "/tag/", "/author/", "/page/", "/feed/", "/wp-")
-                ):
-                    continue
-                if "solicitation" not in href.lower() and "solicitation" not in text.lower():
-                    continue
+            pub_search_url = f"https://{pub_domain}/?s={quote_plus(series_only)}"
+            pub_html = fetch_url(pub_search_url, timeout=12)
+            pub_parser = PageParser(pub_search_url)
+            pub_parser.feed(pub_html)
+            # Follow first matching comic/news article link on publisher site if found
+            article_urls = []
+            for lnk in pub_parser.links:
+                href = urljoin(pub_search_url, lnk["href"])
+                ltext = (lnk["text"] + " " + href).lower()
+                if pub_domain in href and any(t in ltext for t in tokens):
+                    if href not in article_urls and href != pub_search_url:
+                        article_urls.append(href)
+            for art_url in article_urls[:2]:
+                try:
+                    art_html = fetch_url(art_url, timeout=12)
+                    art_parser = PageParser(art_url)
+                    art_parser.feed(art_html)
+                    for img in art_parser.images:
+                        hay = (img["src"] + " " + img.get("alt", "")).lower()
+                        if any(t in hay for t in tokens) or "cover" in hay or "cvr" in hay:
+                            _try_add(img["src"], img.get("alt", "")[:32])
+                except Exception:
+                    pass
+        except Exception:
+            pass
 
-                ym_match = re.search(r"/(\d{4})/(\d{2})/", href)
-                if not ym_match:
-                    continue
-                post_ym = (int(ym_match.group(1)), int(ym_match.group(2)))
-                if post_ym not in allowed_ym:
-                    continue
+    # Source 2: League of Comic Geeks & Previewsworld search
+    if len(found) < 4:
+        db_searches = [
+            (
+                f"https://leagueofcomicgeeks.com/search?keyword={quote_plus(clean_query)}",
+                r"https://[^\s\"'<>]+comicgeeks/comics/covers/[^\s\"'<>]+\.(?:jpe?g|png|webp)",
+            ),
+            (
+                f"https://www.previewsworld.com/Search?mode=A&q={quote_plus(clean_query)}",
+                r"https://[^\s\"'<>]+previewsworld\.com/SiteImage/MainImage/[^\s\"'<>]+",
+            ),
+        ]
+        for s_url, img_regex in db_searches:
+            if len(found) >= 6:
+                break
+            try:
+                html = fetch_url(s_url, timeout=12)
+                for m_url in re.findall(img_regex, html, re.IGNORECASE):
+                    _try_add(m_url)
+            except Exception:
+                pass
 
-                if href not in discovered:
-                    discovered[href] = {"url": href, "title": text or href}
-                elif text and len(text) > len(discovered[href]["title"]):
-                    discovered[href]["title"] = text
-        except Exception as exc:
-            print(f"[Scout] Skipping {page_url}: {exc}")
+    # Source 3: Gemini Google Search Grounding for official cover & variant URLs
+    if len(found) < 2 and client is not None:
+        try:
+            search_prompt = (
+                f"Find direct image URLs (.jpg, .png, or .webp) for the comic book cover and variant covers of "
+                f"'{clean_query}' published by {publisher} (check {pub_domain or 'the publisher website'}, "
+                f"League of Comic Geeks, Previewsworld, or Bleeding Cool solicitation galleries). "
+                f"Return ONLY a JSON list of direct image URLs, e.g. [\"https://...jpg\"]."
+            )
+            resp = call_gemini_resilient(
+                client,
+                model_candidates=[LITE_MODELS[0]],
+                min_pace_sec=1.5,
+                max_retries=1,
+                contents=search_prompt,
+                config=types.GenerateContentConfig(
+                    tools=[{"google_search": {}}],
+                    temperature=0.0,
+                ),
+            )
+            candidate_urls = re.findall(
+                r"https://[^\s\"'<>\]\)]+\.(?:jpe?g|png|webp)(?:\?[^\s\"'<>\]\)]*)?",
+                resp.text or "",
+                re.IGNORECASE,
+            )
+            for cu in candidate_urls[:10]:
+                _try_add(cu)
+        except Exception:
+            pass
 
-    sorted_posts = sorted(discovered.values(), key=lambda p: p["url"], reverse=True)
-    return sorted_posts[:max_latest_posts]
-
-
-def _series_tokens(title: str) -> list[str]:
-    """Builds normalized tokens including acronyms like 'O.Z.' -> ['oz']."""
-    no_num = re.sub(r"#\s*1\b", "", title).strip().lower()
-    collapsed = re.sub(r"\.(?=[a-z0-9])", "", no_num)
-    raw_tokens = re.findall(r"[a-z0-9]{2,}", collapsed)
-    stop = {"the", "and", "for", "new", "of", "in", "on", "to", "a", "an"}
-    tokens = [t for t in raw_tokens if t not in stop]
-    return tokens or raw_tokens
+    return found
 
 
 def match_cover_gallery(
-    debut: ExtractedDebut, parser: PageParser, clean_text: str = ""
+    debut: ExtractedDebut,
+    parser: PageParser,
+    clean_text: str = "",
+    client: Optional[genai.Client] = None,
 ) -> tuple[str, str, list[dict[str, str]]]:
     """
     Returns (primary_cover_url, fallback_cover_url, gallery_list) combining:
     1. Explicit image_indices & cover_images returned by the Extractor Agent
     2. Text-proximity [IMG_XXX] tags immediately surrounding the comic's title in clean_text
-       (catches distributor-coded filenames like DEC260123.jpg or BOOM_CVR_B.jpg!)
     3. Title-token matching across image alt/src
+    4. Multi-source publisher website + League of Comic Geeks + Google Search cover resolver
     """
     gallery: list[dict[str, str]] = []
     seen_urls: set[str] = set()
@@ -612,32 +697,14 @@ def match_cover_gallery(
             return
         seen_urls.add(key)
         lbl = _label_from_url_or_alt(orig, alt, len(gallery) + 1)
-        gallery.append({"url": hd, "fallback": orig, "label": lbl})
-
-    # 1. Exact image indices captured by Extractor Agent
-    for img_idx in sorted(set(debut.image_indices or [])):
-        entry = parser.images_by_idx.get(img_idx)
-        if entry:
-            _add_gallery_item(entry["src"], entry.get("alt", ""))
-
-    # 2. Direct URLs captured by Extractor Agent
-    if debut.cover_image:
-        _add_gallery_item(debut.cover_image)
-    for u in debut.cover_images or []:
-        _add_gallery_item(u)
-
-    # 3. Title-token matching across image alt/src (works when filenames contain series words)
-    tokens = _series_tokens(debut.title)
-    if tokens:
-        matched_imgs: list[dict[str, str]] = []
-        for img in parser.images:
-            hay_raw = f"{img.get('alt', '')} {img.get('src', '')}".lower()
-            hay = re.sub(r"\.(?=[a-z0-9])", "", hay_raw)
-            hits = sum(
-                1
-                for tok in tokens
-                if re.search(rf"(?<![a-z0-9]){re.escape(tok)}(?![a-z0-9])", hay)
-            )
+        gallery.append(
+            {
+                "url": hd,
+                "fallback": orig if orig != hd else proxy_image_url(hd),
+                "proxy": proxy_image_url(hd),
+                "label": lbl,
+            }
+        )
             needed = len(tokens) if len(tokens) <= 2 else max(2, len(tokens) - 1)
             if hits >= needed:
                 matched_imgs.append(img)
@@ -659,9 +726,17 @@ def match_cover_gallery(
                     entry = parser.images_by_idx.get(int(idx_str))
                     _add_gallery_item(url_str, entry.get("alt", "") if entry else "")
 
+    # 5. External publisher site + League of Comic Geeks + Google Search fallback
+    if len(gallery) <= 1:
+        ext_gallery = fetch_external_cover_gallery(debut.title, debut.publisher, client=client)
+        for item in ext_gallery:
+            if item["url"].lower() not in seen_urls:
+                seen_urls.add(item["url"].lower())
+                gallery.append(item)
+
     gallery = gallery[:10]
     if gallery:
-        return gallery[0]["url"], gallery[0]["fallback"], gallery
+        return gallery[0]["url"], gallery[0].get("fallback", gallery[0]["url"]), gallery
     return "", "", []
 
 
@@ -989,12 +1064,12 @@ def main() -> None:
         content_hash = hashlib.sha256(clean_text.encode("utf-8")).hexdigest()
 
         cached_entry = post_cache.get(post_url)
-        if cached_entry and cached_entry.get("sha256") == content_hash and cached_entry.get("schema") == 32:
+        if cached_entry and cached_entry.get("sha256") == content_hash and cached_entry.get("schema") == 34:
             cache_hits += 1
             cached_debuts = [ExtractedDebut.model_validate(d) for d in cached_entry.get("debuts", [])]
             print(f"[Extractor {idx}/{len(posts)}] CACHE HIT ({len(cached_debuts)} #1s): {post_title}")
             for d in cached_debuts:
-                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser, clean_text)
+                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser, clean_text, client=client)
                 d.foc_date = sanitize_exact_foc_date(d.foc_date)
                 extracted_items.append((d, post_url, primary_cov, fallback_cov, gallery))
             continue
@@ -1013,11 +1088,11 @@ def main() -> None:
                 f"  -> Found {len(debuts)} #1 candidates ({len(parser.images)} cover images detected)"
             )
             for d in debuts:
-                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser, clean_text)
+                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser, clean_text, client=client)
                 extracted_items.append((d, post_url, primary_cov, fallback_cov, gallery))
 
             post_cache[post_url] = {
-                "schema": 32,
+                "schema": 34,
                 "sha256": content_hash,
                 "updated_at": today.isoformat(),
                 "debuts": [d.model_dump() for d in debuts],
@@ -1065,12 +1140,19 @@ def main() -> None:
 
         if recently_analyzed and prev:
             reused_count += 1
+            existing_gallery = prev.get("cover_gallery") or []
+            if len(existing_gallery) <= 1 and len(gallery) <= 1:
+                ext_gal = fetch_external_cover_gallery(debut.title, debut.publisher, client=client)
+                if ext_gal:
+                    primary_cov = ext_gal[0]["url"]
+                    fallback_cov = ext_gal[0].get("fallback", primary_cov)
+                    existing_gallery = ext_gal
             all_comics[cid] = {
                 **prev,
                 "foc_date": debut.foc_date or sanitize_exact_foc_date(prev.get("foc_date", "")),
                 "cover_image": primary_cov or prev.get("cover_image", ""),
                 "cover_fallback": fallback_cov or prev.get("cover_fallback", ""),
-                "cover_gallery": gallery or prev.get("cover_gallery", []),
+                "cover_gallery": gallery or existing_gallery,
                 "suggested_variants": prev.get("suggested_variants") or debut.suggested_variants,
                 "times_seen": prev.get("times_seen", 1) + 1,
                 "hype_delta": 0,
