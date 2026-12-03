@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T17:16:36+0100",
+  "updatedAt": "2026-12-03T17:24:13+0100",
   "windowStart": "2026-12-03",
   "windowEnd": "2027-02-28",
   "source": "ComicReleases.com Solicitations + Pure Deterministic Extractor + Gemini Frontier Agent v3.5",
   "candidateCount": 42,
   "deepDivedCount": 0,
-  "reusedFromMemoryCount": 39,
+  "reusedFromMemoryCount": 42,
   "postCacheHits": 22,
   "errors": [],
   "focWarnDays": 7,
@@ -53,9 +53,14 @@
       "covers": "STEPHEN MOONEY; GIUSEPPE CAMUNCOLI; JORGE FORNÉS (1:25); ÁTHILA FABBIO; STEPHEN MOONEY (VIRGIN, 1:50)",
       "ratio": "1:25, 1:50",
       "suggested_variants": [
+        "Cover E: STEPHEN MOONEY (VIRGIN, 1:50)",
+        "Cover C: JORGE FORNÉS (1:25)"
+      ],
+      "variant_candidates": [
         "Cover C: JORGE FORNÉS (1:25)",
         "Cover E: STEPHEN MOONEY (VIRGIN, 1:50)",
-        "Cover B: GIUSEPPE CAMUNCOLI"
+        "Cover B: GIUSEPPE CAMUNCOLI",
+        "Cover D: ÁTHILA FABBIO"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -78,7 +83,7 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/SMNOIR2027001_Fornes-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FSMNOIR2027001_Fornes.webp&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": false
+          "is_recommended": true
         }
       ],
       "hype": 8,
@@ -118,9 +123,15 @@
       "covers": "JUAN FERREYRA",
       "ratio": "1:25, 1:50, 1:100",
       "suggested_variants": [
+        "CVR J 1:50 HAYDEN SHERMAN CARD STOCK VAR",
+        "CVR I 1:25 RAFAEL ALBUQUERQUE CARD STOCK VAR"
+      ],
+      "variant_candidates": [
         "CVR J INC 1:50 HAYDEN SHERMAN CARD STOCK VAR",
         "CVR I INC 1:25 RAFAEL ALBUQUERQUE CARD STOCK VAR",
-        "CVR B STANLEY ARTGERM LAU CARD STOCK VAR"
+        "CVR B STANLEY ARTGERM LAU CARD STOCK VAR",
+        "CVR E HAYDEN SHERMAN CARD STOCK VAR",
+        "CVR F KYUYONG EOM GLOW-IN-THE-DARK VAR"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -143,28 +154,28 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-DAN_MORA_BLIND_BAG_COLOR-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-Cv1-DAN_MORA_BLIND_BAG_COLOR.webp&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-DAN_MORA_BLIND_BAG_GOLD-mock-up-only.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-DAN_MORA_BLIND_BAG_GOLD-mock-up-only-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-Cv1-DAN_MORA_BLIND_BAG_GOLD-mock-up-only.webp&w=480&output=webp",
           "label": "Variant #2",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-DAN_MORA_BLIND_BAG_SILVER-mock-up-only.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-DAN_MORA_BLIND_BAG_SILVER-mock-up-only-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-Cv1-DAN_MORA_BLIND_BAG_SILVER-mock-up-only.webp&w=480&output=webp",
           "label": "Variant #3",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-OTO-Kyu-Yong-Eom.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-OTO-Kyu-Yong-Eom-200x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-Cv1-OTO-Kyu-Yong-Eom.webp&w=480&output=webp",
           "label": "Variant #4",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/absolute-justice-1-rafael-albuquerque-1-in-25.webp",
@@ -211,9 +222,14 @@
       "covers": "DIEGO OLORTEGUI",
       "ratio": "1:25",
       "suggested_variants": [
+        "CVR H 1:25 BRUNO REDONDO CARD STOCK VAR"
+      ],
+      "variant_candidates": [
         "CVR H INC 1:25 BRUNO REDONDO CARD STOCK VAR",
         "FACSIMILE EDITION CVR B JASON GEYER & ALEX SAVIUK SUPER POWERS ACTION FIGURE CARD STOCK VAR",
-        "CVR B SANFORD GREENE CARD STOCK VAR"
+        "CVR B SANFORD GREENE CARD STOCK VAR",
+        "CVR C TOKITOKORO CARD STOCK VAR",
+        "CVR D JAVIER RODRIGUEZ NEXT LEVEL CARD STOCK VAR"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -236,7 +252,7 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_GreeneVariant-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FStatic-1_GreeneVariant.webp&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_RedondoVariant.webp",
@@ -250,7 +266,7 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_TokiVariant-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FStatic-1_TokiVariant.webp&w=480&output=webp",
           "label": "Variant #3",
-          "is_recommended": true
+          "is_recommended": false
         }
       ],
       "hype": 7,
@@ -290,9 +306,13 @@
       "covers": "JAVIER RODRÍGUEZ",
       "ratio": "1:25",
       "suggested_variants": [
+        "CVR G 1:25 STIPAN MORIAN CARD STOCK VAR"
+      ],
+      "variant_candidates": [
         "CVR G INC 1:25 STIPAN MORIAN CARD STOCK VAR",
         "CVR B JORGE JIMENEZ CARD STOCK VAR",
-        "CVR C CHIS SAMNEE CARD STOCK VAR"
+        "CVR C CHIS SAMNEE CARD STOCK VAR",
+        "CVR D JAVIER RODRIGUEZ NEXT LEVEL CARD STOCK VAR"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -315,21 +335,21 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Batman-Shadow-of-the-Bat-1-Javier-Rodriguez-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FBatman-Shadow-of-the-Bat-1-Javier-Rodriguez.webp&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Batman-Shadow-of-the-Bat_01_OTO_1_Jimenez.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Batman-Shadow-of-the-Bat_01_OTO_1_Jimenez-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FBatman-Shadow-of-the-Bat_01_OTO_1_Jimenez.webp&w=480&output=webp",
           "label": "Variant #2",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Batman-Shadow-of-the-Bat_01_OTO_2_Samnee.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Batman-Shadow-of-the-Bat_01_OTO_2_Samnee-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FBatman-Shadow-of-the-Bat_01_OTO_2_Samnee.webp&w=480&output=webp",
           "label": "Variant #3",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Batman-Shadow-of-the-Bat_01_1in25_Morian.webp",
@@ -376,9 +396,13 @@
       "covers": "RICCARDO FEDERICI",
       "ratio": "1:25",
       "suggested_variants": [
+        "CVR G 1:25 MIKE PERKINS CARD STOCK VAR"
+      ],
+      "variant_candidates": [
         "CVR G INC 1:25 MIKE PERKINS CARD STOCK VAR",
         "CVR B BRIAN BOLLAND CARD STOCK VAR",
-        "CVR C FRANK CHO CARD STOCK VAR"
+        "CVR C FRANK CHO CARD STOCK VAR",
+        "CVR D JAVIER FERNANDEZ NEXT LEVEL CARD STOCK VAR"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -401,21 +425,21 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Swamp-Thing-1-Javier-Rodriguez-variant-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FSwamp-Thing-1-Javier-Rodriguez-variant.webp&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Swamp-Thing-OTO-Bolland.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Swamp-Thing-OTO-Bolland-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FSwamp-Thing-OTO-Bolland.webp&w=480&output=webp",
           "label": "Variant #2",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Swamp-Thing-OTO-Cho.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Swamp-Thing-OTO-Cho-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FSwamp-Thing-OTO-Cho.webp&w=480&output=webp",
           "label": "Variant #3",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Swamp-Thing-1in25-Perkins.webp",
@@ -462,6 +486,9 @@
       "covers": "CHRISTIAN DUCE",
       "ratio": "1:25",
       "suggested_variants": [
+        "CVR F 1:25 GABRIEL HARDMAN CARD STOCK VAR"
+      ],
+      "variant_candidates": [
         "CVR F INC 1:25 GABRIEL HARDMAN CARD STOCK VAR",
         "CVR B DON AGUILLO CARD STOCK VAR",
         "CVR C DAN MORA CARD STOCK VAR"
@@ -487,7 +514,7 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/JL-vs-Godzilla-vs-Kong-III-1-Aguillo-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FJL-vs-Godzilla-vs-Kong-III-1-Aguillo.webp&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/JL-vs-Godzilla-vs-Kong-III-1-Hardman.webp",
@@ -501,7 +528,7 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/JL-vs-Godzilla-vs-Kong-III-1-Mora-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FJL-vs-Godzilla-vs-Kong-III-1-Mora.webp&w=480&output=webp",
           "label": "Variant #3",
-          "is_recommended": true
+          "is_recommended": false
         }
       ],
       "hype": 7,
@@ -541,9 +568,15 @@
       "covers": "NIC KLEIN; MARTÍN CÓCCOLO; LEINIL FRANCIS YU (CONNECTING); STEVE RUDE (1:25); ALESSANDRO CAPPUCCIO (FOIL); NIC KLEIN (VIRGIN 1:100)",
       "ratio": "1:25, 1:100",
       "suggested_variants": [
+        "Cover F: NIC KLEIN (VIRGIN 1:100)",
+        "Cover D: STEVE RUDE (1:25)"
+      ],
+      "variant_candidates": [
         "Cover D: STEVE RUDE (1:25)",
         "Cover F: NIC KLEIN (VIRGIN 1:100)",
-        "Cover B: MARTÍN CÓCCOLO"
+        "Cover B: MARTÍN CÓCCOLO",
+        "Cover C: LEINIL FRANCIS YU (CONNECTING)",
+        "Cover E: ALESSANDRO CAPPUCCIO (FOIL)"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -620,9 +653,15 @@
       "covers": "ANDREA SORRENTINO; ALEX MALEEV; JEROME OPEÑA (1:25); NETHO DIAZ; ALEX MALEEV (VIRGIN, 1:100); ANDREA SORRENTINO (FOIL)",
       "ratio": "1:25, 1:100",
       "suggested_variants": [
+        "Cover E: ALEX MALEEV (VIRGIN, 1:100)",
+        "Cover C: JEROME OPEÑA (1:25)"
+      ],
+      "variant_candidates": [
         "Cover C: JEROME OPEÑA (1:25)",
         "Cover E: ALEX MALEEV (VIRGIN, 1:100)",
-        "Cover B: ALEX MALEEV"
+        "Cover B: ALEX MALEEV",
+        "Cover D: NETHO DIAZ",
+        "Cover F: ANDREA SORRENTINO (FOIL)"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -652,14 +691,14 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_MaleevVar-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FMAGENDOD2026001_MaleevVar.webp&w=480&output=webp",
           "label": "Variant #2",
-          "is_recommended": false
+          "is_recommended": true
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_OPENA_VAR.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_OPENA_VAR-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FMAGENDOD2026001_OPENA_VAR.webp&w=480&output=webp",
           "label": "Variant #3",
-          "is_recommended": false
+          "is_recommended": true
         }
       ],
       "hype": 7,
@@ -699,9 +738,15 @@
       "covers": "KAARE ANDREWS; WES CRAIG; MARK BROOKS (ANGELIC); ALEXANDER LOZANO (1:25); PERE PÉREZ; MARK BROOKS (VIRGIN 1:100)",
       "ratio": "1:25, 1:100",
       "suggested_variants": [
+        "Cover F: MARK BROOKS (VIRGIN 1:100)",
+        "Cover D: ALEXANDER LOZANO (1:25)"
+      ],
+      "variant_candidates": [
         "Cover D: ALEXANDER LOZANO (1:25)",
         "Cover F: MARK BROOKS (VIRGIN 1:100)",
-        "Cover B: WES CRAIG"
+        "Cover B: WES CRAIG",
+        "Cover C: MARK BROOKS (ANGELIC)",
+        "Cover E: PERE PÉREZ"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -764,9 +809,14 @@
       "covers": "KEN LASHLEY; BRYAN HITCH; TBA (1:25); TBA; TBA (1:50 VIRGIN)",
       "ratio": "1:25, 1:50",
       "suggested_variants": [
+        "Cover E: TBA (1:50 VIRGIN)",
+        "Cover C: TBA (1:25)"
+      ],
+      "variant_candidates": [
         "Cover C: TBA (1:25)",
         "Cover E: TBA (1:50 VIRGIN)",
-        "Cover B: BRYAN HITCH"
+        "Cover B: BRYAN HITCH",
+        "Cover D: TBA"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -821,7 +871,8 @@
       "artist": "Elisabetta D’Amico and Vincenzo Carratù",
       "covers": "Gerald Parel",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "Scott Fischer, Angela Wu, Tyler Walpole, and Character Creation"
       ],
       "scarcity_tier": "Közepes példányszám",
@@ -906,9 +957,15 @@
       "covers": "TAURIN CLARKE; OLIVIER COIPEL; JEROME OPENA (1:25); SIMONE DI MEO (THWIP!); JUSTIN MASON; OLIVIER COIPEL (VIRGIN 1:50)",
       "ratio": "1:25, 1:50",
       "suggested_variants": [
+        "Cover F: OLIVIER COIPEL (VIRGIN 1:50)",
+        "Cover C: JEROME OPENA (1:25)"
+      ],
+      "variant_candidates": [
         "Cover C: JEROME OPENA (1:25)",
         "Cover F: OLIVIER COIPEL (VIRGIN 1:50)",
-        "Cover B: OLIVIER COIPEL"
+        "Cover B: OLIVIER COIPEL",
+        "Cover D: SIMONE DI MEO (THWIP!)",
+        "Cover E: JUSTIN MASON"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -938,7 +995,7 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_Coipel-194x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FSPIDERPUNK2027001_Coipel.jpg&w=480&output=webp",
           "label": "Variant #2",
-          "is_recommended": false
+          "is_recommended": true
         }
       ],
       "hype": 7,
@@ -978,9 +1035,14 @@
       "covers": "PHIL NOTO; ROD REIS (STAR WARS: AHSOKA SEASON 2 PREVIEW); TAKASHI OKAZAKI (1:25); KEN LASHLEY; KEN LASHLEY (VIRGIN, 1:50)",
       "ratio": "1:25, 1:50",
       "suggested_variants": [
+        "Cover E: KEN LASHLEY (VIRGIN, 1:50)",
+        "Cover C: TAKASHI OKAZAKI (1:25)"
+      ],
+      "variant_candidates": [
         "Cover C: TAKASHI OKAZAKI (1:25)",
         "Cover E: KEN LASHLEY (VIRGIN, 1:50)",
-        "Cover B: ROD REIS (STAR WARS: AHSOKA SEASON 2 PREVIEW)"
+        "Cover B: ROD REIS (STAR WARS: AHSOKA SEASON 2 PREVIEW)",
+        "Cover D: KEN LASHLEY"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -1036,9 +1098,17 @@
       "covers": "Dustin Weaver",
       "ratio": "1:10, 1:20, 1:50",
       "suggested_variants": [
+        "COVER H KELLEY JONES 1:50 VAR",
+        "COVER G JEFFREY ALAN LOVE 1:20 VAR",
+        "COVER F DUSTIN WEAVER CHARACTER DESIGN 1:10 VAR"
+      ],
+      "variant_candidates": [
         "COVER H KELLEY JONES 1:50 VAR [1:50]",
         "COVER G JEFFREY ALAN LOVE 1:20 VAR [1:20]",
-        "COVER F DUSTIN WEAVER CHARACTER DESIGN 1:10 VAR [1:10]"
+        "COVER F DUSTIN WEAVER CHARACTER DESIGN 1:10 VAR [1:10]",
+        "COVER B ELIA BONETTI VAR",
+        "COVER C SEBASTIÁN CABROL VAR",
+        "COVER D BLANK SKETCH VAR"
       ],
       "scarcity_tier": "Alacsony/közepes indie példányszám",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -1128,7 +1198,8 @@
       "artist": "HANNAH TEMPLER and BRANDT&STEIN",
       "covers": "HANNAH TEMPLER and BRANDT&STEIN",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "Variant"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
@@ -1152,21 +1223,21 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/FANATIC_1_OTO_Malavia-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FFANATIC_1_OTO_Malavia.webp&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/FANATIC_1_OTO_McKelvie.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/FANATIC_1_OTO_McKelvie-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FFANATIC_1_OTO_McKelvie.webp&w=480&output=webp",
           "label": "Variant #2",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Fanatic_1_OTO3_Lusky.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Fanatic_1_OTO3_Lusky-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FFanatic_1_OTO3_Lusky.webp&w=480&output=webp",
           "label": "Variant #3",
-          "is_recommended": true
+          "is_recommended": false
         }
       ],
       "hype": 7,
@@ -1205,7 +1276,8 @@
       "artist": "MICO SUAYAN and JASON BADOWER",
       "covers": "MARTIN SIMMONDS",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "CVR B JAY ANACLETO VAR",
         "CVR C RILEY ROSSMO VAR"
       ],
@@ -1230,14 +1302,14 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Joker-Harley-Malicious-Intent-1-Rossmo-236x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FJoker-Harley-Malicious-Intent-1-Rossmo.webp&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Joker-Harley-MaliciousIntent-1-Analecto.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Joker-Harley-MaliciousIntent-1-Analecto-236x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FJoker-Harley-MaliciousIntent-1-Analecto.webp&w=480&output=webp",
           "label": "Variant #2",
-          "is_recommended": true
+          "is_recommended": false
         }
       ],
       "hype": 7,
@@ -1276,7 +1348,8 @@
       "artist": "KYLE HOTZ",
       "covers": "KYLE HOTZ",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "CVR B BJORN BARENDS CARD STOCK VAR",
         "CVR C STEVE BEACH CARD STOCK VAR",
         "CVR D ASHLEY WOOD CARD STOCK VAR"
@@ -1302,21 +1375,21 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/Green-Lantern-Doomed-Cosmos-1-OTO-Barends-195x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FGreen-Lantern-Doomed-Cosmos-1-OTO-Barends.jpg&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/Green-Lantern-Doomed-Cosmos-1-OTO-Beach.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/Green-Lantern-Doomed-Cosmos-1-OTO-Beach-202x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FGreen-Lantern-Doomed-Cosmos-1-OTO-Beach.jpg&w=480&output=webp",
           "label": "Variant #2",
-          "is_recommended": true
+          "is_recommended": false
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/Green-Lantern-Doomed-Cosmos-1-OTO-Wood.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/Green-Lantern-Doomed-Cosmos-1-OTO-Wood-198x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FGreen-Lantern-Doomed-Cosmos-1-OTO-Wood.jpg&w=480&output=webp",
           "label": "Variant #3",
-          "is_recommended": true
+          "is_recommended": false
         }
       ],
       "hype": 7,
@@ -1355,7 +1428,8 @@
       "artist": "LUCAS WERNECK & ALESSANDRO CAPPUCCIO",
       "covers": "ALESSANDRO CAPPUCCIO; MARK CHIARELLO",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "Cover B: MARK CHIARELLO"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
@@ -1419,6 +1493,9 @@
       "covers": "Nathan Wells",
       "ratio": "1:10, 1:25, 1:50",
       "suggested_variants": [
+        "Incentive 1:50 variáns"
+      ],
+      "variant_candidates": [
         "Dressed, Andrade, Design, Glow in the Dark, Full Art, Wells, Full Art, TBA, Full Art, Horvath, and Dressed, TBA"
       ],
       "scarcity_tier": "Alacsony/közepes indie példányszám",
@@ -1510,6 +1587,9 @@
       "covers": "Jenny Frison",
       "ratio": "1:10, 1:25",
       "suggested_variants": [
+        "Incentive 1:25 variáns"
+      ],
+      "variant_candidates": [
         "Dressed, Mooneyham, Full Art, House, and Full Art, Frison"
       ],
       "scarcity_tier": "Alacsony/közepes indie példányszám",
@@ -1594,6 +1674,9 @@
       "covers": "Fero Pe",
       "ratio": "1:10",
       "suggested_variants": [
+        "Incentive 1:10 variáns"
+      ],
+      "variant_candidates": [
         "Bratukhin, Tunica Classic Comic Homage"
       ],
       "scarcity_tier": "Közepes példányszám",
@@ -1664,6 +1747,9 @@
       "covers": "Soo Lee",
       "ratio": "1:10, 1:25, 1:50, 1:100",
       "suggested_variants": [
+        "Incentive 1:100 variáns"
+      ],
+      "variant_candidates": [
         "Sakai, Ito, Pe, Currey, Sketch Variant, Sakai, Ito Full Art, Godtail, and Tokitokoro"
       ],
       "scarcity_tier": "Közepes példányszám",
@@ -1754,7 +1840,8 @@
       "artist": "Hernán González",
       "covers": "Jacob Phillips",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "Andrea Sorrentino, Samuel Araya, Hernán González, and Andrea Sorrentino"
       ],
       "scarcity_tier": "Alacsony/közepes indie példányszám",
@@ -1831,7 +1918,8 @@
       "artist": "Pablo Collar",
       "covers": "Paulina Ganucheau",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "Rian Gonzalez, Valentine Smith, Danica Brine, and Rian Gonzalez"
       ],
       "scarcity_tier": "Alacsony/közepes indie példányszám",
@@ -1916,9 +2004,14 @@
       "covers": "Tyler Crook",
       "ratio": "1:20",
       "suggested_variants": [
+        "COVER F NOAH BAILEY 1:20 VAR"
+      ],
+      "variant_candidates": [
         "COVER F NOAH BAILEY 1:20 VAR [1:20]",
         "COVER B EMILY SCHNALL VAR",
-        "COVER C ANAND RK VAR"
+        "COVER C ANAND RK VAR",
+        "COVER D BLANK SKETCH VAR",
+        "COVER E TYLER CROOK SILVER FOIL VAR"
       ],
       "scarcity_tier": "Alacsony/közepes indie példányszám",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -2008,7 +2101,8 @@
       "artist": "Giorgia Sposito",
       "covers": "A.L. Kaplan",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "Yoshi Yoshitani, Lily McDonnell, Yuko Shimizu, W. Scott Forbes, Yuko Shimizu, and Sweeney Boo"
       ],
       "scarcity_tier": "Alacsony/közepes indie példányszám",
@@ -2071,7 +2165,8 @@
       "artist": "Tom Derenick",
       "covers": "Mike Perkins",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "Miguel Mercado, Tom Derenick, Gabriel Hardman, and Miguel Mercado"
       ],
       "scarcity_tier": "Alacsony/közepes indie példányszám",
@@ -2163,6 +2258,9 @@
       "covers": "Nathan Gooden",
       "ratio": "1:10, 1:15, 1:20",
       "suggested_variants": [
+        "Incentive 1:20 variáns"
+      ],
+      "variant_candidates": [
         "Yoshi Yoshitani, Todd Beats, Brett Bean, Katie Cook, Riley Rossmo, Tyler Walpole, Tony Moy, Clayton Crain, Frank Cho, Ryan Ottley, Doug Mahnke, Brett Bean, Luciano Fleitas, and Trish Forstner"
       ],
       "scarcity_tier": "Alacsony/közepes indie példányszám",
@@ -2225,7 +2323,8 @@
       "artist": "Maurizio Rosenzweig",
       "covers": "Maurizio Rosenzweig",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "Chloe Brailsford, Kerbcrawlerghost, Aklia Gabriel, Zawayuki, Marco Ferrari, and Blank Sketch"
       ],
       "scarcity_tier": "Alacsony/közepes indie példányszám",
@@ -2317,6 +2416,9 @@
       "covers": "Matt Emmons and Giovanna Niro",
       "ratio": "1:25, 1:50, 1:100",
       "suggested_variants": [
+        "Incentive 1:100 variáns"
+      ],
+      "variant_candidates": [
         "Ladrönn, Tom Whalen, Juni Ba, Luke Preece, Arist Deyn, and Blank Sketch"
       ],
       "scarcity_tier": "Alacsony/közepes indie példányszám",
@@ -2407,7 +2509,8 @@
       "artist": "Ben Stenbeck, Dave Stewart, and Clem Robins",
       "covers": "Ben Stenbeck",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "Mike Mignola"
       ],
       "scarcity_tier": "Közepes példányszám",
@@ -2470,7 +2573,8 @@
       "artist": "Stan Sakai, Stan Sakai, and HiFi",
       "covers": "Stan Sakai",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "Michael Avon Oeming and Ben Bishop"
       ],
       "scarcity_tier": "Közepes példányszám",
@@ -2562,6 +2666,9 @@
       "covers": "Andrea Scalmazzi",
       "ratio": "1:25",
       "suggested_variants": [
+        "Incentive 1:25 variáns"
+      ],
+      "variant_candidates": [
         "Vilchez Movie Marquee Variant Set, Currey, Vilchez Movie Marquee Full Art Set, and Francavilla"
       ],
       "scarcity_tier": "Közepes példányszám",
@@ -2646,6 +2753,9 @@
       "covers": "Bob Q",
       "ratio": "1:10",
       "suggested_variants": [
+        "Incentive 1:10 variáns"
+      ],
+      "variant_candidates": [
         "Bivens, Catalan, and Baldeon"
       ],
       "scarcity_tier": "Közepes példányszám",
@@ -2716,6 +2826,9 @@
       "covers": "Claire Roe",
       "ratio": "1:10",
       "suggested_variants": [
+        "COVER C NICK DERINGTON 1:10"
+      ],
+      "variant_candidates": [
         "COVER C NICK DERINGTON 1:10 [1:10]",
         "COVER B SAM WOLFE CONNELLY"
       ],
@@ -2787,6 +2900,9 @@
       "covers": "David Rubín",
       "ratio": "1:10",
       "suggested_variants": [
+        "COVER C J. GONZO 1:10"
+      ],
+      "variant_candidates": [
         "COVER C J. GONZO 1:10 [1:10]",
         "COVER B GILBERT HERNANDEZ"
       ],
@@ -2857,7 +2973,8 @@
       "artist": "Roman Dirge",
       "covers": "Roman Dirge",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "Kit Wallis and Kit Wallis"
       ],
       "scarcity_tier": "Közepes példányszám",
@@ -2948,9 +3065,8 @@
       "artist": "Jésus Merino",
       "covers": "Jésus Merino",
       "ratio": "",
-      "suggested_variants": [
-        "Cover A (Alap borító)"
-      ],
+      "suggested_variants": [],
+      "variant_candidates": [],
       "scarcity_tier": "Közepes példányszám",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
       "skills_triggered": [
@@ -3004,7 +3120,8 @@
       "artist": "Dave Stewart and Mike Norton",
       "covers": "Mike Norton",
       "ratio": "",
-      "suggested_variants": [
+      "suggested_variants": [],
+      "variant_candidates": [
         "CVR B"
       ],
       "scarcity_tier": "Közepes példányszám",
@@ -3068,6 +3185,9 @@
       "covers": "Bowen McCurdy",
       "ratio": "1:25",
       "suggested_variants": [
+        "Incentive 1:25 variáns"
+      ],
+      "variant_candidates": [
         "Laia Lopez, Gretel Lusky, Paulina Ganucheau, and Blank Sketch"
       ],
       "scarcity_tier": "Közepes példányszám",
@@ -3152,6 +3272,9 @@
       "covers": "David Mack",
       "ratio": "1:15",
       "suggested_variants": [
+        "Incentive 1:15 variáns"
+      ],
+      "variant_candidates": [
         "Ito, Angela Wu, and Angela Wu"
       ],
       "scarcity_tier": "Közepes példányszám",
@@ -3229,6 +3352,9 @@
       "covers": "Marika Cresta",
       "ratio": "1:10",
       "suggested_variants": [
+        "COVER C ANDREW K. CURREY 1:10"
+      ],
+      "variant_candidates": [
         "COVER C ANDREW K. CURREY 1:10 [1:10]",
         "COVER B JOËLLE JONES"
       ],

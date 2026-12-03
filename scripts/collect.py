@@ -20,6 +20,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 import urllib.request
 import urllib.error
 import xml.etree.ElementTree as ET
@@ -463,6 +464,83 @@ def _post_json(url: str, payload: dict[str, Any]) -> None:
         resp.read()
 
 
+_RATIO_N_RE = re.compile(r"\b1\s*:\s*(\d{2,4})\b")
+_NAME_STOPWORDS = {
+    "cover", "cvr", "var", "variant", "card", "stock", "virgin", "foil", "inc", "incentive",
+    "blank", "sketch", "full", "art", "connecting", "homage", "edition", "the", "and", "glow",
+    "dark", "black", "white", "ltd", "limited", "copy", "main",
+}
+MAX_RECOMMENDED_VARIANTS = 3
+
+
+def _ratio_n(label: str) -> int:
+    m = _RATIO_N_RE.search(label or "")
+    return int(m.group(1)) if m else 0
+
+
+def _clean_variant_label(label: str) -> str:
+    label = re.sub(r"\s*\[1:\d+\]\s*$", "", label or "")  # 'COVER H ... 1:50 VAR [1:50]'
+    label = re.sub(r"\bINC\s+(?=1:)", "", label)
+    return " ".join(label.split()).strip(" ,;")
+
+
+def _is_junk_variant(label: str) -> bool:
+    """Generic placeholders, bare cover letters, plain artist lists and reprints are not recommendations."""
+    low = (label or "").lower().strip()
+    return (
+        len(low) < 4
+        or low in {"variant", "variants", "cover a (alap borító)"}
+        or bool(re.fullmatch(r"(?:cvr|cover)\s+[a-z]", low))
+        or bool(re.match(r"(?:cvr|cover)\s+a\b", low))
+        or "facsimile" in low
+        or (" and " in low and not _RATIO_N_RE.search(low))  # "Ito, Angela Wu, and Angela Wu"
+    )
+
+
+def recommend_variants(comic: dict[str, Any]) -> list[str]:
+    """
+    Only real recommendations: the scarcest incentive-ratio covers (rarest first). An AI
+    analyst's picks are kept when the issue was AI-analyzed. If the ratios are known but no
+    ratio cover is named, the rarest ratio is recommended generically. Otherwise nothing.
+    """
+    candidates = list(dict.fromkeys(
+        _clean_variant_label(v)
+        for v in (comic.get("variant_candidates") or []) + (comic.get("suggested_variants") or [])
+        if v
+    ))
+    candidates = [v for v in candidates if not _is_junk_variant(v)]
+    ratio_covers = sorted((v for v in candidates if _ratio_n(v) >= 10), key=_ratio_n, reverse=True)
+    if comic.get("verification_status") == "skilled_agent_analyzed":
+        ai_picks = [
+            _clean_variant_label(v) for v in (comic.get("suggested_variants") or [])
+            if v and not _is_junk_variant(_clean_variant_label(v))
+        ]
+        picks = list(dict.fromkeys(ai_picks + ratio_covers))
+    else:
+        picks = ratio_covers
+    if not picks and comic.get("ratio"):
+        rarest = max((_ratio_n(r) for r in str(comic["ratio"]).split(",")), default=0)
+        if rarest >= 10:
+            picks = [f"Incentive 1:{rarest} variáns"]
+    return picks[:MAX_RECOMMENDED_VARIANTS]
+
+
+def mark_recommended_images(gallery: list[dict[str, Any]], recommended: list[str]) -> list[dict[str, Any]]:
+    """Flags gallery images whose file name / label matches an artist of a recommended variant."""
+    def _fold(text: str) -> str:  # 'FORNÉS' -> 'fornes', to match image file names
+        return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+
+    tokens: set[str] = set()
+    for label in recommended:
+        for tok in re.findall(r"[a-z]{4,}", _fold(label)):
+            if tok not in _NAME_STOPWORDS:
+                tokens.add(tok)
+    for idx, g in enumerate(gallery or []):
+        hay = _fold(f"{g.get('url', '')} {g.get('label', '')}")
+        g["is_recommended"] = idx > 0 and any(t in hay for t in tokens)
+    return gallery
+
+
 def estimate_foc(release: date) -> date:
     """
     Industry-standard FOC estimate (Lunar / Penguin Random House distribution): the Monday
@@ -836,6 +914,7 @@ def main() -> None:
             "covers": debut.covers,
             "ratio": debut.ratio,
             "suggested_variants": ev.suggested_variants or debut.suggested_variants,
+            "variant_candidates": debut.suggested_variants,
             "scarcity_tier": ev.scarcity_tier,
             "comp_title": ev.comp_title,
             "skills_triggered": ev.skills_triggered,
@@ -883,6 +962,11 @@ def main() -> None:
     if not all_comics and prev_comics:
         print("[Guard] No candidates found this run; keeping previous data untouched.")
         raise SystemExit(1)
+
+    # Recommended variants: only real picks, and only their cover images are flagged.
+    for comic in all_comics.values():
+        comic["suggested_variants"] = recommend_variants(comic)
+        comic["cover_gallery"] = mark_recommended_images(comic.get("cover_gallery") or [], comic["suggested_variants"])
 
     # FOC check on every run: flag close cut-offs, drop issues whose FOC already passed
     # (they can no longer be pre-ordered at the shop).

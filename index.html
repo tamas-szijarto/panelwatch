@@ -599,7 +599,7 @@
                 <span class="text-xs text-slate-400">• ${item.date || "TBD"} • $${Number(item.price || 0).toFixed(2)}</span>
                 ${exactFocBadge(item)}
               </div>
-              <div class="text-xs text-slate-400 mt-0.5 truncate">${item.writer || "—"} / ${item.artist || "—"} ${item.suggested_variants?.length ? `• Variánsok: ${item.suggested_variants.join(", ")}` : ""}</div>
+              <div class="text-xs text-slate-400 mt-0.5 truncate">${item.writer || "—"} / ${item.artist || "—"} ${item.suggested_variants?.length ? `• Ajánlott: ${item.suggested_variants.join(", ")}` : ""}</div>
             </div>
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded text-xs font-bold border ${scoreBadgeColor(item.hype)}">H: ${item.hype}</span>
@@ -631,16 +631,17 @@
 
           // Smart Variant Visual Strip inside the Recommended Variants section:
           // Prioritizes AI-recommended variants first, while letting the user hover to preview in-place on the main cover slot or click to zoom!
+          // Only covers matching a recommended variant; every cover stays browsable in the lightbox.
           const variantSlides = gallery
             .map((g, originalIdx) => ({ ...g, originalIdx }))
             .slice(1)
-            .sort((a, b) => (b.is_recommended ? 1 : 0) - (a.is_recommended ? 1 : 0));
+            .filter(g => g.is_recommended);
 
           const smartVariantShowcaseHtml = (variantsHtml || variantSlides.length > 0) ? `
             <div class="bg-purple-950/20 border border-purple-500/25 rounded-lg p-2.5 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-300">Ajánlott variánsok / borítók</span>
-                ${variantSlides.length > 0 ? `<span class="text-[10px] text-purple-300/80">${variantSlides.length} variáns kép</span>` : ""}
+                ${variantSlides.length > 0 ? `<span class="text-[10px] text-purple-300/80">${variantSlides.length} ajánlott kép</span>` : ""}
               </div>
               ${variantsHtml ? `<div class="flex flex-wrap gap-1.5">${variantsHtml}</div>` : ""}
               ${variantSlides.length > 0 ? `

@@ -270,3 +270,42 @@ def test_prh_fetch_never_raises():
         raise OSError("offline")
 
     assert foc_sources.fetch_prh_foc_index(date(2026, 12, 3), post=boom) == {}
+
+
+def test_only_real_variant_recommendations():
+    import collect
+
+    c = {
+        "variant_candidates": [
+            "Cover B: GIUSEPPE CAMUNCOLI",
+            "Cover C: JORGE FORNÉS (1:25)",
+            "CVR K INC 1:100 STEPHEN MOONEY VIRGIN VAR",
+            "COVER H KELLEY JONES 1:50 VAR [1:50]",
+            "FACSIMILE EDITION CVR B 1:25 X",
+        ],
+        "suggested_variants": ["Variant", "CVR B", "Ito, Angela Wu, and Angela Wu", "Cover A (Alap borító)"],
+        "ratio": "1:25, 1:50, 1:100",
+    }
+    assert collect.recommend_variants(c) == [
+        "CVR K 1:100 STEPHEN MOONEY VIRGIN VAR",
+        "COVER H KELLEY JONES 1:50 VAR",
+        "Cover C: JORGE FORNÉS (1:25)",
+    ]
+    # Ratios known but no named ratio cover -> generic rarest ratio; nothing known -> nothing.
+    assert collect.recommend_variants({"suggested_variants": ["Dressed, Andrade, and Wells"], "ratio": "1:10, 1:50"}) == ["Incentive 1:50 variáns"]
+    assert collect.recommend_variants({"suggested_variants": ["Variant", "Cover B: WES CRAIG"], "ratio": ""}) == []
+    # AI picks are kept for analyzed issues.
+    ai = {"verification_status": "skilled_agent_analyzed", "suggested_variants": ["Cover B: WES CRAIG"], "ratio": ""}
+    assert collect.recommend_variants(ai) == ["Cover B: WES CRAIG"]
+
+
+def test_only_matching_gallery_images_are_recommended():
+    import collect
+
+    gallery = [
+        {"url": "https://x/SMNOIR2027001_maincov.webp", "label": "Cover A"},
+        {"url": "https://x/SMNOIR2027001_Fornes.webp", "label": "Variant #1"},
+        {"url": "https://x/SMNOIR2027001_Camuncoli.webp", "label": "Variant #2"},
+    ]
+    out = collect.mark_recommended_images(gallery, ["Cover C: JORGE FORNÉS (1:25)"])
+    assert [g["is_recommended"] for g in out] == [False, True, False]
