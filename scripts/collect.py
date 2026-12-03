@@ -162,11 +162,15 @@ class PageParser(HTMLParser):
 
         if tag == "img" and self._skip_depth == 0 and self._in_main_content:
             src = (
-                attr_dict.get("data-src")
+                attr_dict.get("data-orig-file")
+                or attr_dict.get("data-large-file")
+                or attr_dict.get("data-src")
                 or attr_dict.get("data-lazy-src")
                 or attr_dict.get("src")
                 or ""
             )
+            if not src and attr_dict.get("srcset"):
+                src = attr_dict["srcset"].split(",")[0].strip().split(" ")[0]
             if src and not any(
                 skip in src.lower()
                 for skip in ("logo", "avatar", "icon", "gravatar", "pixel", "emoji", ".svg")

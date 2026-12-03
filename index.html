@@ -153,17 +153,24 @@
         const variantsHtml = (item.suggested_variants || [])
           .map(v => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-200 border border-purple-500/35 font-medium">★ ${v}</span>`)
           .join(" ");
+        const fallbackBadgeHtml = `
+          <div class="cover-fallback shrink-0 w-24 sm:w-28 aspect-[2/3] rounded-lg border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950/30 p-2.5 flex flex-col justify-between text-left shadow-inner">
+            <span class="text-[9px] font-bold uppercase tracking-wider text-amber-400/90 truncate">${item.publisher || "COMIC"}</span>
+            <span class="text-[11px] font-extrabold text-slate-200 leading-tight line-clamp-4">${item.title}</span>
+            <span class="text-[9px] font-semibold text-amber-300/70">#1 ISSUE</span>
+          </div>`;
         const coverHtml = item.cover_image
-          ? `<a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="shrink-0 w-24 sm:w-28 aspect-[2/3] rounded-lg overflow-hidden border border-slate-700/80 bg-slate-950 block group">
-               <img src="${item.cover_image}" alt="${item.title}" loading="lazy"
-                    onerror="this.parentElement.style.display='none'"
-                    class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-             </a>`
-          : `<div class="shrink-0 w-24 sm:w-28 aspect-[2/3] rounded-lg border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950/30 p-2 flex flex-col justify-between text-left">
-               <span class="text-[9px] font-bold uppercase tracking-wider text-amber-400/90">${item.publisher}</span>
-               <span class="text-[11px] font-extrabold text-slate-200 leading-tight line-clamp-4">${item.title}</span>
-               <span class="text-[9px] text-slate-500">#1 DEBUT</span>
-             </div>`;
+          ? `<div class="shrink-0">
+               <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener"
+                  class="w-24 sm:w-28 aspect-[2/3] rounded-lg overflow-hidden border border-slate-700/80 bg-slate-950 block group relative shadow-md">
+                 <img src="${item.cover_image}" alt="${item.title} cover" loading="lazy" referrerpolicy="no-referrer"
+                      onerror="this.closest('a').style.display='none'; this.closest('a').nextElementSibling.classList.remove('hidden');"
+                      class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                 <span class="absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-bold rounded bg-slate-950/85 text-amber-300 border border-slate-700/70">#1</span>
+               </a>
+               <div class="hidden">${fallbackBadgeHtml}</div>
+             </div>`
+          : fallbackBadgeHtml;
 
         card.className = "bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-slate-700 transition";
         card.innerHTML = `
