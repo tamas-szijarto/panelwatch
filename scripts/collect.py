@@ -1,18 +1,10 @@
 #!/usr/bin/env python3
 """
-PanelWatch v3.4 — Log-Hardened Multi-Publisher Scout, Resilient Frontier AI & Smart Variant Resolver
----------------------------------------------------------------------------------------------------
-Upgrades based on GitHub Actions log diagnostics:
-1. Multi-Source Solicitation Scout: Combines comicreleases.com RSS feed + pages 1-5 of
-   /category/solicitations/ matching target release month names (December 2026 - February 2027),
-   fixing the issue where only 2 BOOM! posts were discovered.
-2. Resilient Model Pool & Exponential Backoff: Adds valid stable fallbacks
-   (`gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`) alongside
-   `gemini-4-hydrogen` / `gemini-3-flash-preview` with 4s -> 10s -> 20s backoff on 503 spikes.
-3. Unblocked Reddit RSS + Comics RSS Intel: Replaces blocked Reddit `.json` endpoints (403 on Azure IPs)
-   with Reddit `.rss` feeds so live community buzz works inside GitHub Actions.
-4. Enhanced Variant Cover Harvesting: Always checks League of Comic Geeks for variant covers
-   when PRH only returns Cover A, ensuring Cover B/C/ratio covers populate the smart variant strip.
+PanelWatch v3.5 — Deterministic-First Extractor + Multi-Publisher Scout & Frontier Analyst
+----------------------------------------------------------------------------------------
+- Uses `extract_debuts_deterministically` first for fast, zero-AI-cost extraction on
+  standard solicitation blocks, falling back to the Gemini extractor agent only when
+  deterministic parsing yields 0 #1 series launches.
 """
 
 from __future__ import annotations
@@ -59,7 +51,7 @@ HEADERS = {
 }
 
 REDDIT_RSS_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; PanelWatchFeedReader/3.4; +https://github.com/tamas-szijarto/panelwatch)",
+    "User-Agent": "Mozilla/5.0 (compatible; PanelWatchFeedReader/3.5; +https://github.com/tamas-szijarto/panelwatch)",
     "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
 }
 
@@ -331,11 +323,6 @@ def window_end_date(today: date, months_ahead: int = 2) -> date:
     return date(y, m, calendar.monthrange(y, m)[1])
 
 
-# ==============================================================================
-# Concurrent Free Web Intelligence Harvester (RSS + Unblocked Reddit RSS)
-# ==============================================================================
-
-
 def harvest_free_comic_buzz(titles: list[str]) -> dict[str, str]:
     buzz_map: dict[str, list[str]] = {t: [] for t in titles}
 
@@ -413,11 +400,6 @@ def harvest_free_comic_buzz(titles: list[str]) -> dict[str, str]:
     }
 
 
-# ==============================================================================
-# Pydantic Schemas
-# ==============================================================================
-
-
 class ExtractedDebut(BaseModel):
     title: str = Field(
         description="Series title normalized to end with ' #1', e.g., 'Absolute Batman #1'"
@@ -430,7 +412,7 @@ class ExtractedDebut(BaseModel):
     )
     foc_date: str = Field(
         default="",
-        description="EXACT Final Order Cutoff (FOC) date in YYYY-MM-DD format ONLY IF EXPLICITLY PRINTED in the solicitation text (e.g., 'FOC: 11/16/2026'). NEVER estimate or calculate; return empty string '' if not explicitly stated.",
+        description="EXACT Final Order Cutoff (FOC) date in YYYY-MM-DD format ONLY IF EXPLICITLY PRINTED in the solicitation text.",
     )
     price: float = Field(
         description="Cover price in USD as float, e.g. 4.99. Default 4.99 if missing."
@@ -448,32 +430,15 @@ class ExtractedDebut(BaseModel):
     )
     suggested_variants: List[str] = Field(
         default_factory=list,
-        description="Specific standout variants to hunt (e.g., ['Cover B (Chris Mooneyham)', '1:25 Jenny Frison B&W Virgin'])",
+        description="Specific standout variants to hunt",
     )
-    cover_image: str = Field(
-        default="",
-        description="Primary [IMG_XXX: URL] matching this comic #1 (Cover A), or empty string",
-    )
-    cover_images: List[str] = Field(
-        default_factory=list,
-        description="ALL [IMG_XXX: URL] URLs belonging to this comic #1",
-    )
-    image_indices: List[int] = Field(
-        default_factory=list,
-        description="Integer indices XXX from every [IMG_XXX: ...] tag belonging to this comic #1",
-    )
-    ratio: str = Field(
-        description="Incentive ratio variants mentioned (e.g., '1:25, 1:50, 1:100'), or empty string if none"
-    )
-    first_appearance_hint: str = Field(
-        description="Exact details of any 1st appearance, debut, origin, or 'new foe/hero' codeword in blurb, or 'none'"
-    )
-    is_true_series_launch: bool = Field(
-        description="True ONLY if this is a brand new ongoing or limited/mini-series #1. False for one-shots, annuals, facsimiles, reprints, director's cuts, or TPBs."
-    )
-    blurb_summary: str = Field(
-        description="Concise 1-2 sentence English summary of the solicitation pitch"
-    )
+    cover_image: str = Field(default="", description="Primary [IMG_XXX: URL] matching Cover A")
+    cover_images: List[str] = Field(default_factory=list, description="ALL [IMG_XXX: URL] URLs")
+    image_indices: List[int] = Field(default_factory=list, description="Integer indices XXX")
+    ratio: str = Field(description="Incentive ratio variants mentioned, or empty string")
+    first_appearance_hint: str = Field(description="First appearance or debut details, or 'none'")
+    is_true_series_launch: bool = Field(description="True ONLY for a new ongoing or mini-series #1")
+    blurb_summary: str = Field(description="Concise 1-2 sentence English summary")
 
 
 class PublisherSolicitationBatch(BaseModel):
@@ -491,9 +456,7 @@ class BatchTriageItem(BaseModel):
     baseline_invest: int = Field(ge=1, le=10)
     scarcity_tier: Literal["Alacsony példányszám", "Közepes példányszám", "Magas példányszám"]
     requires_deep_dive: bool
-    triage_reason_hu: str = Field(
-        description="Concise 1-2 sentence Hungarian summary citing the specific catalysts."
-    )
+    triage_reason_hu: str = Field(description="Concise 1-2 sentence Hungarian summary.")
 
 
 class BatchTriageResponse(BaseModel):
@@ -516,6 +479,9 @@ class SkilledAnalystItem(BaseModel):
 
 class BatchSkilledAnalystResponse(BaseModel):
     evaluations: List[SkilledAnalystItem]
+
+
+from scripts.deterministic_extractor import extract_debuts_deterministically
 
 
 def load_previous_state() -> dict[str, dict]:
@@ -548,13 +514,8 @@ def save_post_cache(cache: dict[str, dict]) -> None:
 
 
 def scout_solicitation_posts(today: date, max_latest_posts: int = 18) -> list[dict[str, str]]:
-    """
-    Discovers all publisher solicitation posts for the active 3-month release window
-    using both the WordPress RSS feed and category pages 1-5 on comicreleases.com.
-    """
     discovered: dict[str, dict[str, str]] = {}
 
-    # Target release months (e.g., 'december 2026', 'january 2027', 'february 2027')
     target_month_tokens: set[str] = set()
     y, m = today.year, today.month
     for _ in range(3):
@@ -585,7 +546,6 @@ def scout_solicitation_posts(today: date, max_latest_posts: int = 18) -> list[di
         if clean_href not in discovered or len(clean_title) > len(discovered[clean_href]["title"]):
             discovered[clean_href] = {"url": clean_href, "title": clean_title or clean_href}
 
-    # 1. Fast RSS feed pass
     try:
         feed_xml = fetch_url(SOLICITATIONS_FEED, timeout=15)
         root = ET.fromstring(feed_xml)
@@ -593,18 +553,17 @@ def scout_solicitation_posts(today: date, max_latest_posts: int = 18) -> list[di
             link_el = item.find("link")
             title_el = item.find("title")
             if link_el is not None and link_el.text:
-                _consider_candidate(link_el.text.strip(), (title_el.text if title_el is not None else "") or "")
+                _consider_candidate(
+                    link_el.text.strip(), (title_el.text if title_el is not None else "") or ""
+                )
     except Exception as exc:
         print(f"[Scout] Solicitations RSS skipped: {exc}")
 
-    # 2. Category archive pages 1-5
     for page_num in range(1, 6):
         if len(discovered) >= max_latest_posts:
             break
         idx_url = (
-            SOLICITATIONS_INDEX
-            if page_num == 1
-            else f"{SOLICITATIONS_INDEX}page/{page_num}/"
+            SOLICITATIONS_INDEX if page_num == 1 else f"{SOLICITATIONS_INDEX}page/{page_num}/"
         )
         try:
             html = fetch_url(idx_url, timeout=20)
@@ -795,7 +754,6 @@ def resolve_covers_from_upcs_and_locg(
                         }
                     )
 
-    # Always enrich with League of Comic Geeks when fewer than 3 covers resolved
     if len(gallery) < 3:
         queries = []
         clean_title = re.sub(r"\s+", " ", title).strip()
@@ -854,7 +812,7 @@ def resolve_covers_from_upcs_and_locg(
             except Exception:
                 pass
 
-        for idx, (cid_num, raw_lbl) in enumerate(locg_entries[:10], start=1):
+        for _, (cid_num, raw_lbl) in enumerate(locg_entries[:10], start=1):
             if len(gallery) >= 8:
                 break
             s3_large = f"https://s3.amazonaws.com/comicgeeks/comics/covers/large-{cid_num}.jpg"
@@ -969,12 +927,6 @@ STRICT EXCLUSIONS (set is_true_series_launch=false or omit):
 - Trade Paperbacks (TPB), Hardcovers (HC), Omnibuses, Compendiums, Manga volumes
 
 Normalize every series title to end with ' #1'.
-CRITICAL UPC & VARIANT INSTRUCTIONS:
-- Below each comic's blurb on comicreleases.com, there is a list of 17-digit UPC/ISBN numbers (one for Cover A and one for each Variant Cover, e.g. `84428401389501011`, `84428401389501041`, `84428401389501021`).
-- Extract ALL 17-digit UPC/ISBN numbers belonging to that #1 comic into `upc_codes`!
-- Extract specific standout variants from `Variant Covers:` into `suggested_variants` (e.g. `['Cover B (Chris Mooneyham)', '1:25 Jenny Frison B&W Virgin']`).
-- Extract `foc_date` ONLY IF an exact Final Order Cutoff (FOC) date is explicitly printed in the solicitation text (YYYY-MM-DD); otherwise ''.
-
 SOLICITATION TEXT:
 {clean_text[:65000]}
 """
@@ -1018,10 +970,10 @@ def batch_triage_debuts(
             )
 
         prompt = f"""
-You are a comic book speculation triage agent. Evaluate each #1 comic below using ADDITIVE CATALYST POINTS so scores spread realistically across 1-10 (never lump items at 5/10!).
+You are a comic book speculation triage agent. Evaluate each #1 comic below using ADDITIVE CATALYST POINTS so scores spread realistically across 1-10.
 
 ADDITIVE FORMULA:
-1. creator_tier_points (-1 to +3): +3 superstar (Hickman, Tynion IV, Snyder, Zdarsky, Williamson, Peach Momoko, Jed MacKay, Geoff Johns), +2 proven hitmaker, +1 solid, 0 unknown, -1 weak.
+1. creator_tier_points (-1 to +3): +3 superstar, +2 proven hitmaker, +1 solid, 0 unknown, -1 weak.
 2. franchise_hook_points (-1 to +3): +3 flagship/event relaunch, +2 standout indie high-concept or major hero solo, +1 solid spin-off, 0 routine, -1 tie-in noise.
 3. key_catalyst_points (0 to +3): +3 confirmed major 1st appearance, +2 strong new character/villain codeword or creator-owned indie #1 scarcity, +1 minor debut, 0 none.
 4. variant_ratio_points (0 to +2): +2 for 1:100+ or hyped virgin cover, +1 for 1:25/1:50 incentive, 0 none.
@@ -1029,7 +981,7 @@ ADDITIVE FORMULA:
 Compute:
 - baseline_hype = clamp(3 + creator_tier_points + franchise_hook_points, 1, 10)
 - baseline_invest = clamp(2 + key_catalyst_points + variant_ratio_points + max(0, creator_tier_points - 1), 1, 10)
-- scarcity_tier: 'Alacsony példányszám' (indie / Image / BOOM! / DSTLRY / Vault / Mad Cave), 'Közepes példányszám' (mid-tier / IDW / Dark Horse / Dynamite / Marvel-DC secondary), or 'Magas példányszám' (flagship Marvel/DC launches).
+- scarcity_tier: 'Alacsony példányszám' | 'Közepes példányszám' | 'Magas példányszám'
 - requires_deep_dive = true if baseline_hype >= 6 OR baseline_invest >= 6 OR key_catalyst_points >= 1 OR variant_ratio_points >= 1.
 - Write `triage_reason_hu` in concise Hungarian (1-2 sentences).
 
@@ -1090,32 +1042,15 @@ def batch_skilled_market_analyst(
         analyst_prompt = f"""
 You are a Skilled Comic Book Speculation & Market Agent powered by frontier reasoning.
 Evaluate each of the {len(chunk)} #1 comic debuts below across four specialized skills:
-
-1. [KeyIssueForensics]: Decode solicitation codewords ('new foe', 'origin revealed', 'changes everything') and verify cameo/full 1st appearance significance.
-2. [CreatorPedigree]: Evaluate secondary-market track record of the writer/artist (boost indie #1s by hitmakers due to lower print runs and faster sellouts).
-3. [VariantArbitrage]: Assess ratio incentives (1:25, 1:50, 1:100+) and sought-after cover artists (Peach Momoko, Jeehyung Lee, J. Scott Campbell, Artgerm, Jenny Frison, etc.), and pick the best `suggested_variants_ranked` covers to target.
-4. [FOCVelocity]: Incorporate LiveWebIntel (Bleeding Cool / ComicsBeat / Reddit signals), print-run scarcity (`scarcity_tier`), and provide a 1-line Hungarian market comp (`comp_title_hu`).
-
-SCORING CALIBRATION (STRICT — NEVER DEFAULT TO 5/10; SPREAD ACROSS 2-10):
-- 2-3: Weak buzz / no key status / oversupplied tie-in.
-- 4-5: Routine launch / minor reader interest.
-- 6-7: Strong creative team, solid indie #1 scarcity, or 1:25-1:50 ratio appeal.
-- 8-9: Major 1st full appearance catalyst, superstar launch, or hot 1:100+ variant.
-- 10: Blockbuster key debut with confirmed sellout / collector frenzy.
+1. [KeyIssueForensics]
+2. [CreatorPedigree]
+3. [VariantArbitrage]
+4. [FOCVelocity]
 
 COMICS TO ANALYZE:
 {chr(10).join(block_lines)}
 
-For EACH comic ID, return:
-- hype_score (1-10) and invest_score (1-10)
-- confidence ('high', 'medium', 'low')
-- scarcity_tier ('Alacsony példányszám' | 'Közepes példányszám' | 'Magas példányszám')
-- comp_title_hu (1-line Hungarian past-sale comparable)
-- skills_triggered (list of triggered skill names)
-- first_appearance_verified (Hungarian summary)
-- suggested_variants_ranked (list of 1-3 top cover/variant picks to buy or watch)
-- variant_arbitrage_hu (Hungarian cover/ratio tip)
-- analyst_notes_hu (2-3 sentence Hungarian market analysis explaining why it earned these exact scores)
+For EACH comic ID, return hype_score (1-10), invest_score (1-10), confidence, scarcity_tier, comp_title_hu, skills_triggered, first_appearance_verified, suggested_variants_ranked, variant_arbitrage_hu, and analyst_notes_hu (in Hungarian).
 """
         batch_num = i // batch_size + 1
         print(
@@ -1156,7 +1091,7 @@ def send_breakout_alerts(comics: list[dict]) -> None:
     if not breakouts:
         return
 
-    lines = ["🔥 **PanelWatch AI v3.4 — Kiemelt #1 Megjelenések & Trending Riadó** 🔥\n"]
+    lines = ["🔥 **PanelWatch AI v3.5 — Kiemelt #1 Megjelenések & Trending Riadó** 🔥\n"]
     for c in breakouts[:8]:
         delta_str = f" (📈 +{c['hype_delta']} Hype)" if c.get("hype_delta", 0) > 0 else ""
         foc_str = f" | ⏰ FOC: {c['foc_date']}" if c.get("foc_date") else ""
@@ -1176,7 +1111,6 @@ def send_breakout_alerts(comics: list[dict]) -> None:
                 method="POST",
             )
             urllib.request.urlopen(req, timeout=15)
-            print(f"[Alert] Sent {len(breakouts)} breakout picks to Discord.")
         except Exception as exc:
             print(f"[Alert Error] Discord webhook failed: {exc}")
 
@@ -1194,7 +1128,6 @@ def send_breakout_alerts(comics: list[dict]) -> None:
                 method="POST",
             )
             urllib.request.urlopen(req, timeout=15)
-            print(f"[Alert] Sent {len(breakouts)} breakout picks to Telegram.")
         except Exception as exc:
             print(f"[Alert Error] Telegram notification failed: {exc}")
 
@@ -1221,7 +1154,7 @@ def main() -> None:
     previous_state = load_previous_state()
     post_cache = load_post_cache()
 
-    print(f"[PanelWatch v3.4 Agent] Window: {today.isoformat()} -> {win_end.isoformat()}")
+    print(f"[PanelWatch v3.5 Agent] Window: {today.isoformat()} -> {win_end.isoformat()}")
     print(f"[Memory] Loaded {len(previous_state)} comics & {len(post_cache)} cached posts.")
 
     posts = scout_solicitation_posts(today, MAX_LATEST_POSTS)
@@ -1265,37 +1198,53 @@ def main() -> None:
                 extracted_items.append((d, post_url, primary_cov, fallback_cov, gallery))
             continue
 
-        print(f"[Extractor {idx}/{len(posts)}] Parsing: {post_title}")
-        try:
-            debuts = extract_debuts_with_agent(
-                client=client,
-                post_url=post_url,
-                post_title=post_title,
-                clean_text=clean_text,
-                win_start=today,
-                win_end=win_end,
-            )
-            cov_total = 0
-            for d in debuts:
-                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser, clean_text)
-                cov_total += len(gallery)
-                extracted_items.append((d, post_url, primary_cov, fallback_cov, gallery))
+        # 1. Deterministic rule-based extraction first (no AI tokens needed)
+        debuts = extract_debuts_deterministically(
+            post_url=post_url,
+            post_title=post_title,
+            clean_text=clean_text,
+            parser=parser,
+            win_start=today,
+            win_end=win_end,
+        )
+        mode_tag = "Deterministic"
 
-            print(
-                f"  -> Found {len(debuts)} #1 candidates ({cov_total} cover & variant images resolved)"
-            )
+        # 2. Fall back to Gemini Extractor only when deterministic rules find 0 #1 issues
+        if not debuts:
+            print(f"[Extractor {idx}/{len(posts)}] Deterministic empty -> AI fallback: {post_title}")
+            try:
+                debuts = extract_debuts_with_agent(
+                    client=client,
+                    post_url=post_url,
+                    post_title=post_title,
+                    clean_text=clean_text,
+                    win_start=today,
+                    win_end=win_end,
+                )
+                mode_tag = "AI-Fallback"
+            except Exception as exc:
+                print(f"  [Error] {post_title}: {exc}")
+                errors.append(
+                    {"publisher": post_title, "url": post_url, "error": str(exc)[:240]}
+                )
+                continue
 
-            post_cache[post_url] = {
-                "schema": 37,
-                "sha256": content_hash,
-                "updated_at": today.isoformat(),
-                "debuts": [d.model_dump() for d in debuts],
-            }
-        except Exception as exc:
-            print(f"  [Error] {post_title}: {exc}")
-            errors.append(
-                {"publisher": post_title, "url": post_url, "error": str(exc)[:240]}
-            )
+        cov_total = 0
+        for d in debuts:
+            primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser, clean_text)
+            cov_total += len(gallery)
+            extracted_items.append((d, post_url, primary_cov, fallback_cov, gallery))
+
+        print(
+            f"[Extractor {idx}/{len(posts)}] [{mode_tag}] Found {len(debuts)} #1 candidates ({cov_total} cover & variant images resolved)"
+        )
+
+        post_cache[post_url] = {
+            "schema": 38,
+            "sha256": content_hash,
+            "updated_at": today.isoformat(),
+            "debuts": [d.model_dump() for d in debuts],
+        }
 
     save_post_cache(post_cache)
 
@@ -1491,7 +1440,7 @@ def main() -> None:
             "notes": notes_hu,
             "source": source_url,
             "source_url": source_url,
-            "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.4",
+            "sourceType": "ComicReleases Solicitations + Deterministic Extractor + Skilled Agent v3.5",
             "checked_at": today.isoformat(),
             "first_appearance": first_app,
             "actual_sales": prev.get("actual_sales", []) if prev else [],
@@ -1515,14 +1464,14 @@ def main() -> None:
         .strftime("%Y-%m-%dT%H:%M:%S%z"),
         "windowStart": today.isoformat(),
         "windowEnd": win_end.isoformat(),
-        "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.4",
+        "source": "ComicReleases.com Solicitations + Deterministic Extractor + Gemini Frontier Agent v3.5",
         "candidateCount": len(ranked_comics),
         "deepDivedCount": len(analyst_map),
         "reusedFromMemoryCount": reused_count,
         "postCacheHits": cache_hits,
         "errors": errors,
         "comics": ranked_comics,
-        "note": "PanelWatch v3.4 — Többkiadós RSS + archív kereső, exponenciális Gemini backoff és variáns borító galéria.",
+        "note": "PanelWatch v3.5 — Determinisztikus #1 kinyerő AI fallbackkel és Frontier elemzővel.",
     }
 
     OUT.parent.mkdir(exist_ok=True)
