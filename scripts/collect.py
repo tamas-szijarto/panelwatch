@@ -523,6 +523,90 @@ class SkilledAnalystItem(BaseModel):
 
 class BatchSkilledAnalystResponse(BaseModel):
     evaluations: List[SkilledAnalystItem]
+
+
+def load_previous_state() -> dict[str, dict]:
+    if not OUT.exists():
+        return {}
+    try:
+        data = json.loads(OUT.read_text(encoding="utf-8"))
+        return {c["id"]: c for c in data.get("comics", []) if c.get("id")}
+    except Exception:
+        return {}
+
+
+def load_post_cache() -> dict[str, dict]:
+    if not POST_CACHE_PATH.exists():
+        return {}
+    try:
+        return json.loads(POST_CACHE_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_post_cache(cache: dict[str, dict]) -> None:
+    try:
+        POST_CACHE_PATH.parent.mkdir(exist_ok=True)
+        POST_CACHE_PATH.write_text(
+            json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    except Exception as exc:
+        print(f"[Cache Warning] Could not save post_cache.json: {exc}")
+
+
+def scout_solicitation_posts(today: date, max_latest_posts: int = 12) -> list[dict[str, str]]:
+    """Scrapes pages 1-3 of comicreleases.com/category/solicitations/ for current-cycle posts."""
+    discovered: dict[str, dict[str, str]] = {}
+    valid_ym: set[str] = set()
+    y, m = today.year, today.month
+    for _ in range(3):
+        valid_ym.add(f"/{y}/{m:02d}/")
+        m -= 1
+        if m < 1:
+            m = 12
+            y -= 1
+
+    for page_num in range(1, 4):
+        idx_url = (
+            SOLICITATIONS_INDEX
+            if page_num == 1
+            else f"{SOLICITATIONS_INDEX}page/{page_num}/"
+        )
+        try:
+            html = fetch_url(idx_url, timeout=20)
+            parser = PageParser(idx_url)
+            parser.feed(html)
+            for link in parser.links:
+                href = urljoin(BASE_URL, link["href"]).split("#")[0]
+                text = " ".join(link["text"].split())
+                if not href.startswith(BASE_URL):
+                    continue
+                if any(
+                    seg in href
+                    for seg in ("/category/", "/tag/", "/author/", "/page/", "/wp-")
+                ):
+                    continue
+                if "solicitation" not in href.lower() and "solicitation" not in text.lower():
+                    continue
+                if not any(ym in href for ym in valid_ym):
+                    continue
+                if href not in discovered or len(text) > len(discovered[href]["title"]):
+                    discovered[href] = {"url": href, "title": text or href}
+                if len(discovered) >= max_latest_posts:
+                    return list(discovered.values())
+        except Exception as exc:
+            print(f"[Scout] Page {page_num} skipped: {exc}")
+
+    return list(discovered.values())
+
+
+def _series_tokens(title: str) -> list[str]:
+    clean = re.sub(r"#\s*\d+.*$", "", title.lower())
+    clean = re.sub(r"[^a-z0-9\s]", " ", clean)
+    stop = {"the", "and", "of", "in", "on", "at", "to", "for", "a", "an", "vol", "part"}
+    return [w for w in clean.split() if len(w) >= 2 and w not in stop]
+
+
 def fetch_external_cover_gallery(
     title: str, publisher: str, client: Optional[genai.Client] = None
 ) -> list[dict[str, str]]:
@@ -705,6 +789,26 @@ def match_cover_gallery(
                 "label": lbl,
             }
         )
+
+    # 1. Explicit image_indices returned by the Extractor Agent
+    for img_idx in debut.image_indices or []:
+        entry = parser.images_by_idx.get(int(img_idx))
+        if entry:
+            _add_gallery_item(entry["src"], entry.get("alt", ""))
+
+    # 2. Explicit cover_image & cover_images URLs returned by the Extractor Agent
+    if debut.cover_image:
+        _add_gallery_item(debut.cover_image, "Cover A (Main)")
+    for raw_u in debut.cover_images or []:
+        _add_gallery_item(raw_u)
+
+    # 3. Title-token matching across image alt/src
+    tokens = _series_tokens(debut.title)
+    if tokens:
+        matched_imgs = []
+        for img in parser.images:
+            hay = f"{img.get('alt', '')} {img.get('src', '')}".lower()
+            hits = sum(1 for t in tokens if t in hay)
             needed = len(tokens) if len(tokens) <= 2 else max(2, len(tokens) - 1)
             if hits >= needed:
                 matched_imgs.append(img)
