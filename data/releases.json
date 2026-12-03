@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T17:24:13+0100",
+  "updatedAt": "2026-12-03T17:38:54+0100",
   "windowStart": "2026-12-03",
   "windowEnd": "2027-02-28",
   "source": "ComicReleases.com Solicitations + Pure Deterministic Extractor + Gemini Frontier Agent v3.5",
@@ -10,7 +10,7 @@
   "postCacheHits": 22,
   "errors": [],
   "focWarnDays": 7,
-  "focExpiredRemovedCount": 8,
+  "focExpiredRemovedCount": 0,
   "focWarnings": [
     {
       "id": "pw_ae23c1961cc3",

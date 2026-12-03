@@ -381,6 +381,17 @@ def _heuristic_evaluation(debut: ExtractedDebut) -> HypeEvaluation:
     )
 
 
+# Circuit breaker: a model that is overloaded (503/429 after all retries) or unknown is not
+# retried for every remaining issue in the same run, which previously cost ~14 s per issue.
+_DISABLED_MODELS: set[str] = set()
+
+
+def _disable_model(model_name: str, reason: str) -> None:
+    if model_name not in _DISABLED_MODELS:
+        _DISABLED_MODELS.add(model_name)
+        print(f"  [Model Circuit] {model_name} disabled for the rest of this run ({reason}).")
+
+
 def evaluate_debut_with_frontier(
     client: Optional[genai.Client], debut: ExtractedDebut
 ) -> tuple[HypeEvaluation, bool]:
@@ -422,8 +433,12 @@ Return a JSON object matching the schema with:
 - analyst_notes_hu (2-3 concise Hungarian sentences for collectors; note that human verification before purchase is recommended)
 """
 
-    for model_name in FRONTIER_MODELS:
-        delays = (4, 10, 20)
+    available = [m for m in dict.fromkeys(FRONTIER_MODELS) if m not in _DISABLED_MODELS]
+    if not available:
+        return _heuristic_evaluation(debut), False
+
+    for model_name in available:
+        delays = (4, 10, 0)
         for attempt_idx, wait_s in enumerate(delays, start=1):
             try:
                 resp = client.models.generate_content(
@@ -437,6 +452,7 @@ Return a JSON object matching the schema with:
                 )
                 if resp and resp.text:
                     parsed = HypeEvaluation.model_validate_json(resp.text)
+                    print(f"  [Analyst] {debut.title} -> {model_name} (hype {parsed.hype_score}, invest {parsed.invest_score})")
                     return parsed, True
                 print(f"  [Model Fallback] {model_name} returned an empty response, trying next...")
                 break
@@ -448,8 +464,11 @@ Return a JSON object matching the schema with:
                     time.sleep(wait_s)
                     continue
                 print(f"  [Model Fallback] {model_name} failed ({err_str[:90]}), trying next...")
+                _disable_model(model_name, "overloaded" if is_transient else "error")
                 break
 
+    if all(m in _DISABLED_MODELS for m in FRONTIER_MODELS):
+        print("  [Model Circuit] No Gemini model available; using heuristic baseline for remaining issues.")
     return _heuristic_evaluation(debut), False
 
 
@@ -840,6 +859,11 @@ def main() -> None:
             continue
         cid = stable_id(debut.publisher, debut.title, rel_date)
         if cid in all_comics:
+            continue
+        # FOC already passed: it will be dropped anyway, so don't spend an AI call on it.
+        pre_foc = apply_foc_status({"foc_date": debut.foc_date, "release_date": rel_date}, today)
+        if pre_foc["foc_status"] == "expired":
+            print(f"[FOC] Removed {debut.title} ({debut.publisher}): FOC {pre_foc['foc_date']} already passed.")
             continue
 
         prev = prev_comics.get(cid)

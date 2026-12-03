@@ -309,3 +309,37 @@ def test_only_matching_gallery_images_are_recommended():
     ]
     out = collect.mark_recommended_images(gallery, ["Cover C: JORGE FORNÉS (1:25)"])
     assert [g["is_recommended"] for g in out] == [False, True, False]
+
+
+def test_overloaded_model_is_disabled_for_the_rest_of_the_run(monkeypatch):
+    import collect
+    from deterministic_extractor import ExtractedDebut
+
+    calls = []
+
+    class FakeModels:
+        def generate_content(self, model, contents, config):
+            calls.append(model)
+            if model == "busy-model":
+                raise RuntimeError("503 UNAVAILABLE. This model is currently experiencing high demand")
+
+            class R:
+                text = (
+                    '{"hype_score": 7, "invest_score": 6, "confidence": "medium", '
+                    '"first_appearance_verified": "nincs", "analyst_notes_hu": "ok"}'
+                )
+            return R()
+
+    class FakeClient:
+        models = FakeModels()
+
+    monkeypatch.setattr(collect, "FRONTIER_MODELS", ["busy-model", "good-model"])
+    monkeypatch.setattr(collect, "_DISABLED_MODELS", set())
+    monkeypatch.setattr(collect.time, "sleep", lambda s: None)
+    d = ExtractedDebut(title="X #1", publisher="Image", release_date="2027-02-03", writer="a", artist="b", covers="c")
+
+    ev1, ai1 = collect.evaluate_debut_with_frontier(FakeClient(), d)
+    ev2, ai2 = collect.evaluate_debut_with_frontier(FakeClient(), d)
+    assert ai1 and ai2 and ev2.hype_score == 7
+    # busy model tried 3x for the first issue only, then skipped
+    assert calls == ["busy-model"] * 3 + ["good-model", "good-model"]
