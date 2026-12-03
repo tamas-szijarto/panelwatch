@@ -388,6 +388,11 @@ def load_previous_state() -> dict[str, dict]:
         return {}
     try:
         data = json.loads(OUT.read_text(encoding="utf-8"))
+        return {c["id"]: c for c in data.get("comics", []) if "id" in c}
+    except Exception:
+        return {}
+
+
 def scout_solicitation_posts(today: date, max_latest_posts: int = 20) -> list[dict[str, str]]:
     """
     Investigates ONLY the latest posts directly on
