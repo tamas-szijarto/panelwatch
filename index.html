@@ -358,7 +358,7 @@
           btn.type = "button";
           btn.title = (g.is_recommended ? "★ Ajánlott: " : "") + (g.label || `Borító #${idx + 1}`);
           btn.innerHTML = `
-            <img src="${g.url}" referrerpolicy="no-referrer" onerror="if('${g.fallback}' && this.src!=='${g.fallback}')this.src='${g.fallback}'" class="w-full h-full object-cover" />
+            <img src="${g.url}" referrerpolicy="no-referrer" data-fallback="${g.fallback || ''}" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}" class="w-full h-full object-cover" />
             ${g.is_recommended ? `<span class="absolute top-0 right-0 px-1 text-[8px] font-black bg-amber-400 text-slate-950 leading-tight">★</span>` : ""}
           `;
           btn.onclick = () => setSlide(idx);
@@ -790,11 +790,29 @@
       });
     }
 
+    // Scraped data is untrusted: escape HTML in every string and keep only http(s) URLs
+    // in URL fields, because values are interpolated into innerHTML templates.
+    const URL_KEYS = new Set(["url", "fallback", "proxy", "cover_image", "cover_fallback", "cover_proxy", "source", "source_url"]);
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+    function sanitizeData(value, key = "") {
+      if (typeof value === "string") {
+        if (URL_KEYS.has(key)) return /^https?:\/\//i.test(value) ? escapeHtml(value) : "";
+        return escapeHtml(value);
+      }
+      if (Array.isArray(value)) return value.map(v => sanitizeData(v, key));
+      if (value && typeof value === "object") {
+        return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, sanitizeData(v, k)]));
+      }
+      return value;
+    }
+
     async function init() {
       try {
         const res = await fetch("data/releases.json?ts=" + Date.now());
         const data = await res.json();
-        baseComics = data.comics || [];
+        baseComics = sanitizeData(data.comics || []);
 
         const sub = document.getElementById("meta-subtitle");
         sub.textContent = data.updatedAt

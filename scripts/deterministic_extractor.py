@@ -17,7 +17,7 @@ from urllib.parse import urljoin
 from pydantic import BaseModel, Field
 
 EXCLUDED_TITLE_RE = re.compile(
-    r"\b(?:one-?shot|annual|special|giant-?size|facsimile|reprint|"
+    r"\b(?:collects?|one-?shot|annual|special|giant-?size|facsimile|reprint|"
     r"(?:2nd|second|3rd|third|4th|fourth|5th|fifth)\s+print(?:ing)?|"
     r"director'?s?\s+cut|tpb|trade\s+paperback|hardcover|hc\b|omnibus|"
     r"compendium|box\s+set|manga|graphic\s+novel)\b",
@@ -192,7 +192,6 @@ MONTH_MAP = {
 
 
 def _infer_publisher(post_title: str, post_url: str, block_text: str) -> str:
-    hay = f"{post_title} {post_url} {block_text[:400]}".lower()
     known = [
         ("boom! studios", "BOOM!"),
         ("boom!", "BOOM!"),
@@ -210,9 +209,17 @@ def _infer_publisher(post_title: str, post_url: str, block_text: str) -> str:
         ("aftershock", "AfterShock"),
         ("awa", "AWA"),
     ]
-    for needle, label in known:
-        if needle in hay:
-            return label
+    # Post title/URL are authoritative; block text is only a fallback, and
+    # needles must match whole words (so "awa" does not match "await").
+    slug_aliases = [("dc", "DC"), ("image", "Image"), ("boom", "BOOM!"), ("titan", "Titan")]
+    for hay, needles in (
+        (f"{post_title} {post_url}".lower(), known + slug_aliases),
+        (block_text[:400].lower(), known),
+    ):
+        for needle, label in needles:
+            pattern = "(?<![a-z0-9])" + r"[\s-]+".join(map(re.escape, needle.split())) + "(?![a-z0-9])"
+            if re.search(pattern, hay):
+                return label
     return "Independent"
 
 

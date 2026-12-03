@@ -14,11 +14,12 @@ Magyar nyelvű, több-ügynökös (Multi-Agent) `#1` képregény-megjelenés és
    - **FOCVelocity:** Élő Bleeding Cool / ComicsBeat / Reddit RSS visszhangok beépítése.
 5. **Breakout Alerting:** Opcionális Discord (`DISCORD_WEBHOOK_URL`) vagy Telegram (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`) értesítés kiemelkedő (`>= 8/10`) vagy gyorsan erősödő (`+Δ`) megjelenésekről.
 
-## Telepítés és Push
+## Fejlesztés
 
 ```bash
-git pull --rebase origin main
-git add scripts/collect.py .github/workflows/update.yml index.html README.md .gitignore
-git commit -m "feat: add latest-only solicitation scout, comic covers, and suggested variants"
-git push origin main
+pip install -r requirements.txt pytest
+python -m pytest -q tests          # egységtesztek
+GEMINI_API_KEY=... python scripts/collect.py   # kulcs nélkül heurisztikus fallback fut
 ```
+
+Megjegyzés: a Gemini modellnevek (`GEMINI_ANALYST_MODEL`) környezeti változóval állíthatók; ismeretlen modell esetén a script automatikusan a következő fallback modellre lép. Már elemzett füzetek eredménye (pontszámok, variánsok) megmarad, ha az AI nem elérhető. A frontend minden scrape-elt adatot escape-el (XSS védelem).
