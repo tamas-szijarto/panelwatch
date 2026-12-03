@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 from datetime import date
 from html.parser import HTMLParser
+from pathlib import Path
 from typing import List, Optional
 from urllib.parse import urljoin
 
@@ -21,17 +22,17 @@ EXCLUDED_TITLE_RE = re.compile(
     r"(?:2nd|second|3rd|third|4th|fourth|5th|fifth)\s+print(?:ing)?|"
     r"director'?s?\s+cut|tpb|trade\s+paperback|hardcover|hc\b|omnibus|"
     r"compendium|box\s+set|manga|graphic\s+novel)\b",
+ISSUE_ONE_RE = re.compile(
+    r"^(?:\[[^\]]+\]\s*|\d+[.)]\s*)?(?P<series>.+?)\s*(?:#\s*1(?:\b|(?=_))|\(\s*#?\s*1\s*\)|No\.?\s*1\b)(?P<tail>.*)$",
     re.IGNORECASE,
 )
-
-ISSUE_ONE_RE = re.compile(r"^(?P<series>.+?)\s+#\s*1(?:\s*[:\-–—(].*)?$", re.IGNORECASE)
 PRICE_RE = re.compile(r"\$\s*(\d+(?:\.\d{1,2})?)")
 FOC_RE = re.compile(
-    r"\bFOC(?:\s+Date)?\s*[:\-]\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}/\d{1,2}/\d{2,4}|\d{4}-\d{2}-\d{2})\b",
+    r"\b(?:FOC|Final\s+Order\s+Cutoff)(?:\s+Date)?\s*[:\-–]\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}/\d{1,2}/\d{2,4}|\d{4}-\d{2}-\d{2})\b",
     re.IGNORECASE,
 )
 RELEASE_DATE_RE = re.compile(
-    r"\b(?:On\s+Sale|In\s+Stores|Release(?:\s+Date)?)\s*[:\-]\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})\b",
+    r"\b(?:On\s+Sale|In\s+Stores|Release(?:\s+Date)?|Solicited\s+for)\s*[:\-–]\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})\b",
     re.IGNORECASE,
 )
 RATIO_RE = re.compile(r"\b1\s*:\s*(?:10|15|20|25|30|40|50|75|100|150|200|250|500)\b")
@@ -242,7 +243,7 @@ def _parse_loose_date(raw: str, fallback_date: date) -> str:
 def _extract_field(block: str, labels: list[str]) -> str:
     joined = "|".join(re.escape(lbl) for lbl in labels)
     m = re.search(
-        rf"\b(?:{joined})\s*[:\-]\s*(.+?)(?=\n|\b(?:Writer\(s\)|Writers?|Artist\(s\)|Artists?|Penciler|Cover\(s\)|Covers?|Variant\s+Covers?|Price|On\s+Sale|FOC|UPC|ISBN)\b|$)",
+        rf"(?:^|\n|\s)(?:{joined})\s*[:\-–]\s*(.+?)(?=\n|\b(?:Writer\(s\)|Writers?|Artist\(s\)|Artists?|Penciler|Cover\(s\)|Covers?|Variant\s+Covers?|Price|On\s+Sale|FOC|UPC|ISBN)\b|$)",
         block,
         re.IGNORECASE,
     )
@@ -251,16 +252,39 @@ def _extract_field(block: str, labels: list[str]) -> str:
 
 def _infer_month_fallback_date(post_title: str, post_url: str, win_start: date) -> date:
     hay = f"{post_title} {post_url}".lower()
+    # Check explicit YYYY-MM archive slugs first, e.g., /2027/2027-02/
+    m_ym = re.search(r"/(\d{4})/(\d{4})-(\d{2})/", hay)
+    if m_ym:
+        yr, mo = int(m_ym.group(2)), int(m_ym.group(3))
+        if 1 <= mo <= 12:
+            try:
+                return date(yr, mo, 15)
+            except ValueError:
+                pass
     for m_name, m_num in MONTH_MAP.items():
         if m_name in hay:
             m_yr = re.search(rf"{m_name}[\s\-]+(\d{{4}})", hay)
             yr = int(m_yr.group(1)) if m_yr else (win_start.year + (1 if m_num < win_start.month else 0))
-            day = min(15, 28)
             try:
-                return date(yr, m_num, day)
+                return date(yr, m_num, 15)
             except ValueError:
                 pass
     return win_start
+
+
+def _normalize_series_title(raw_line: str) -> str:
+    """Normalizes a matched #1 solicitation line into 'Series Title #1'."""
+    m = ISSUE_ONE_RE.match(raw_line.strip())
+    if not m:
+        return ""
+    series = " ".join((m.group("series") or "").split()).strip(" :\\-–—|•")
+    tail = (m.group("tail") or "").strip()
+    # Skip sub-entries or variant lines like '#1 Cover B' or '#1 1:25 variant'
+    if re.match(r"^(?:[\s\-–—:|]*(?:cover\s+[a-z0-9]+|1:\d+|variant|foil|virgin|sketch|incentive))\b", tail, re.IGNORECASE):
+        return ""
+    if len(series) < 2:
+        return ""
+    return f"{series} #1"
 
 
 def extract_debuts_deterministically(
@@ -272,12 +296,11 @@ def extract_debuts_deterministically(
     win_end: date,
 ) -> list[ExtractedDebut]:
     """
-    Deterministic parser that identifies #1 series launches from solicitation blocks.
-    Returns an empty list if the layout does not contain clear #1 blocks so the
-    caller can fall back to the LLM extractor.
+    Purely deterministic parser that identifies #1 series launches from solicitation blocks.
+    Does not call any AI model.
     """
     _ = (parser, win_end)
-    if not clean_text or len(clean_text) < 200:
+    if not clean_text or len(clean_text) < 120:
         return []
 
     lines = clean_text.splitlines()
@@ -285,19 +308,16 @@ def extract_debuts_deterministically(
 
     for idx, line in enumerate(lines):
         s = line.strip()
-        if len(s) > 120 or len(s) < 4:
+        if len(s) > 140 or len(s) < 4:
             continue
         if s.startswith("[IMG_"):
             continue
-        m = ISSUE_ONE_RE.match(s)
-        if not m:
-            continue
         if EXCLUDED_TITLE_RE.search(s):
             continue
-        series_clean = " ".join(m.group("series").split())
-        if len(series_clean) < 2:
+        norm_title = _normalize_series_title(s)
+        if not norm_title:
             continue
-        candidate_starts.append((idx, f"{series_clean} #1"))
+        candidate_starts.append((idx, norm_title))
 
     if not candidate_starts:
         return []
@@ -308,20 +328,33 @@ def extract_debuts_deterministically(
 
     for pos_i, (start_idx, norm_title) in enumerate(candidate_starts):
         end_idx = candidate_starts[pos_i + 1][0] if pos_i + 1 < len(candidate_starts) else len(lines)
-        block = "\n".join(lines[start_idx : min(end_idx, start_idx + 80)])
+        block = "\n".join(lines[start_idx : min(end_idx, start_idx + 90)])
 
         title_key = norm_title.lower()
         if title_key in seen_titles:
             continue
 
-        writer = _extract_field(block, ["Writer(s)", "Writers", "Writer", "Written by"])
+        writer = _extract_field(
+            block, ["Writer(s)", "Writers", "Writer", "Written by", "Story", "Script"]
+        )
         artist = _extract_field(
-            block, ["Artist(s)", "Artists", "Artist", "Penciler(s)", "Penciler", "Art"]
+            block,
+            ["Artist(s)", "Artists", "Artist", "Penciler(s)", "Penciler", "Pencils", "Art", "Illustrations"],
         )
         covers = _extract_field(block, ["Cover(s)", "Covers", "Cover"])
         variant_raw = _extract_field(block, ["Variant Covers", "Variant Cover", "Variants"])
 
-        if not writer and not artist and not covers and "$" not in block:
+        # Accept blocks with creator/price/UPC/solicitation markers so all publishers parse cleanly
+        has_metadata = bool(
+            writer
+            or artist
+            or covers
+            or "$" in block
+            or UPC17_RE.search(block)
+            or RATIO_RE.search(block)
+            or len(block.splitlines()) >= 2
+        )
+        if not has_metadata:
             continue
 
         seen_titles.add(title_key)
