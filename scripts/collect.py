@@ -103,6 +103,12 @@ def html_to_clean_text(html: str) -> str:
     parser = PageParser()
     parser.feed(html)
     return parser.get_clean_text()
+
+
+def target_months(today: date, months_ahead: int = 2) -> list[tuple[int, int, str]]:
+    """Returns [(year, month, 'Month YYYY'), ...] for the current + next N months."""
+    results = []
+    y, m = today.year, today.month
     for _ in range(months_ahead + 1):
         dt = date(y, m, 1)
         results.append((y, m, dt.strftime("%B %Y")))
