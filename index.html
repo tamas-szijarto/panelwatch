@@ -407,7 +407,7 @@
       }
     }
 
-    // single=true: show only the clicked cover (variant thumbnails), without the other covers.
+    // single=true: show only the clicked cover (main cover or variant), without the other covers.
     function openLightbox(item, startIdx = 0, single = false) {
       const fullGallery = getItemGallery(item);
       if (fullGallery.length === 0) return;
@@ -807,7 +807,7 @@
         btn.addEventListener("click", () => {
           const item = merged.find(c => c.id === btn.dataset.lbId);
           const idx = parseInt(btn.dataset.lbIdx || "0", 10);
-          if (item) openLightbox(item, idx, btn.classList.contains("variant-smart-thumb"));
+          if (item) openLightbox(item, idx, true);
         });
       });
 
