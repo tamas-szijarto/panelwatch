@@ -436,7 +436,11 @@ class ExtractedDebut(BaseModel):
     covers: str = Field(description="Main cover artist and notable variant artists")
     upc_codes: List[str] = Field(
         default_factory=list,
-        description="ALL 17-digit UPC/ISBN numbers listed inside or directly below this comic's solicitation block (e.g., ['84428401389501011', '84428401389501041', '84428401389501021'])",
+        description="ALL 17-digit UPC/ISBN numbers listed inside or directly below this comic's solicitation block in exact order (e.g., ['84428401389501011', '84428401389501041', '84428401389501021'])",
+    )
+    variant_upc_pairs: List[str] = Field(
+        default_factory=list,
+        description="Explicit 'Cover Label => 17-digit UPC' pairs when listed together in the solicitation (e.g. ['Cover A (Main) => 84428401389501011', 'Cover B (Chris Mooneyham) => 84428401389501021', '1:25 Jenny Frison => 84428401389501031'])",
     )
     suggested_variants: List[str] = Field(
         default_factory=list,
@@ -625,29 +629,93 @@ def _extract_upcs_near_title(title: str, clean_text: str) -> list[str]:
     return ordered
 
 
-def _upc_cover_label(upc: str, idx: int) -> str:
-    """Decodes the 2-digit cover code in 17-digit comic UPCs (e.g. ...01011 -> Cover A, ...01041 -> Cover D)."""
+def _extract_variant_labels_near_title(title: str, clean_text: str) -> list[str]:
+    """Parses explicit 'Variant Covers:' lines from comicreleases.com block to name Cover B, C, 1:25, etc."""
+    if not clean_text:
+        return []
+    base_title = re.sub(r"#\s*1\b", "", title).strip()
+    m = re.search(re.escape(base_title) + r"\s*#\s*1\b", clean_text, re.IGNORECASE)
+    if not m:
+        return []
+    after = clean_text[m.start() : min(len(clean_text), m.start() + 3500)]
+    writer_matches = list(re.finditer(r"\bWriter\(s\):", after))
+    if len(writer_matches) >= 2:
+        after = after[: max(0, writer_matches[1].start() - 100)]
+    vm = re.search(
+        r"Variant\s+Covers?\s*:\s*(.+?)(?=\b(?:Price|On\s+Sale|FOC|UPC|ISBN|Diamond|Lunar|Penguin|Writer)\b|\b\d{17}\b|$)",
+        after,
+        re.IGNORECASE | re.DOTALL,
+    )
+    if not vm:
+        return []
+    raw_block = " ".join(vm.group(1).split())
+    parts = [p.strip(" ;,•-") for p in re.split(r"\s*;\s*|\s*\|\s*|(?=\bCover\s+[B-Z]\b)|(?=\b1:\d+\b)", raw_block) if p.strip()]
+    return [p[:64] for p in parts if len(p) >= 3][:10]
+
+
+def _upc_cover_label(upc: str, idx: int, explicit_map: dict[str, str], parsed_variants: list[str]) -> str:
+    """Decodes Cover A / Variant B, C, D... using explicit pairs, parsed variant list, or 17-digit UPC suffix."""
+    if upc in explicit_map:
+        return explicit_map[upc]
     if len(upc) == 17 and upc[14:16].isdigit():
         cov_num = int(upc[14:16])
-        if 1 <= cov_num <= 26:
+        if cov_num == 1:
+            return "Cover A (Main)"
+        if 2 <= cov_num <= 26:
             letter = chr(64 + cov_num)
-            return "Cover A (Main)" if cov_num == 1 else f"Cover {letter} (UPC ...{upc[-4:]})"
-    return "Cover A (Main)" if idx == 1 else f"Variant #{idx}"
+            var_idx = cov_num - 2
+            if 0 <= var_idx < len(parsed_variants):
+                v_txt = parsed_variants[var_idx]
+                return v_txt if v_txt.lower().startswith("cover") else f"Cover {letter} — {v_txt}"
+            return f"Cover {letter} (UPC ...{upc[-4:]})"
+    if idx == 1:
+        return "Cover A (Main)"
+    if 0 <= (idx - 2) < len(parsed_variants):
+        return parsed_variants[idx - 2]
+    return f"Variant #{idx}"
+
+
+def _variant_match_score(label: str, suggested_variants: list[str]) -> tuple[bool, str]:
+    """Checks if a resolved cover image matches one of the AI-recommended variants."""
+    if not label or not suggested_variants:
+        return False, ""
+    lbl_low = label.lower()
+    if lbl_low.startswith("cover a"):
+        return False, ""
+    for sv in suggested_variants:
+        sv_low = sv.lower()
+        # Match by ratio (1:25, 1:50), cover letter (Cover B, Cover C), or artist surname (len >= 5)
+        ratios = re.findall(r"1:\d+", sv_low)
+        if any(r in lbl_low for r in ratios):
+            return True, sv
+        cov_letters = re.findall(r"\bcover\s+[b-z]\b", sv_low)
+        if any(cl in lbl_low for cl in cov_letters):
+            return True, sv
+        tokens = [t for t in re.findall(r"[a-z]{5,}", sv_low) if t not in ("cover", "variant", "virgin", "ratio", "incentive", "black", "white")]
+        if any(t in lbl_low for t in tokens):
+            return True, sv
+    return False, ""
 
 
 def resolve_covers_from_upcs_and_locg(
     title: str,
     publisher: str,
     upc_codes: list[str],
-) -> list[dict[str, str]]:
+    explicit_upc_map: Optional[dict[str, str]] = None,
+    parsed_variants: Optional[list[str]] = None,
+    suggested_variants: Optional[list[str]] = None,
+) -> list[dict]:
     """
     Resolves exact Cover A + Variant B/C/D/E images using:
-    1. Penguin Random House Cover CDN (`https://images1.penguinrandomhouse.com/cover/{upc}`
-       and `https://images.randomhouse.com/cover/{upc}`) for every 17-digit UPC code!
+    1. Penguin Random House Cover CDN (`https://images1.penguinrandomhouse.com/cover/{upc}`)
+       for EVERY 17-digit UPC code in the solicitation (Cover A + all variants).
     2. League of Comic Geeks S3 Cover CDN (`https://s3.amazonaws.com/comicgeeks/comics/covers/large-{id}.jpg`)
-       which covers DC, Image, BOOM!, Marvel, DSTLRY, Mad Cave, Vault, etc.
+       including variant sub-links & cover labels when PRH lacks an image.
     """
-    gallery: list[dict[str, str]] = []
+    explicit_map = explicit_upc_map or {}
+    p_vars = parsed_variants or []
+    s_vars = suggested_variants or []
+    gallery: list[dict] = []
     seen_urls: set[str] = set()
 
     def _add_verified(url: str, label: str, fallback: str = "") -> bool:
@@ -656,25 +724,28 @@ def resolve_covers_from_upcs_and_locg(
         if not verify_image_url_live(url):
             return False
         seen_urls.add(url.lower())
+        is_rec, rec_reason = _variant_match_score(label, s_vars)
         gallery.append(
             {
                 "url": url,
                 "fallback": fallback or proxy_image_url(url),
                 "proxy": proxy_image_url(url),
                 "label": label,
+                "is_recommended": is_rec,
+                "rec_tag": rec_reason,
             }
         )
         return True
 
     sorted_upcs = sorted(
-        upc_codes[:8],
+        upc_codes[:10],
         key=lambda u: int(u[14:16]) if len(u) == 17 and u[14:16].isdigit() else 99,
     )
 
     if sorted_upcs:
         def _probe_upc(pair: tuple[int, str]) -> Optional[tuple[int, str, str, str]]:
             idx, upc = pair
-            label = _upc_cover_label(upc, idx)
+            label = _upc_cover_label(upc, idx, explicit_map, p_vars)
             u1 = f"https://images1.penguinrandomhouse.com/cover/{upc}"
             u2 = f"https://images.randomhouse.com/cover/{upc}"
             if verify_image_url_live(u1):
@@ -690,15 +761,19 @@ def resolve_covers_from_upcs_and_locg(
                 _, primary_u, fb_u, lbl = res
                 if primary_u.lower() not in seen_urls:
                     seen_urls.add(primary_u.lower())
+                    is_rec, rec_reason = _variant_match_score(lbl, s_vars)
                     gallery.append(
                         {
                             "url": primary_u,
                             "fallback": fb_u,
                             "proxy": proxy_image_url(primary_u),
                             "label": lbl,
+                            "is_recommended": is_rec,
+                            "rec_tag": rec_reason,
                         }
                     )
 
+    # Also query League of Comic Geeks to harvest variant covers + variant titles
     if len(gallery) <= 1:
         queries = []
         if sorted_upcs:
@@ -725,56 +800,81 @@ def resolve_covers_from_upcs_and_locg(
             except Exception:
                 pass
 
-        locg_ids: list[str] = []
+        locg_entries: list[tuple[str, str]] = []
+        seen_ids: set[str] = set()
         for page_url in comic_page_urls[:2]:
-            m_id = re.search(r"/comic/(\d+)/", page_url)
-            if m_id and m_id.group(1) not in locg_ids:
-                locg_ids.append(m_id.group(1))
+            m_id = re.search(r"/comic/(\d+)/([^/?#]+)", page_url)
+            if m_id and m_id.group(1) not in seen_ids:
+                seen_ids.add(m_id.group(1))
+                locg_entries.append((m_id.group(1), "Cover A (Main)"))
             try:
                 c_html = fetch_url(page_url, timeout=12)
-                for m_var in re.finditer(r"/comic/(\d+)/", c_html):
-                    vid = m_var.group(1)
-                    if vid not in locg_ids:
-                        locg_ids.append(vid)
+                for m_var in re.finditer(r'/comic/(\d+)/([a-z0-9-]+)', c_html, re.IGNORECASE):
+                    vid, slug = m_var.group(1), m_var.group(2)
+                    if vid not in seen_ids:
+                        seen_ids.add(vid)
+                        # Extract human-readable variant suffix from slug
+                        nice_lbl = slug.replace("-", " ").title()
+                        locg_entries.append((vid, nice_lbl[:48]))
                 for m_s3 in re.finditer(
                     r"https://s3\.amazonaws\.com/comicgeeks/comics/covers/(?:large|medium)-(\d+)\.jpg",
                     c_html,
                 ):
                     sid = m_s3.group(1)
-                    if sid not in locg_ids:
-                        locg_ids.append(sid)
+                    if sid not in seen_ids:
+                        seen_ids.add(sid)
+                        v_idx = len(locg_entries) - 1
+                        lbl = p_vars[v_idx] if 0 <= v_idx < len(p_vars) else f"Variant Cover #{len(locg_entries) + 1}"
+                        locg_entries.append((sid, lbl))
             except Exception:
                 pass
 
-        for idx, cid_num in enumerate(locg_ids[:8], start=1):
+        for idx, (cid_num, raw_lbl) in enumerate(locg_entries[:10], start=1):
             s3_large = f"https://s3.amazonaws.com/comicgeeks/comics/covers/large-{cid_num}.jpg"
             s3_med = f"https://s3.amazonaws.com/comicgeeks/comics/covers/medium-{cid_num}.jpg"
-            lbl = "Cover A (Main)" if len(gallery) == 0 else f"Variant Cover #{len(gallery) + 1}"
+            lbl = "Cover A (Main)" if len(gallery) == 0 else raw_lbl
             _add_verified(s3_large, lbl, fallback=s3_med)
 
-    return gallery[:8]
+    return gallery[:10]
 
 
 def match_cover_gallery(
     debut: ExtractedDebut,
     parser: PageParser,
     clean_text: str = "",
-) -> tuple[str, str, list[dict[str, str]]]:
+) -> tuple[str, str, list[dict]]:
     """
     Returns (primary_cover_url, fallback_cover_url, gallery_list) combining:
-    1. All 17-digit UPC/ISBN codes from the comic's solicitation block -> PRH & LoCG Cover CDNs
-    2. Explicit image_indices / cover_images / proximity [IMG_XXX] tags on comicreleases.com
+    1. All 17-digit UPC/ISBN codes & Variant labels from the solicitation -> PRH & LoCG Cover CDNs
+    2. Explicit image_indices / cover_images on comicreleases.com
     """
-    gallery: list[dict[str, str]] = []
+    gallery: list[dict] = []
     seen_urls: set[str] = set()
 
+    explicit_upc_map: dict[str, str] = {}
+    for pair_str in debut.variant_upc_pairs or []:
+        if "=>" in pair_str:
+            lbl_part, upc_part = pair_str.split("=>", 1)
+            u_clean = re.sub(r"\D", "", upc_part)
+            if len(u_clean) == 17 and lbl_part.strip():
+                explicit_upc_map[u_clean] = lbl_part.strip()
+
+    parsed_variants = _extract_variant_labels_near_title(debut.title, clean_text)
+
     combined_upcs: list[str] = []
-    for u in (debut.upc_codes or []) + _extract_upcs_near_title(debut.title, clean_text):
+    for u in (debut.upc_codes or []) + list(explicit_upc_map.keys()) + _extract_upcs_near_title(debut.title, clean_text):
         u_clean = re.sub(r"\D", "", u)
         if len(u_clean) == 17 and u_clean not in combined_upcs:
             combined_upcs.append(u_clean)
 
-    resolved = resolve_covers_from_upcs_and_locg(debut.title, debut.publisher, combined_upcs)
+    resolved = resolve_covers_from_upcs_and_locg(
+        debut.title,
+        debut.publisher,
+        combined_upcs,
+        explicit_upc_map=explicit_upc_map,
+        parsed_variants=parsed_variants,
+        suggested_variants=debut.suggested_variants,
+    )
     for item in resolved:
         if item["url"].lower() not in seen_urls:
             seen_urls.add(item["url"].lower())
@@ -790,16 +890,19 @@ def match_cover_gallery(
                 return
             seen_urls.add(hd.lower())
             lbl = (
-                alt.strip()[:36]
+                alt.strip()[:42]
                 if alt.strip()
                 else ("Cover A (Main)" if len(gallery) == 0 else f"Variant #{len(gallery) + 1}")
             )
+            is_rec, rec_reason = _variant_match_score(lbl, debut.suggested_variants or [])
             gallery.append(
                 {
                     "url": hd,
                     "fallback": orig if orig != hd else proxy_image_url(hd),
                     "proxy": proxy_image_url(hd),
                     "label": lbl,
+                    "is_recommended": is_rec,
+                    "rec_tag": rec_reason,
                 }
             )
 
@@ -812,7 +915,7 @@ def match_cover_gallery(
         for raw_u in debut.cover_images or []:
             _add_page_img(raw_u)
 
-    gallery = gallery[:8]
+    gallery = gallery[:10]
     if gallery:
         return gallery[0]["url"], gallery[0].get("fallback", gallery[0]["url"]), gallery
     return "", "", []
@@ -1139,7 +1242,7 @@ def main() -> None:
         content_hash = hashlib.sha256(clean_text.encode("utf-8")).hexdigest()
 
         cached_entry = post_cache.get(post_url)
-        if cached_entry and cached_entry.get("sha256") == content_hash and cached_entry.get("schema") == 35:
+        if cached_entry and cached_entry.get("sha256") == content_hash and cached_entry.get("schema") == 36:
             cache_hits += 1
             cached_debuts = [ExtractedDebut.model_validate(d) for d in cached_entry.get("debuts", [])]
             print(f"[Extractor {idx}/{len(posts)}] CACHE HIT ({len(cached_debuts)} #1s): {post_title}")
@@ -1170,7 +1273,7 @@ def main() -> None:
             )
 
             post_cache[post_url] = {
-                "schema": 35,
+                "schema": 36,
                 "sha256": content_hash,
                 "updated_at": today.isoformat(),
                 "debuts": [d.model_dump() for d in debuts],
@@ -1287,6 +1390,12 @@ def main() -> None:
             suggested_variants = (
                 deep_eval.suggested_variants_ranked or debut.suggested_variants
             )
+            # Re-tag gallery items with Frontier Analyst's final ranked variant picks
+            for g_item in gallery:
+                is_rec, rec_reason = _variant_match_score(g_item.get("label", ""), suggested_variants)
+                if is_rec:
+                    g_item["is_recommended"] = True
+                    g_item["rec_tag"] = rec_reason
             variant_tip = deep_eval.variant_arbitrage_hu
             notes_hu = deep_eval.analyst_notes_hu
             ver_status = "skilled_agent_analyzed"

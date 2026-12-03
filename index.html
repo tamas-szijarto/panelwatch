@@ -340,11 +340,13 @@
           if (slide.fallback && lbImg.src !== slide.fallback) lbImg.src = slide.fallback;
         };
         lbImg.src = slide.url;
-        document.getElementById("lb-active-label").textContent = `${slide.label || `Borító #${idx + 1}`} (${idx + 1}/${gallery.length})`;
+        const recPrefix = slide.is_recommended ? "★ AJÁNLOTT VARIÁNS • " : "";
+        document.getElementById("lb-active-label").textContent = `${recPrefix}${slide.label || `Borító #${idx + 1}`} (${idx + 1}/${gallery.length})`;
         document.querySelectorAll(".lb-thumb-btn").forEach((b, bIdx) => {
+          const isRec = gallery[bIdx]?.is_recommended;
           b.className = bIdx === idx
-            ? "lb-thumb-btn w-12 h-16 rounded overflow-hidden border-2 border-amber-400 bg-slate-900 shrink-0"
-            : "lb-thumb-btn w-12 h-16 rounded overflow-hidden border border-slate-700 opacity-65 hover:opacity-100 bg-slate-900 shrink-0";
+            ? "lb-thumb-btn w-12 h-16 rounded overflow-hidden border-2 border-amber-400 bg-slate-900 shrink-0 relative"
+            : `lb-thumb-btn w-12 h-16 rounded overflow-hidden border ${isRec ? "border-purple-400/80" : "border-slate-700"} opacity-75 hover:opacity-100 bg-slate-900 shrink-0 relative`;
         });
       };
 
@@ -354,8 +356,11 @@
         gallery.forEach((g, idx) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.title = g.label || `Borító #${idx + 1}`;
-          btn.innerHTML = `<img src="${g.url}" referrerpolicy="no-referrer" onerror="if('${g.fallback}' && this.src!=='${g.fallback}')this.src='${g.fallback}'" class="w-full h-full object-cover" />`;
+          btn.title = (g.is_recommended ? "★ Ajánlott: " : "") + (g.label || `Borító #${idx + 1}`);
+          btn.innerHTML = `
+            <img src="${g.url}" referrerpolicy="no-referrer" onerror="if('${g.fallback}' && this.src!=='${g.fallback}')this.src='${g.fallback}'" class="w-full h-full object-cover" />
+            ${g.is_recommended ? `<span class="absolute top-0 right-0 px-1 text-[8px] font-black bg-amber-400 text-slate-950 leading-tight">★</span>` : ""}
+          `;
           btn.onclick = () => setSlide(idx);
           thumbsWrap.appendChild(btn);
         });
@@ -553,33 +558,68 @@
               <span class="text-[11px] font-extrabold text-slate-200 leading-tight line-clamp-4">${item.title}</span>
               <span class="text-[9px] font-semibold text-amber-300/70">#1 ISSUE</span>
             </div>`;
-          const variantThumbsHtml = gallery.length > 1
-            ? `<div class="mt-1.5 grid grid-cols-4 gap-1 w-24 sm:w-28">
-                ${gallery.slice(1, 9).map((g, gIdx) => `
-                  <button type="button" data-lb-id="${item.id}" data-lb-idx="${gIdx + 1}" title="${g.label || `Variáns #${gIdx + 1}`}"
-                    class="lb-trigger aspect-[2/3] rounded overflow-hidden border border-purple-500/45 bg-slate-950 hover:border-amber-400 hover:scale-105 transition">
-                    <img src="${g.url}" data-fallback="${g.fallback || ""}" data-proxy="${g.proxy || wsrvFallback(g.url)}" loading="lazy" referrerpolicy="no-referrer"
-                      onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else if(this.dataset.proxy && this.src!==this.dataset.proxy){const p=this.dataset.proxy;this.dataset.proxy='';this.src=p;}else{this.closest('button').style.display='none';}"
-                      class="w-full h-full object-cover" />
-                  </button>
-                `).join("")}
-               </div>`
-            : "";
+
+          // Smart Variant Visual Strip inside the Recommended Variants section:
+          // Prioritizes AI-recommended variants first, while letting the user hover to preview in-place on the main cover slot or click to zoom!
+          const variantSlides = gallery
+            .map((g, originalIdx) => ({ ...g, originalIdx }))
+            .slice(1)
+            .sort((a, b) => (b.is_recommended ? 1 : 0) - (a.is_recommended ? 1 : 0));
+
+          const smartVariantShowcaseHtml = (variantsHtml || variantSlides.length > 0) ? `
+            <div class="bg-purple-950/20 border border-purple-500/25 rounded-lg p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-300">Ajánlott variánsok / borítók</span>
+                ${variantSlides.length > 0 ? `<span class="text-[10px] text-purple-300/80">${variantSlides.length} variáns kép</span>` : ""}
+              </div>
+              ${variantsHtml ? `<div class="flex flex-wrap gap-1.5">${variantsHtml}</div>` : ""}
+              ${variantSlides.length > 0 ? `
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5">
+                  ${variantSlides.map(v => `
+                    <button type="button"
+                      data-card-id="${item.id}"
+                      data-preview-url="${v.url}"
+                      data-preview-fb="${v.fallback || ""}"
+                      data-preview-px="${v.proxy || wsrvFallback(v.url)}"
+                      data-preview-label="${(v.label || "Variáns").replace(/"/g, "&quot;")}"
+                      data-lb-id="${item.id}"
+                      data-lb-idx="${v.originalIdx}"
+                      title="${(v.is_recommended ? "★ Ajánlott variáns: " : "") + (v.label || "Variáns")} (Vidd rá az egeret az előnézethez, kattints a nagyításhoz)"
+                      class="variant-smart-thumb lb-trigger group/v relative shrink-0 w-12 sm:w-14 aspect-[2/3] rounded-md overflow-hidden border ${v.is_recommended ? "border-amber-400/90 ring-1 ring-amber-400/40" : "border-purple-500/40"} bg-slate-950 hover:border-amber-300 hover:scale-105 transition">
+                      <img src="${v.url}" data-fallback="${v.fallback || ""}" data-proxy="${v.proxy || wsrvFallback(v.url)}" loading="lazy" referrerpolicy="no-referrer"
+                        onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else if(this.dataset.proxy && this.src!==this.dataset.proxy){const p=this.dataset.proxy;this.dataset.proxy='';this.src=p;}else{this.closest('button').style.display='none';}"
+                        class="w-full h-full object-cover" />
+                      ${v.is_recommended ? `<span class="absolute top-0.5 left-0.5 px-1 py-0.2 text-[8px] font-black rounded bg-amber-400 text-slate-950 shadow">★</span>` : ""}
+                      <span class="absolute inset-x-0 bottom-0 px-1 py-0.5 text-[8px] font-semibold bg-slate-950/85 text-slate-200 truncate text-center">
+                        ${(v.label || "Var").replace(/^Cover\s+/i, "Cov ")}
+                      </span>
+                    </button>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+          ` : "";
 
           const primarySlide = gallery[0];
           const coverHtml = primarySlide
             ? `<div class="shrink-0">
                  <button type="button" data-lb-id="${item.id}" data-lb-idx="0" title="Borítók és variánsok nagyítása"
                     class="lb-trigger w-24 sm:w-28 aspect-[2/3] rounded-lg overflow-hidden border border-slate-700/80 bg-slate-950 block group relative shadow-md cursor-zoom-in">
-                   <img src="${primarySlide.url}" data-fallback="${primarySlide.fallback || ""}" data-proxy="${primarySlide.proxy || wsrvFallback(primarySlide.url)}" alt="${item.title} cover" loading="lazy" referrerpolicy="no-referrer"
+                   <img id="main-cover-${item.id}"
+                        src="${primarySlide.url}"
+                        data-orig-url="${primarySlide.url}"
+                        data-orig-fb="${primarySlide.fallback || ""}"
+                        data-orig-px="${primarySlide.proxy || wsrvFallback(primarySlide.url)}"
+                        data-fallback="${primarySlide.fallback || ""}"
+                        data-proxy="${primarySlide.proxy || wsrvFallback(primarySlide.url)}"
+                        alt="${item.title} cover" loading="lazy" referrerpolicy="no-referrer"
                         onerror="handleCoverImgError(this)"
                         class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                   <span class="absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-bold rounded bg-slate-950/85 text-amber-300 border border-slate-700/70">
-                     ${gallery.length > 1 ? `🔍 ${gallery.length} borító` : "🔍 #1"}
+                   <span id="main-cover-badge-${item.id}" class="absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-bold rounded bg-slate-950/85 text-amber-300 border border-slate-700/70">
+                     ${gallery.length > 1 ? `Cover A • +${gallery.length - 1}` : "Cover A"}
                    </span>
                  </button>
                  <div class="hidden">${fallbackBadgeHtml}</div>
-                 ${variantThumbsHtml}
                </div>`
             : fallbackBadgeHtml;
 
@@ -624,12 +664,7 @@
                 ${skillsHtml}
               </div>
 
-              ${variantsHtml ? `
-                <div class="bg-purple-950/20 border border-purple-500/25 rounded-lg p-2.5 space-y-1.5">
-                  <div class="text-[11px] font-semibold uppercase tracking-wider text-purple-300">Ajánlott variánsok / borítók</div>
-                  <div class="flex flex-wrap gap-1.5">${variantsHtml}</div>
-                </div>
-              ` : ""}
+              ${smartVariantShowcaseHtml}
 
               <div class="text-xs text-slate-300 space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
                 <div><span class="text-slate-500">Író:</span> ${item.writer || "—"}</div>
@@ -684,6 +719,35 @@
           const item = merged.find(c => c.id === btn.dataset.lbId);
           const idx = parseInt(btn.dataset.lbIdx || "0", 10);
           if (item) openLightbox(item, idx);
+        });
+      });
+
+      // Smart Hover Cover-Swap: hovering over any variant thumbnail swaps the main Cover A slot in-place!
+      document.querySelectorAll(".variant-smart-thumb").forEach(btn => {
+        const cid = btn.dataset.cardId;
+        const mainImg = document.getElementById(`main-cover-${cid}`);
+        const badge = document.getElementById(`main-cover-badge-${cid}`);
+        if (!mainImg) return;
+        const origCount = mainImg.closest("button")?.dataset.lbId ? getItemGallery(merged.find(c => c.id === cid) || {}).length : 1;
+
+        btn.addEventListener("mouseenter", () => {
+          mainImg.dataset.fallback = btn.dataset.previewFb || "";
+          mainImg.dataset.proxy = btn.dataset.previewPx || "";
+          mainImg.src = btn.dataset.previewUrl;
+          if (badge) {
+            badge.textContent = (btn.dataset.previewLabel || "Variáns").slice(0, 18);
+            badge.className = "absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-bold rounded bg-purple-950/90 text-purple-200 border border-purple-400/60";
+          }
+        });
+
+        btn.addEventListener("mouseleave", () => {
+          mainImg.dataset.fallback = mainImg.dataset.origFb || "";
+          mainImg.dataset.proxy = mainImg.dataset.origPx || "";
+          mainImg.src = mainImg.dataset.origUrl;
+          if (badge) {
+            badge.textContent = origCount > 1 ? `Cover A • +${origCount - 1}` : "Cover A";
+            badge.className = "absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-bold rounded bg-slate-950/85 text-amber-300 border border-slate-700/70";
+          }
         });
       });
 
