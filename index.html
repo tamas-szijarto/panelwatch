@@ -46,18 +46,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-copy-pulllist" type="button"
-            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/40 transition">
-            📋 LCS Pull-List másolása
-          </button>
-          <button id="btn-export" type="button"
-            class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
-            Export (JSON)
-          </button>
-          <label class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer transition">
-            Import (JSON)
-            <input id="input-import" type="file" accept="application/json" class="hidden" />
-          </label>
           <button id="btn-lock" type="button" title="Felület zárolása"
             class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 transition">
             🔒 Zárolás
@@ -990,24 +978,6 @@
       render();
     });
 
-    document.getElementById("btn-copy-pulllist").addEventListener("click", async () => {
-      const merged = baseComics.map(c => ({ ...c, ...sanitizeData(userOverrides[c.id] || {}) }));
-      const subs = merged.filter(c => c.subscribed);
-      if (subs.length === 0) {
-        showToast("Még nincs 🔔 Feliratkozva jelölt képregényed!");
-        return;
-      }
-      const lines = ["PanelWatch #1 Pull-List:"];
-      subs.sort((a, b) => (a.date || "").localeCompare(b.date || "")).forEach(c => {
-        const vars = (c.suggested_variants || []).slice(0, 2).join(", ");
-        const foc = c.foc_date ? ` [FOC: ${c.foc_date}${c.foc_estimated ? " becsült" : ""}]` : "";
-        const note = c.user_note ? ` — Jegyzet: ${c.user_note}` : "";
-        lines.push(`- ${c.title} (${c.publisher}, ${c.date || "TBD"})${foc}${vars ? ` | Variáns: ${vars}` : ""}${note}`);
-      });
-      await navigator.clipboard.writeText(plain(lines.join("\n")));
-      showToast(`✅ ${subs.length} feliratkozott füzet kimásolva a vágólapra!`);
-    });
-
     document.getElementById("lb-close").addEventListener("click", () => {
       document.getElementById("lightbox-modal").classList.add("hidden");
     });
@@ -1015,23 +985,6 @@
       if (e.target.id === "lightbox-modal") {
         document.getElementById("lightbox-modal").classList.add("hidden");
       }
-    });
-
-    document.getElementById("btn-export").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(userOverrides, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `panelwatch-collection-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    });
-
-    document.getElementById("input-import").addEventListener("change", async e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const text = await file.text();
-      userOverrides = { ...userOverrides, ...JSON.parse(text) };
-      saveOverrides();
-      render();
     });
 
     if (sessionStorage.getItem(AUTH_SESSION_KEY) === "1") {
