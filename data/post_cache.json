@@ -99,5 +99,434 @@
         "blurb_summary": "Horror guru Mike Costa and artist Jan Bazaldua kick off a new ongoing series in Clive Barker’s gripping Hellraiser mythos where a group of friends tries to keep the Puzzle Box from being opened again."
       }
     ]
+  },
+  "https://www.comicreleases.com/2026/11/dstlry-february-2027-solicitations/": {
+    "schema": 37,
+    "sha256": "67a5eb00cc8f692fb52e29da1ee1884be87d9dd473f50e371b990b2e615eaa2e",
+    "updated_at": "2026-12-03",
+    "debuts": []
+  },
+  "https://www.comicreleases.com/2026/11/vault-february-2027-solicitations/": {
+    "schema": 37,
+    "sha256": "92e14835189c2bcd9e97c7632bb839f4d73f03e6bf215df71492f3adcedc6dcb",
+    "updated_at": "2026-12-03",
+    "debuts": [
+      {
+        "title": "Agents Arcana #1",
+        "publisher": "Vault",
+        "release_date": "2027-02-03",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Paul Cornell",
+        "artist": "Giorgia Sposito",
+        "covers": "A.L. Kaplan, Yoshi Yoshitani, Lily McDonnell, Yuko Shimizu, W. Scott Forbes, Sweeney Boo",
+        "upc_codes": [
+          "85876100697301001"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Yoshi Yoshitani",
+          "Lily McDonnell",
+          "Yuko Shimizu",
+          "W. Scott Forbes",
+          "Sweeney Boo"
+        ],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "Tarot super spies take on the four houses of the Tarot deck, which are immortal criminal networks secretly influencing the world."
+      }
+    ]
+  },
+  "https://www.comicreleases.com/2026/11/titan-february-2027-solicitations/": {
+    "schema": 37,
+    "sha256": "cf6573f92bf579fde158cedbdbda94ce5adf405c2ddd634c2d7c548f8a972041",
+    "updated_at": "2026-12-03",
+    "debuts": [
+      {
+        "title": "LENORE THE SECRETS WE WALK UPON #1",
+        "publisher": "Titan",
+        "release_date": "2027-02-10",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Roman Dirge",
+        "artist": "Roman Dirge",
+        "covers": "Roman Dirge, Kit Wallis",
+        "upc_codes": [
+          "65946003044900111"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Kit Wallis"
+        ],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "Roman Dirge’s Lenore is back and the Spamwitch must find out why a bunch of gnomes are conducting secret surveillance on her."
+      },
+      {
+        "title": "CONAN THE BARBARIAN TIDES OF THE TYRANT KING #1",
+        "publisher": "Titan",
+        "release_date": "2027-02-10",
+        "foc_date": "",
+        "price": 24.99,
+        "writer": "Jim Zub",
+        "artist": "Jésus Merino",
+        "covers": "Jésus Merino",
+        "upc_codes": [
+          "65946018330500111"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Jesus Merino connecting covers"
+        ],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "Conan believes Thulsa Doom’s evil was banished forever, but the Atlantean necromancer’s dark power stirs once more."
+      }
+    ]
+  },
+  "https://www.comicreleases.com/2026/11/rebellion-february-2027-solicitations/": {
+    "schema": 37,
+    "sha256": "5de981c5957a91de3c95559c6922e70729fbfca64681a9edc5b861616e828680",
+    "updated_at": "2026-12-03",
+    "debuts": []
+  },
+  "https://www.comicreleases.com/2026/11/mad-cave-february-2027-solicitations/": {
+    "schema": 37,
+    "sha256": "4d62408b13b9ba8df823d02623061c89e079f1e246485b417c500fca49dc0cb3",
+    "updated_at": "2026-12-03",
+    "debuts": [
+      {
+        "title": "DEATH WARD #1",
+        "publisher": "Mad Cave",
+        "release_date": "2027-02-03",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Benjamin Percy",
+        "artist": "Hernán González",
+        "covers": "Jacob Phillips, Andrea Sorrentino, Samuel Araya, Hernán González",
+        "upc_codes": [
+          "60396240475800111"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Andrea Sorrentino",
+          "Samuel Araya",
+          "Hernán González"
+        ],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "Nineteen-year-old Brenna Dixon investigates the strange mutilation and death of her mother in a grim cancer ward, uncovering potential medical malpractice or something far more sinister."
+      },
+      {
+        "title": "SPEED RACER TRIXIE #1",
+        "publisher": "Mad Cave",
+        "release_date": "2027-02-17",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Meghan Fitzmartin",
+        "artist": "Pablo Collar",
+        "covers": "Paulina Ganucheau, Rian Gonzalez, Valentine Smith, Danica Brine",
+        "upc_codes": [
+          "60196140544800111"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Rian Gonzalez",
+          "Valentine Smith",
+          "Danica Brine"
+        ],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "Trixie steps into the spotlight to run Turnwell Enterprises and fight off a rival CEO who wants her company and will sacrifice anything to get it."
+      }
+    ]
+  },
+  "https://www.comicreleases.com/2026/11/fantagraphics-february-2027-solicitations/": {
+    "schema": 37,
+    "sha256": "eb38cc1f44628d0b60b45c5223773440c933222d16744c5a06527f4b5826f575",
+    "updated_at": "2026-12-03",
+    "debuts": []
+  },
+  "https://www.comicreleases.com/2026/11/dynamite-february-2027-solicitations/": {
+    "schema": 37,
+    "sha256": "803759fc8190e9d9bf293974ee39e3f33c56ec912c05c6e99642bf362d93a00c",
+    "updated_at": "2026-12-03",
+    "debuts": []
+  },
+  "https://www.comicreleases.com/2026/11/oni-press-february-2027-solicitations/": {
+    "schema": 37,
+    "sha256": "db34a6c47cb65a0d33bb305c132ddbd5c612cc7dfae6e1255b23b47bd07ed9b7",
+    "updated_at": "2026-12-03",
+    "debuts": [
+      {
+        "title": "Father, the Son, and the Holy Ghost Mine #1",
+        "publisher": "Oni Press",
+        "release_date": "2027-02-17",
+        "foc_date": "",
+        "price": 6.99,
+        "writer": "Tyler Crook",
+        "artist": "Emily Schnall",
+        "covers": "Tyler Crook",
+        "upc_codes": [
+          "64985600127600111"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "Runaway teens seeking fortune in the Nevada Territory find an abandoned mining camp and a terrifying encounter with ancient horrors and dark secrets."
+      }
+    ]
+  },
+  "https://www.comicreleases.com/2026/11/ignition-press-february-2027-solicitations/": {
+    "schema": 37,
+    "sha256": "444b1020551eb288be3bc4df6bd6308f0c17b2b9de65f42bfefc7710f4a70e2f",
+    "updated_at": "2026-12-03",
+    "debuts": [
+      {
+        "title": "The Caretaker #1",
+        "publisher": "Ignition Press",
+        "release_date": "2027-02-10",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Jeremy Lambert",
+        "artist": "Claire Roe",
+        "covers": "Claire Roe",
+        "upc_codes": [
+          "81019628038001011"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "Graduate assistant Jenny Brennan makes a harrowing discovery that fuses her life to an alien god known as the Caretaker, who warns of our galaxy's imminent demise."
+      },
+      {
+        "title": "Teq #1",
+        "publisher": "Ignition Press",
+        "release_date": "2027-02-24",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Peter Murrieta",
+        "artist": "David Rubín",
+        "covers": "David Rubín",
+        "upc_codes": [
+          "81019628040301011"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Gilbert Hernandez",
+          "J. Gonzo"
+        ],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "In an alternate Los Angeles ruled by an Aztec Empire, a disillusioned private investigator is drawn into a string of brutal ritual murders."
+      }
+    ]
+  },
+  "https://www.comicreleases.com/2026/11/idw-february-2027-solicitations/": {
+    "schema": 37,
+    "sha256": "14e95e53ff3b890633d50d59797085e3d29795eb6fb9e67a8edd7ae32d49c36b",
+    "updated_at": "2026-12-03",
+    "debuts": [
+      {
+        "title": "Fatal Fest #1",
+        "publisher": "IDW",
+        "release_date": "2027-02-17",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Hannah Rose May",
+        "artist": "Andrea Scalmazzi",
+        "covers": "Andrea Scalmazzi (Main); Vilchez Movie Marquee Variant Set, Currey, Vilchez Movie Marquee Full Art Set, Francavilla",
+        "upc_codes": [
+          "82771403636700111"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Vilchez Movie Marquee Variant Set",
+          "Currey",
+          "Vilchez Movie Marquee Full Art Set",
+          "Francavilla"
+        ],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "When six horror filmmakers are invited to a mysterious festival run by reclusive maestro Frank Finch, they discover they must experience true fear and be willing to kill to win."
+      },
+      {
+        "title": "Godzilla Vs. Everything #1",
+        "publisher": "IDW",
+        "release_date": "2027-03-03",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Tim Seeley",
+        "artist": "Fero Pe",
+        "covers": "Fero Pe (Main); Bratukhin, Tunica Classic Comic Homage Cover, LaRosa",
+        "upc_codes": [
+          "82771403638100111"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Bratukhin",
+          "Tunica Classic Comic Homage Cover",
+          "LaRosa"
+        ],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "Spinning directly out of Godzilla #17, Godzilla achieves its most powerful form yet and sets out to destroy the world."
+      },
+      {
+        "title": "Rotten #1",
+        "publisher": "IDW",
+        "release_date": "2027-02-24",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Mark Russell",
+        "artist": "John Bivens",
+        "covers": "Bob Q (Main); Bivens, Catalan, Baldeon",
+        "upc_codes": [
+          "82771403637400111"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Bivens",
+          "Catalan",
+          "Baldeon"
+        ],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "Five high school seniors in Gilbert, Florida, plan to heist Big Mike, the world's largest anthropomorphic banana statue, to peel back decades of corruption and escape their small town."
+      },
+      {
+        "title": "Teenage Mutant Ninja Turtles: The First Ronin #1",
+        "publisher": "IDW",
+        "release_date": "2027-03-17",
+        "foc_date": "",
+        "price": 8.99,
+        "writer": "Stan Sakai",
+        "artist": "Soo Lee",
+        "covers": "Soo Lee (Main); Sakai, Ito, Pe, Currey, Sketch Variant, Sakai, Ito Full Art, Godtail, Tokitokoro",
+        "upc_codes": [
+          "82771403640400111"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Sakai",
+          "Ito",
+          "Pe",
+          "Currey",
+          "Sketch Variant",
+          "Sakai, Ito Full Art",
+          "Godtail",
+          "Tokitokoro"
+        ],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "In the year 1600, General Kameyama prepares to lead his army into battle, unaware that he will soon become a ronin leading an army of turtle yokai in a war to save the world."
+      }
+    ]
+  },
+  "https://www.comicreleases.com/2026/11/dark-horse-february-2027-solicitations/": {
+    "schema": 37,
+    "sha256": "5d4a7a558581a57b875556d02d4f6c4f9210ec5841f79bebc42535e1ebad1273",
+    "updated_at": "2026-12-03",
+    "debuts": [
+      {
+        "title": "Furious Redbrow: Another Tale from Lands Unknown #1",
+        "publisher": "Dark Horse",
+        "release_date": "2027-03-17",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Ben Stenbeck",
+        "artist": "Ben Stenbeck, Dave Stewart, Clem Robins",
+        "covers": "Ben Stenbeck, Mike Mignola",
+        "upc_codes": [
+          "76156801683300111"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Mike Mignola"
+        ],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "In this horror-fantasy tale co-created with Mike Mignola, the mysterious warrior Redbrow sets out on a quest to kill all monsters."
+      },
+      {
+        "title": "Usagi Yojimbo: Honor of the Arrow #1",
+        "publisher": "Dark Horse",
+        "release_date": "2027-03-24",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Stan Sakai",
+        "artist": "Stan Sakai, HiFi",
+        "covers": "Stan Sakai, Michael Avon Oeming, Ben Bishop",
+        "upc_codes": [
+          "76156801570600111"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Michael Avon Oeming",
+          "Ben Bishop"
+        ],
+        "cover_image": "",
+        "cover_images": [],
+        "image_indices": [],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "Usagi and his cousin Yukichi encounter a patient archer seeking revenge against her father's killer in a brand-new color Usagi adventure."
+      }
+    ]
   }
 }
