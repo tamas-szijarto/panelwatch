@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T08:54:33+0000",
+  "updatedAt": "2026-12-03T09:22:19+0000",
   "windowStart": "2026-12-03",
   "windowEnd": "2027-02-28",
   "source": "ComicReleases.com Solicitations + Gemini Agentic Hype Analyst",
@@ -19,6 +19,71 @@
     {
       "publisher": "Boom January 2027 Solicitations",
       "url": "https://www.comicreleases.com/2026/10/boom-january-2027-solicitations/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "DSTLRY February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/dstlry-february-2027-solicitations/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "Vault February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/vault-february-2027-solicitations/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "Titan February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/titan-february-2027-solicitations/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "Rebellion February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/rebellion-february-2027-solicitations/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "Mad Cave February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/mad-cave-february-2027-solicitations/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "Marvel February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/marvel-february-2027-solicitations/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "DC February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/dc-solicitations-february-2027/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "Dark Horse February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/dark-horse-february-2027-solicitations/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "Dynamite February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/dynamite-february-2027-solicitations/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "Fantagraphics February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/fantagraphics-february-2027-solicitations/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "IDW February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/idw-february-2027-solicitations/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "Ignition Press February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/ignition-press-february-2027-solicitations/",
+      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
+    },
+    {
+      "publisher": "Oni Press February 2027 Solicitations",
+      "url": "https://www.comicreleases.com/2026/11/oni-press-february-2027-solicitations/",
       "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
     },
     {
@@ -159,71 +224,6 @@
     {
       "publisher": "Vault January 2027 Solicitations",
       "url": "https://www.comicreleases.com/2026/10/vault-january-2027-solicitations/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "Dark Horse February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/dark-horse-february-2027-solicitations/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "DC February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/dc-solicitations-february-2027/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "DSTLRY February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/dstlry-february-2027-solicitations/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "Dynamite February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/dynamite-february-2027-solicitations/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "Fantagraphics February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/fantagraphics-february-2027-solicitations/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "IDW February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/idw-february-2027-solicitations/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "Ignition Press February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/ignition-press-february-2027-solicitations/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "Mad Cave February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/mad-cave-february-2027-solicitations/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "Marvel February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/marvel-february-2027-solicitations/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "Oni Press February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/oni-press-february-2027-solicitations/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "Rebellion February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/rebellion-february-2027-solicitations/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "Titan February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/titan-february-2027-solicitations/",
-      "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
-    },
-    {
-      "publisher": "Vault February 2027 Solicitations",
-      "url": "https://www.comicreleases.com/2026/11/vault-february-2027-solicitations/",
       "error": "404 NOT_FOUND. {'error': {'code': 404, 'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We recommend yo"
     }
   ],
