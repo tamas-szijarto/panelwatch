@@ -1,21 +1,16 @@
 #!/usr/bin/env python3
 """
-PanelWatch — Skilled AI Agentic Collector & Analyst
----------------------------------------------------
-Implements the full Skilled AI Agent Architecture:
+PanelWatch — Calibrated Skilled AI Agentic Collector & Analyst
+--------------------------------------------------------------
 1. Stateful Memory: Loads previous `data/releases.json` to compute week-over-week
-   `hype_delta` / `invest_delta` and skip redundant API calls for unchanged issues.
-2. Scout Agent: Discovers publisher solicitation posts on comicreleases.com for the
-   upcoming 2-month window (with autonomous Google Search fallback).
-3. Extractor Agent: Parses raw solicitation text and inline cover images into
-   structured #1 series launches, filtering out reprints, facsimiles, one-shots, and TPBs.
-4. Fast Triage Skill: Evaluates baseline hype/speculation potential from solicitation copy
-   to autonomously decide which candidates warrant expensive deep-dive tools.
-5. Skilled Market & Key Analyst (Google Search Grounded): Executes Key Issue Forensics,
-   Creator Pedigree evaluation, Ratio Variant Arbitrage, and FOC Velocity checks.
-6. Multimodal Visual Cover Critic: Inspects cover art directly via Gemini Vision to
-   rate display/collectible appeal (1-10) and summarize artistic strengths in Hungarian.
-7. Breakout Alerting Skill: Sends high-conviction alerts to Discord/Telegram webhooks.
+   `hype_delta` / `invest_delta`, while automatically re-evaluating uncalibrated 5/10 placeholders.
+2. Scout & Extractor Agent: Discovers publisher solicitation posts on comicreleases.com for the
+   upcoming 2-month window (with autonomous Google Search fallback) and extracts true #1 launches.
+3. Calibrated Fast Triage Skill: Uses explicit 1-10 scoring anchors so low-interest tie-ins score 2-4
+   and high-potential launches score 6-9+, routing promising debuts to live Search analysis.
+4. Skilled Market & Key Analyst (Google Search Grounded): Executes Key Issue Forensics,
+   Creator Pedigree evaluation, Variant Arbitrage, and FOC Velocity checks with calibrated scoring.
+5. Breakout Alerting Skill: Sends high-conviction alerts to Discord/Telegram webhooks.
 """
 
 from __future__ import annotations
@@ -52,7 +47,7 @@ HEADERS = {
 }
 
 EXTRACTOR_MODEL = os.getenv("GEMINI_EXTRACTOR_MODEL", "gemini-3.5-flash-lite")
-ANALYST_MODEL = os.getenv("GEMINI_ANALYST_MODEL", "gemini-3-flash")
+ANALYST_MODEL = os.getenv("GEMINI_ANALYST_MODEL", "gemini-3-flash-preview")
 DEEP_DIVE_THRESHOLD = int(os.getenv("PANELWATCH_DEEP_DIVE_THRESHOLD", "6"))
 
 
@@ -68,14 +63,14 @@ def generate_with_fallback(
             "404" in err_msg or "NOT_FOUND" in err_msg or "429" in err_msg
         ):
             print(
-                f"  [Model Fallback] {primary_model} -> {fallback_model} ({err_msg[:80]}...)"
+                f"  [Model Fallback] {primary_model} -> {fallback_model} ({err_msg[:90]}...)"
             )
             return client.models.generate_content(model=fallback_model, **kwargs)
         raise
 
 
 class PageParser(HTMLParser):
-    """Extracts links, inline cover image URLs, and clean readable text from WordPress pages."""
+    """Extracts links and clean readable text from WordPress solicitation pages."""
 
     def __init__(self, base_url: str = BASE_URL) -> None:
         super().__init__()
@@ -103,21 +98,6 @@ class PageParser(HTMLParser):
         if tag == "a" and self._skip_depth == 0:
             self._cur_link = {"href": attr_dict.get("href", ""), "text": ""}
             self.links.append(self._cur_link)
-
-        if tag == "img" and self._skip_depth == 0 and self._in_main_content:
-            src = (
-                attr_dict.get("data-lazy-src")
-                or attr_dict.get("data-src")
-                or attr_dict.get("src")
-                or ""
-            ).strip()
-            if src and not src.startswith("data:"):
-                full_img = urljoin(self.base_url, src)
-                if not any(
-                    x in full_img.lower()
-                    for x in ("avatar", "logo", "icon", "emoji", "gravatar", "banner")
-                ):
-                    self._text_chunks.append(f"\n[IMAGE: {full_img}]\n")
 
         if tag in ("p", "div", "br", "li", "h1", "h2", "h3", "h4", "tr"):
             self._text_chunks.append("\n")
@@ -147,22 +127,6 @@ def fetch_html(url: str) -> str:
     req = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return resp.read().decode("utf-8", errors="replace")
-
-
-def fetch_image_bytes(url: str) -> Optional[tuple[bytes, str]]:
-    """Downloads cover art bytes for the Multimodal Visual Critic skill."""
-    if not url or not url.startswith("http"):
-        return None
-    try:
-        req = urllib.request.Request(url, headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            content_type = resp.headers.get("Content-Type", "image/jpeg").split(";")[0]
-            if not content_type.startswith("image/"):
-                return None
-            data = resp.read(5 * 1024 * 1024)  # Cap at 5MB
-            return data, content_type
-    except Exception:
-        return None
 
 
 def target_months(today: date, months_ahead: int = 2) -> list[tuple[int, int, str]]:
@@ -210,9 +174,6 @@ class ExtractedDebut(BaseModel):
     ratio: str = Field(
         description="Incentive ratio variants mentioned (e.g., '1:25, 1:50, 1:100'), or empty string if none"
     )
-    cover_image: str = Field(
-        description="Direct image URL from the nearest [IMAGE: ...] tag for this comic, or empty string if none"
-    )
     first_appearance_hint: str = Field(
         description="Exact details of any 1st appearance, debut, origin, or 'new foe/hero' codeword in blurb, or 'none'"
     )
@@ -230,24 +191,34 @@ class PublisherSolicitationBatch(BaseModel):
 
 
 class TriageAssessment(BaseModel):
-    baseline_hype: int = Field(ge=1, le=10)
-    baseline_invest: int = Field(ge=1, le=10)
+    baseline_hype: int = Field(
+        ge=1,
+        le=10,
+        description="Calibrated 1-10 baseline hype. Avoid defaulting to 5: use 2-4 for minor licensed/tie-in books, 5-6 for solid standard launches, 7-8 for star creators/flagships, 9-10 for blockbuster events.",
+    )
+    baseline_invest: int = Field(
+        ge=1,
+        le=10,
+        description="Calibrated 1-10 baseline investment potential. Use 1-3 if no 1st appearance/no ratios/high print run, 4-6 for creator-owned indie #1s or 1:25 variants, 7-9 for confirmed 1st appearances, indie hitmakers, or 1:50/1:100+ incentives.",
+    )
     requires_deep_dive: bool = Field(
         description="True if baseline_hype >= 6 OR baseline_invest >= 6 OR high ratio variant (1:25+) OR first appearance codeword OR superstar creator indie #1."
     )
     triage_reason_hu: str = Field(
-        description="Concise 1-2 sentence Hungarian summary for standard non-deep-dive issues."
+        description="Concise 1-2 sentence Hungarian summary explaining the specific hype and investment score."
     )
 
 
 class SkilledHypeEvaluation(BaseModel):
     hype_score: int = Field(
-        ge=1, le=10, description="1-10 organic collector & reader buzz score"
+        ge=1,
+        le=10,
+        description="Calibrated 1-10 organic collector & reader buzz score (do NOT default to 5; differentiate clearly between 2-4 low, 5-6 average, 7-8 strong, 9-10 massive hype).",
     )
     invest_score: int = Field(
         ge=1,
         le=10,
-        description="1-10 key issue / speculator / ratio variant potential score",
+        description="Calibrated 1-10 key issue / speculator / ratio variant potential score (1-3 low spec value, 4-6 moderate, 7-8 strong key/indie scarcity, 9-10 major 1st appearance or hot 1:100+ ratio).",
     )
     confidence: Literal["low", "medium", "high"]
     skills_triggered: List[str] = Field(
@@ -260,16 +231,7 @@ class SkilledHypeEvaluation(BaseModel):
         description="Short Hungarian tip on which cover/ratio variant to watch (e.g., '1:50 Peach Momoko virgin variáns kiemelt' or 'Standard A borító ajánlott')"
     )
     analyst_notes_hu: str = Field(
-        description="Concise 2-3 sentence Hungarian market & creative analysis explaining the scores, creative pedigree, and speculation catalysts."
-    )
-
-
-class CoverCritique(BaseModel):
-    cover_appeal: int = Field(
-        ge=1, le=10, description="1-10 visual collectibility and display appeal of the cover art"
-    )
-    cover_critique_hu: str = Field(
-        description="Concise 1-2 sentence Hungarian visual art critique (composition, iconic framing, collector appeal)."
+        description="Concise 2-3 sentence Hungarian market & creative analysis explaining why the comic earned these exact scores."
     )
 
 
@@ -365,7 +327,7 @@ STRICT EXCLUSIONS (set is_true_series_launch=false or omit):
 - Trade Paperbacks (TPB), Hardcovers (HC), Omnibuses, Compendiums, Manga volumes
 
 Normalize every series title to end with ' #1'.
-Extract writer, interior artist, cover artists, ratio variants (e.g., 1:25, 1:50), cover price, cover_image (from the nearest [IMAGE: url] tag), and any first appearance clues or publisher codewords ('introduces a terrifying new foe', 'origin revealed', etc.).
+Extract writer, interior artist, cover artists, ratio variants (e.g., 1:25, 1:50), cover price, and any first appearance clues or publisher codewords ('introduces a terrifying new foe', 'origin revealed', etc.).
 
 SOLICITATION TEXT:
 {clean_text[:55000]}
@@ -425,23 +387,42 @@ For each #1 debut, provide: title (ending in ' #1'), publisher, release_date (YY
 
 
 # ==============================================================================
-# Tier 1: Fast Triage Skill (Routing Decision)
+# Tier 1: Calibrated Fast Triage Skill
 # ==============================================================================
+
+SCORING_CALIBRATION_RUBRIC = """
+CRITICAL CALIBRATION RULES (DO NOT DEFAULT TO 5/10):
+You must differentiate scores across the full 1-10 spectrum:
+- HYPE SCORE (Reader & Collector Buzz):
+  * 2-3: Obscure licensed tie-in, niche anthology, or minor spin-off with minimal fan demand.
+  * 4-5: Routine Big-Two mini-series or standard indie debut with mid-tier creators.
+  * 6-7: Recognizable creator team, strong franchise relaunch, or intriguing high-concept indie.
+  * 8-9: Superstar writer/artist pairing (e.g. Hickman, Tynion IV, Snyder, Zdarsky, Williamson, Peach Momoko), flagship relaunch, or viral social buzz.
+  * 10: Industry-defining event launch or generational creator debut.
+- INVEST SCORE (Secondary Market & Speculation Potential):
+  * 1-3: High print run, no new characters, no incentive ratios, negligible back-issue appreciation potential.
+  * 4-5: Standard #1 with minor variant covers or unconfirmed rumor.
+  * 6-7: Indie #1 from a proven hitmaker (tighter print run), 1:25/1:50 ratio variant by a sought-after cover artist, or plausible new character debut.
+  * 8-9: Confirmed 1st full appearance of a major new character/villain, hot creator-owned #1 (Image/BOOM!/DSTLRY), or 1:100+ virgin incentive variant.
+  * 10: Confirmed major key debut + immediate sellout / 2nd print announced before release.
+"""
 
 
 def triage_debut_baseline(
     client: genai.Client, debut: ExtractedDebut
 ) -> TriageAssessment:
-    """Fast triage pass to route high-potential #1s to full search & vision skills."""
+    """Calibrated triage pass to differentiate baseline scores and route high-potential #1s."""
     prompt = f"""
-You are a comic book triage specialist. Quickly score this #1 launch (1-10) based on solicitation metadata alone, and decide if it warrants an expensive live Google Search + Vision deep dive.
+You are a comic book triage specialist. Score this #1 launch using the strict calibration rubric below, and decide if it warrants an expensive live Google Search deep dive.
+
+{SCORING_CALIBRATION_RUBRIC}
 
 Trigger `requires_deep_dive = true` if ANY of these apply:
-- Superstar writer or cover/interior artist (e.g., Hickman, Tynion IV, Snyder, Zdarsky, Williamson, Peach Momoko, Jeehyung Lee, Campbell, Artgerm, etc.)
-- Indie #1 (Image, BOOM!, DSTLRY, Vault, Dark Horse, Mad Cave, Oni) with strong high-concept hook or notable creators (lower print runs = faster sellouts)
+- baseline_hype >= 6 OR baseline_invest >= 6
+- Superstar writer or cover/interior artist
+- Indie #1 (Image, BOOM!, DSTLRY, Vault, Dark Horse, Mad Cave, Oni) with strong high-concept hook or notable creators
 - Any 1st appearance clue or publisher codeword ('new villain/hero', 'origin revealed', 'status quo')
 - Incentive ratio variants >= 1:25 (1:25, 1:50, 1:100, 1:250)
-- Major flagship relaunch
 
 Comic:
 - Title: {debut.title} ({debut.publisher})
@@ -458,7 +439,7 @@ Comic:
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
             response_schema=TriageAssessment,
-            temperature=0.1,
+            temperature=0.25,
         ),
     )
     return TriageAssessment.model_validate_json(resp.text)
@@ -474,7 +455,7 @@ def run_skilled_market_analyst(
 ) -> SkilledHypeEvaluation:
     """Executes Key Issue Forensics, Creator Pedigree, Variant Arbitrage, and FOC Velocity skills."""
     history_context = ""
-    if prev_record:
+    if prev_record and not (prev_record.get("hype") == 5 and prev_record.get("invest") == 5):
         history_context = (
             f"\nHISTORICAL MEMORY (from previous run on {prev_record.get('checked_at')}): "
             f"Previous Hype={prev_record.get('hype')}/10, Previous Invest={prev_record.get('invest')}/10. "
@@ -489,6 +470,8 @@ You are a Skilled Comic Book Speculation & Market Agent executing four specializ
 3. [Skill: VariantArbitrage] Inspect covers ({debut.covers}) and incentive ratios ({debut.ratio}) for high-ratio variants (1:25, 1:50, 1:100), virgin covers, or hyped variant artists.
 4. [Skill: FOCVelocity] Check pre-sale velocity on eBay, Reddit (r/ComicBookSpeculation, r/comicbookcollecting), or early 2nd-printing announcements ahead of Final Order Cutoff.{history_context}
 
+{SCORING_CALIBRATION_RUBRIC}
+
 TARGET COMIC:
 - Title: {debut.title}
 - Publisher: {debut.publisher}
@@ -501,12 +484,12 @@ TARGET COMIC:
 - Blurb: {debut.blurb_summary}
 
 Synthesize findings into:
-- hype_score (1-10) & invest_score (1-10)
+- hype_score (1-10) & invest_score (1-10) — strictly calibrated, never default both to 5!
 - confidence ('high', 'medium', 'low')
 - skills_triggered: list of skill names that yielded actionable insights
 - first_appearance_verified: concise Hungarian summary of key/1st appearance status
 - variant_arbitrage_hu: concise Hungarian cover/ratio buying tip
-- analyst_notes_hu: objective 2-3 sentence Hungarian market analysis (noting human verification is recommended).
+- analyst_notes_hu: objective 2-3 sentence Hungarian market analysis explaining why it earned these exact scores.
 """
     grounded_resp = generate_with_fallback(
         client,
@@ -515,7 +498,7 @@ Synthesize findings into:
         contents=research_prompt,
         config=types.GenerateContentConfig(
             tools=[{"google_search": {}}],
-            temperature=0.2,
+            temperature=0.25,
         ),
     )
 
@@ -531,46 +514,6 @@ Synthesize findings into:
         ),
     )
     return SkilledHypeEvaluation.model_validate_json(struct_resp.text)
-
-
-# ==============================================================================
-# Tier 2: Multimodal Visual Cover Critic Skill
-# ==============================================================================
-
-
-def evaluate_cover_art_skill(
-    client: genai.Client, title: str, cover_url: str
-) -> Optional[CoverCritique]:
-    """Inspects cover art directly via Gemini Vision to score visual collectibility."""
-    img_payload = fetch_image_bytes(cover_url)
-    if not img_payload:
-        return None
-    img_bytes, mime_type = img_payload
-
-    prompt = (
-        f"You are a comic book cover art critic for collectors. Inspect this cover for '{title}'. "
-        "Rate its visual collectibility / display appeal (1-10) based on composition, iconic character framing, "
-        "color contrast, and collector desirability, and provide a concise 1-2 sentence critique in Hungarian."
-    )
-    try:
-        resp = generate_with_fallback(
-            client,
-            primary_model=EXTRACTOR_MODEL,
-            fallback_model="gemini-3.5-flash-lite",
-            contents=[
-                types.Part.from_bytes(data=img_bytes, mime_type=mime_type),
-                prompt,
-            ],
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=CoverCritique,
-                temperature=0.2,
-            ),
-        )
-        return CoverCritique.model_validate_json(resp.text)
-    except Exception as exc:
-        print(f"  [Vision Critic Warning] {title}: {exc}")
-        return None
 
 
 # ==============================================================================
@@ -722,9 +665,10 @@ def main() -> None:
         prev_invest = prev.get("invest") if prev else None
         times_seen = (prev.get("times_seen", 1) + 1) if prev else 1
 
-        # Memory optimization: if analyzed recently (within 6 days) with high confidence, reuse & refresh cover if missing
+        # Re-evaluate if previous run left an uncalibrated 5/10 placeholder or is older than 6 days
+        is_uncalibrated_five = prev is not None and (prev_hype == 5 and prev_invest == 5)
         recently_analyzed = False
-        if prev and prev.get("checked_at"):
+        if prev and prev.get("checked_at") and not is_uncalibrated_five:
             try:
                 last_dt = date.fromisoformat(prev["checked_at"])
                 if (today - last_dt).days < 6 and prev.get("verification_status") == "skilled_agent_analyzed":
@@ -736,7 +680,6 @@ def main() -> None:
             reused_count += 1
             record = {
                 **prev,
-                "cover_image": debut.cover_image or prev.get("cover_image", ""),
                 "times_seen": times_seen,
                 "hype_delta": 0,
                 "invest_delta": 0,
@@ -744,16 +687,13 @@ def main() -> None:
             all_comics[cid] = record
             continue
 
-        # Tier 1: Fast Triage Skill
+        # Tier 1: Calibrated Fast Triage Skill
         triage = triage_debut_baseline(client, debut)
         needs_deep = (
             triage.requires_deep_dive
             or triage.baseline_hype >= DEEP_DIVE_THRESHOLD
             or triage.baseline_invest >= DEEP_DIVE_THRESHOLD
         )
-
-        cover_appeal = prev.get("cover_appeal") if prev else None
-        cover_critique = prev.get("cover_critique", "") if prev else ""
 
         if needs_deep:
             deep_dived_count += 1
@@ -764,31 +704,24 @@ def main() -> None:
             try:
                 eval_result = run_skilled_market_analyst(client, debut, prev)
             except Exception as exc:
-                print(f"  [Analyst Warning] Fallback to triage for {debut.title}: {exc}")
+                print(f"  [Analyst Warning] Fallback to calibrated triage for {debut.title}: {exc}")
                 eval_result = SkilledHypeEvaluation(
                     hype_score=triage.baseline_hype,
                     invest_score=triage.baseline_invest,
                     confidence="low",
-                    skills_triggered=["TriageFallback"],
-                    first_appearance_verified=debut.first_appearance_hint or "Ellenőrzésre vár",
+                    skills_triggered=["CalibratedTriage"],
+                    first_appearance_verified=debut.first_appearance_hint
+                    if debut.first_appearance_hint.lower() != "none"
+                    else "Ellenőrzésre vár",
                     variant_arbitrage_hu="Standard A borító",
                     analyst_notes_hu=triage.triage_reason_hu,
                 )
-
-            # Multimodal Visual Cover Critic Skill (run on deep-dive candidates with cover art)
-            if debut.cover_image and not cover_critique:
-                vision_res = evaluate_cover_art_skill(client, debut.title, debut.cover_image)
-                if vision_res:
-                    cover_appeal = vision_res.cover_appeal
-                    cover_critique = vision_res.cover_critique_hu
-                    if "VisualCoverCritic" not in eval_result.skills_triggered:
-                        eval_result.skills_triggered.append("VisualCoverCritic")
         else:
             eval_result = SkilledHypeEvaluation(
                 hype_score=triage.baseline_hype,
                 invest_score=triage.baseline_invest,
                 confidence="low",
-                skills_triggered=["FastTriage"],
+                skills_triggered=["CalibratedTriage"],
                 first_appearance_verified=debut.first_appearance_hint
                 if debut.first_appearance_hint.lower() != "none"
                 else "Nincs kiemelt első megjelenés",
@@ -796,8 +729,16 @@ def main() -> None:
                 analyst_notes_hu=triage.triage_reason_hu,
             )
 
-        hype_delta = (eval_result.hype_score - prev_hype) if prev_hype is not None else 0
-        invest_delta = (eval_result.invest_score - prev_invest) if prev_invest is not None else 0
+        hype_delta = (
+            (eval_result.hype_score - prev_hype)
+            if (prev_hype is not None and not is_uncalibrated_five)
+            else 0
+        )
+        invest_delta = (
+            (eval_result.invest_score - prev_invest)
+            if (prev_invest is not None and not is_uncalibrated_five)
+            else 0
+        )
 
         all_comics[cid] = {
             "id": cid,
@@ -810,9 +751,6 @@ def main() -> None:
             "artist": debut.artist,
             "covers": debut.covers,
             "ratio": debut.ratio,
-            "cover_image": debut.cover_image,
-            "cover_appeal": cover_appeal,
-            "cover_critique": cover_critique,
             "hype": eval_result.hype_score,
             "invest": eval_result.invest_score,
             "hype_score": eval_result.hype_score,
@@ -860,7 +798,7 @@ def main() -> None:
         "reusedFromMemoryCount": reused_count,
         "errors": errors,
         "comics": ranked_comics,
-        "note": "Skilled AI ágens által elemzett #1 megjelenések (Triage + Key Forensics + Creator Pedigree + Variant Arbitrage + Vision Critic + Stateful Memory).",
+        "note": "Kalibrált Skilled AI ágens által elemzett #1 megjelenések (Triage + Key Forensics + Creator Pedigree + Variant Arbitrage + Stateful Memory).",
     }
 
     OUT.parent.mkdir(exist_ok=True)

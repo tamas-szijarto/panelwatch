@@ -30,7 +30,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_EXTRACTOR_MODEL: "gemini-3.5-flash-lite"
-          GEMINI_ANALYST_MODEL: "gemini-3-flash"
+          GEMINI_ANALYST_MODEL: "gemini-3-flash-preview"
           PANELWATCH_DEEP_DIVE_THRESHOLD: "6"
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -45,6 +45,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to data/releases.json"
           else
-            git commit -m "chore(agent): update skilled #1 comic analysis & hype deltas ($(date -u +'%Y-%m-%d'))"
+            git commit -m "chore(agent): update calibrated #1 comic analysis & hype scores ($(date -u +'%Y-%m-%d'))"
             git push
           fi

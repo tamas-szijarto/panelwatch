@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PanelWatch — AI #1 Képregény & Hype Követő</title>
+  <title>PanelWatch — Skilled AI #1 Képregény & Hype Követő</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
@@ -11,21 +11,13 @@
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
         <div class="flex items-center gap-2.5">
-          <span class="px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">AI Agentic</span>
+          <span class="px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Skilled AI Agent</span>
           <h1 class="text-2xl font-extrabold tracking-tight text-white">PanelWatch <span class="text-amber-400">#1</span></h1>
         </div>
         <p id="meta-subtitle" class="text-xs text-slate-400 mt-1">Betöltés...</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800" role="group">
-          <button id="view-thumbnails" class="px-3 py-1 text-xs font-semibold rounded-md bg-amber-500 text-slate-950 transition">
-            Borítók (Thumbnails)
-          </button>
-          <button id="view-detailed" class="px-3 py-1 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition">
-            Részletes kártyák
-          </button>
-        </div>
         <button id="btn-export" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
           Saját lista export (JSON)
         </button>
@@ -39,13 +31,21 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
     <!-- Filters -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
       <input id="filter-search" type="text" placeholder="Keresés cím, író, rajzoló, 1st app..."
-        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+        class="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500" />
 
       <select id="filter-publisher"
         class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
         <option value="">Minden kiadó</option>
+      </select>
+
+      <select id="filter-conviction"
+        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+        <option value="">Minden AI jelölt</option>
+        <option value="deep">Csak Deep-Dive elemzettek</option>
+        <option value="hot">Top Picks (Hype/Invest ≥ 8)</option>
+        <option value="trending">Trending (+Δ emelkedő)</option>
       </select>
 
       <select id="filter-status"
@@ -58,17 +58,15 @@
         <option value="pass">Pass</option>
       </select>
 
-      <select id="filter-sort"
-        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
-        <option value="score">Rendezés: Összpontszám (Hype + Invest)</option>
-        <option value="hype">Rendezés: Hype pontszám</option>
-        <option value="invest">Rendezés: Invest pontszám</option>
-        <option value="date">Rendezés: Megjelenés dátuma</option>
-      </select>
-
-      <div class="flex items-center justify-between px-3 py-2 bg-slate-950 rounded-lg border border-slate-800 text-xs text-slate-400">
-        <span>Találatok:</span>
-        <span id="count-badge" class="font-bold text-amber-400 text-sm">0</span>
+      <div class="flex items-center justify-between gap-2">
+        <select id="filter-sort"
+          class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
+          <option value="score">Összpontszám</option>
+          <option value="hype">Hype pont</option>
+          <option value="invest">Invest pont</option>
+          <option value="date">Megjelenés</option>
+        </select>
+        <span id="count-badge" class="shrink-0 px-2.5 py-2 bg-slate-950 rounded-lg border border-slate-800 font-bold text-amber-400 text-xs">0</span>
       </div>
     </section>
 
@@ -83,7 +81,6 @@
     const STORAGE_KEY = "panelwatch_user_overrides_v1";
     let baseComics = [];
     let userOverrides = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    let currentView = "thumbnails"; // "thumbnails" | "detailed"
 
     function saveOverrides() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(userOverrides));
@@ -92,29 +89,20 @@
     function scoreBadgeColor(score) {
       if (score >= 8) return "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
       if (score >= 6) return "bg-amber-500/20 text-amber-300 border-amber-500/40";
+      if (score <= 3) return "bg-slate-900 text-slate-400 border-slate-800";
       return "bg-slate-800 text-slate-300 border-slate-700";
     }
 
-    function fallbackCoverUrl(item) {
-      const label = encodeURIComponent(`${item.publisher || "COMIC"}\n${item.title || "#1"}`);
-      return `https://placehold.co/400x600/0f172a/fbbf24?text=${label}`;
-    }
-
-    function updateViewButtons() {
-      const btnThumb = document.getElementById("view-thumbnails");
-      const btnDet = document.getElementById("view-detailed");
-      if (currentView === "thumbnails") {
-        btnThumb.className = "px-3 py-1 text-xs font-semibold rounded-md bg-amber-500 text-slate-950 transition";
-        btnDet.className = "px-3 py-1 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition";
-      } else {
-        btnDet.className = "px-3 py-1 text-xs font-semibold rounded-md bg-amber-500 text-slate-950 transition";
-        btnThumb.className = "px-3 py-1 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition";
-      }
+    function deltaBadge(delta) {
+      if (!delta) return "";
+      if (delta > 0) return `<span class="ml-1 text-[10px] font-bold text-emerald-400">+${delta}</span>`;
+      return `<span class="ml-1 text-[10px] font-bold text-rose-400">${delta}</span>`;
     }
 
     function render() {
       const q = document.getElementById("filter-search").value.trim().toLowerCase();
       const pub = document.getElementById("filter-publisher").value;
+      const conv = document.getElementById("filter-conviction").value;
       const st = document.getElementById("filter-status").value;
       const sort = document.getElementById("filter-sort").value;
 
@@ -126,9 +114,14 @@
       let filtered = merged.filter(c => {
         if (pub && c.publisher !== pub) return false;
         if (st && c.status !== st) return false;
+        if (conv === "deep" && c.verification_status !== "skilled_agent_analyzed") return false;
+        if (conv === "hot" && (c.hype || 0) < 8 && (c.invest || 0) < 8) return false;
+        if (conv === "trending" && (c.hype_delta || 0) <= 0 && (c.invest_delta || 0) <= 0) return false;
         if (q) {
-          const hay = [c.title, c.publisher, c.writer, c.artist, c.notes, c.first_appearance, c.ratio]
-            .join(" ").toLowerCase();
+          const hay = [
+            c.title, c.publisher, c.writer, c.artist, c.notes,
+            c.first_appearance, c.ratio, c.variant_tip, c.covers
+          ].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -144,9 +137,6 @@
       document.getElementById("count-badge").textContent = filtered.length;
       const grid = document.getElementById("comics-grid");
       grid.innerHTML = "";
-      grid.className = currentView === "thumbnails"
-        ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"
-        : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4";
 
       if (filtered.length === 0) {
         grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500">Nincs a szűrésnek megfelelő #1 megjelenés.</div>`;
@@ -155,124 +145,72 @@
 
       for (const item of filtered) {
         const card = document.createElement("article");
-        const coverSrc = item.cover_image || fallbackCoverUrl(item);
-        const fallbackSrc = fallbackCoverUrl(item);
+        const isTrending = (item.hype_delta || 0) > 0 || (item.invest_delta || 0) > 0;
+        const skillsHtml = (item.skills_triggered || [])
+          .map(s => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${s}</span>`)
+          .join(" ");
 
-        if (currentView === "thumbnails") {
-          card.className = "group bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col justify-between hover:border-amber-500/60 transition shadow-lg";
-          card.innerHTML = `
+        card.className = "bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-slate-700 transition";
+        card.innerHTML = `
+          <div class="space-y-3">
             <div>
-              <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="block relative aspect-[2/3] bg-slate-950 overflow-hidden">
-                <img src="${coverSrc}" alt="${item.title}" loading="lazy"
-                  onerror="this.onerror=null;this.src='${fallbackSrc}';"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-transparent p-2.5 pt-8 flex items-center justify-between gap-1">
-                  <span class="px-2 py-0.5 rounded text-[11px] font-bold border backdrop-blur-sm ${scoreBadgeColor(item.hype)}">
-                    H: ${item.hype}/10
-                  </span>
-                  <span class="px-2 py-0.5 rounded text-[11px] font-bold border backdrop-blur-sm ${scoreBadgeColor(item.invest)}">
-                    I: ${item.invest}/10
-                  </span>
-                </div>
-                ${item.ratio ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-950/90 text-purple-200 border border-purple-500/40 backdrop-blur-sm">${item.ratio}</span>` : ""}
-              </a>
-
-              <div class="p-3 space-y-1.5">
-                <div class="flex items-center justify-between text-[11px] text-slate-400">
-                  <span class="font-semibold text-amber-400 truncate">${item.publisher}</span>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-400">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-semibold text-amber-400">${item.publisher}</span>
+                  <span>•</span>
+                  <span>${item.date || "TBD"}</span>
+                  <span>•</span>
                   <span>$${Number(item.price || 0).toFixed(2)}</span>
                 </div>
-                <h2 class="text-sm font-bold text-white leading-snug line-clamp-2">
-                  <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="hover:text-amber-300 transition">
-                    ${item.title}
-                  </a>
-                </h2>
-                <p class="text-[11px] text-slate-400 truncate">${item.writer || "—"} ${item.artist ? "• " + item.artist : ""}</p>
-                <p class="text-[11px] text-slate-300 line-clamp-2 pt-0.5">${item.notes || ""}</p>
+                ${isTrending ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-500/40">📈 TRENDING</span>` : ""}
               </div>
-            </div>
 
-            <div class="px-3 pb-3 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-1.5">
-              <select data-id="${item.id}" class="status-select w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200">
-                <option value="review" ${item.status === "review" ? "selected" : ""}>Átnézendő</option>
-                <option value="watchlist" ${item.status === "watchlist" ? "selected" : ""}>Watchlist</option>
-                <option value="ordered" ${item.status === "ordered" ? "selected" : ""}>Előrendelve</option>
-                <option value="owned" ${item.status === "owned" ? "selected" : ""}>Megvéve</option>
-                <option value="pass" ${item.status === "pass" ? "selected" : ""}>Pass</option>
-              </select>
-            </div>
-          `;
-        } else {
-          card.className = "bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-slate-700 transition";
-          const confBadge = item.scores_confidence === "high"
-            ? `<span class="text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">High conf.</span>`
-            : item.scores_confidence === "medium"
-            ? `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Med conf.</span>`
-            : `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800/60 text-slate-400 border border-slate-800">Low conf.</span>`;
-
-          card.innerHTML = `
-            <div class="space-y-3">
-              <div class="flex gap-3">
-                <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="shrink-0 w-20 aspect-[2/3] rounded-lg overflow-hidden bg-slate-950 border border-slate-800">
-                  <img src="${coverSrc}" alt="${item.title}" loading="lazy"
-                    onerror="this.onerror=null;this.src='${fallbackSrc}';"
-                    class="w-full h-full object-cover" />
+              <h2 class="text-lg font-bold text-white mt-1 leading-snug">
+                <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="hover:text-amber-300 transition">
+                  ${item.title}
                 </a>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
-                      <span class="font-semibold text-amber-400">${item.publisher}</span>
-                      <span>•</span>
-                      <span>${item.date || "TBD"}</span>
-                      <span>•</span>
-                      <span>$${Number(item.price || 0).toFixed(2)}</span>
-                    </div>
-                    ${confBadge}
-                  </div>
-                  <h2 class="text-base font-bold text-white mt-1 leading-snug">
-                    <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="hover:text-amber-300 transition">
-                      ${item.title}
-                    </a>
-                  </h2>
-                  <div class="flex flex-wrap items-center gap-1.5 mt-2">
-                    <span class="px-2 py-0.5 rounded-md text-xs font-bold border ${scoreBadgeColor(item.hype)}">
-                      Hype: ${item.hype}/10
-                    </span>
-                    <span class="px-2 py-0.5 rounded-md text-xs font-bold border ${scoreBadgeColor(item.invest)}">
-                      Invest: ${item.invest}/10
-                    </span>
-                    ${item.ratio ? `<span class="px-2 py-0.5 rounded-md text-xs bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
-                  </div>
-                </div>
-              </div>
+              </h2>
 
-              <div class="text-xs text-slate-300 space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
-                <div><span class="text-slate-500">Író:</span> ${item.writer || "—"}</div>
-                <div><span class="text-slate-500">Rajzoló:</span> ${item.artist || "—"}</div>
-                ${item.covers ? `<div><span class="text-slate-500">Borítók:</span> ${item.covers}</div>` : ""}
-                ${item.first_appearance ? `<div class="text-amber-300/90 pt-1"><span class="text-slate-500">Key / 1st App:</span> ${item.first_appearance}</div>` : ""}
-              </div>
-
-              <p class="text-xs text-slate-300 leading-relaxed">${item.notes || ""}</p>
-            </div>
-
-            <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
-              <select data-id="${item.id}" class="status-select bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
-                <option value="review" ${item.status === "review" ? "selected" : ""}>Átnézendő</option>
-                <option value="watchlist" ${item.status === "watchlist" ? "selected" : ""}>Watchlist</option>
-                <option value="ordered" ${item.status === "ordered" ? "selected" : ""}>Előrendelve</option>
-                <option value="owned" ${item.status === "owned" ? "selected" : ""}>Megvéve</option>
-                <option value="pass" ${item.status === "pass" ? "selected" : ""}>Pass</option>
-              </select>
-
-              <div class="flex items-center gap-1.5 text-xs text-slate-400">
-                <span>Ár ($):</span>
-                <input data-id="${item.id}" type="number" step="0.01" placeholder="0.00" value="${item.paid || ""}"
-                  class="paid-input w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100" />
+              <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold border ${scoreBadgeColor(item.hype)}">
+                  Hype: ${item.hype}/10${deltaBadge(item.hype_delta)}
+                </span>
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold border ${scoreBadgeColor(item.invest)}">
+                  Invest: ${item.invest}/10${deltaBadge(item.invest_delta)}
+                </span>
+                ${item.ratio ? `<span class="px-2 py-1 rounded-md text-xs bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
               </div>
             </div>
-          `;
-        }
+
+            ${skillsHtml ? `<div class="flex flex-wrap gap-1">${skillsHtml}</div>` : ""}
+
+            <div class="text-xs text-slate-300 space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
+              <div><span class="text-slate-500">Író:</span> ${item.writer || "—"}</div>
+              <div><span class="text-slate-500">Rajzoló:</span> ${item.artist || "—"}</div>
+              ${item.covers ? `<div><span class="text-slate-500">Borítók:</span> ${item.covers}</div>` : ""}
+              ${item.variant_tip ? `<div class="text-purple-300/90 pt-0.5"><span class="text-slate-500">Variáns tipp:</span> ${item.variant_tip}</div>` : ""}
+              ${item.first_appearance ? `<div class="text-amber-300/90 pt-0.5"><span class="text-slate-500">Key / 1st App:</span> ${item.first_appearance}</div>` : ""}
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">${item.notes || ""}</p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+            <select data-id="${item.id}" class="status-select bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+              <option value="review" ${item.status === "review" ? "selected" : ""}>Átnézendő</option>
+              <option value="watchlist" ${item.status === "watchlist" ? "selected" : ""}>Watchlist</option>
+              <option value="ordered" ${item.status === "ordered" ? "selected" : ""}>Előrendelve</option>
+              <option value="owned" ${item.status === "owned" ? "selected" : ""}>Megvéve</option>
+              <option value="pass" ${item.status === "pass" ? "selected" : ""}>Pass</option>
+            </select>
+
+            <div class="flex items-center gap-1.5 text-xs text-slate-400">
+              <span>Ár ($):</span>
+              <input data-id="${item.id}" type="number" step="0.01" placeholder="0.00" value="${item.paid || ""}"
+                class="paid-input w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100" />
+            </div>
+          </div>
+        `;
         grid.appendChild(card);
       }
 
@@ -301,7 +239,7 @@
 
         const sub = document.getElementById("meta-subtitle");
         sub.textContent = data.updatedAt
-          ? `Frissítve: ${data.updatedAt} • Ablak: ${data.windowStart} → ${data.windowEnd} • Forrás: ${data.source}`
+          ? `Frissítve: ${data.updatedAt} • Ablak: ${data.windowStart} → ${data.windowEnd} • Deep-dive: ${data.deepDivedCount || 0} db`
           : data.note || "Még nincs futtatott adatgyűjtés.";
 
         if (baseComics.length === 0) {
@@ -325,7 +263,7 @@
       }
     }
 
-    ["filter-search", "filter-publisher", "filter-status", "filter-sort"].forEach(id => {
+    ["filter-search", "filter-publisher", "filter-conviction", "filter-status", "filter-sort"].forEach(id => {
       document.getElementById(id).addEventListener("input", render);
       document.getElementById(id).addEventListener("change", render);
     });
@@ -336,18 +274,6 @@
       a.href = URL.createObjectURL(blob);
       a.download = `panelwatch-collection-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-    });
-
-    document.getElementById("view-thumbnails").addEventListener("click", () => {
-      currentView = "thumbnails";
-      updateViewButtons();
-      render();
-    });
-
-    document.getElementById("view-detailed").addEventListener("click", () => {
-      currentView = "detailed";
-      updateViewButtons();
-      render();
     });
 
     document.getElementById("input-import").addEventListener("change", async e => {
