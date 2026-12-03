@@ -70,10 +70,6 @@
             <span class="text-slate-400">Becsült borítóár (🔔):</span>
             <span id="stat-est-cost" class="font-bold text-emerald-300 text-sm">$0.00</span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-slate-400">Rögzített költés:</span>
-            <span id="stat-paid-cost" class="font-bold text-slate-200 text-sm">$0.00</span>
-          </div>
         </div>
         <div id="stat-month-breakdown" class="text-slate-400"></div>
       </section>
@@ -476,12 +472,10 @@
       const subs = merged.filter(c => c.subscribed);
       const stars = merged.filter(c => c.starred);
       const estCost = subs.reduce((acc, c) => acc + Number(c.price || 0), 0);
-      const paidCost = merged.reduce((acc, c) => acc + (parseFloat(c.paid) || 0), 0);
 
       document.getElementById("stat-sub-count").textContent = `${subs.length} db`;
       document.getElementById("stat-star-count").textContent = `${stars.length} db`;
       document.getElementById("stat-est-cost").textContent = `$${estCost.toFixed(2)}`;
-      document.getElementById("stat-paid-cost").textContent = `$${paidCost.toFixed(2)}`;
 
       const byMonth = {};
       for (const c of subs) {
@@ -799,14 +793,6 @@
                   class="note-input w-full bg-slate-950/80 border border-slate-800 focus:border-amber-500/50 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-600 focus:outline-none" />
               </div>
             </div>
-
-            <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-end gap-2">
-              <div class="flex items-center gap-1.5 text-xs text-slate-400">
-                <span>Ár ($):</span>
-                <input data-id="${item.id}" type="number" step="0.01" placeholder="0.00" value="${item.paid || ""}"
-                  class="paid-input w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100" />
-              </div>
-            </div>
           `;
           grid.appendChild(card);
         }
@@ -864,15 +850,6 @@
           const id = btn.dataset.id;
           const current = !!(userOverrides[id] && userOverrides[id].subscribed);
           userOverrides[id] = { ...(userOverrides[id] || {}), subscribed: !current };
-          saveOverrides();
-          render();
-        });
-      });
-
-      document.querySelectorAll(".paid-input").forEach(inp => {
-        inp.addEventListener("change", e => {
-          const id = e.target.dataset.id;
-          userOverrides[id] = { ...(userOverrides[id] || {}), paid: e.target.value };
           saveOverrides();
           render();
         });
