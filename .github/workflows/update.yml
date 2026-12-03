@@ -3,6 +3,7 @@ name: Update PanelWatch AI Agent Pipeline
 on:
   schedule:
     # Runs every Wednesday at 16:00 UTC (17:00 CET / 18:00 CEST Budapest time)
+    # timed after US comic publishers release weekly announcements & solicitations
     - cron: "0 16 * * 3"
   workflow_dispatch:
 
@@ -12,33 +13,25 @@ permissions:
 jobs:
   collect-and-analyze:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install AI SDK dependencies
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install google-genai pydantic
 
-      - name: Run PanelWatch v3.5 Deterministic + Frontier Agent
+      - name: Run PanelWatch Pipeline
         env:
-          PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_EXTRACTOR_MODEL: "gemini-3.5-flash-lite"
           GEMINI_ANALYST_MODEL: "gemini-4-hydrogen"
-          PANELWATCH_MAX_POSTS: "30"
-          PANELWATCH_DEEP_DIVE_THRESHOLD: "6"
-          PANELWATCH_MAX_DEEP_DIVES: "24"
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -u scripts/collect.py
 
       - name: Commit and push updated releases.json & post_cache.json
@@ -49,7 +42,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to data files"
           else
-            git commit -m "chore(agent): update PanelWatch v3.5 #1 releases & cache ($(date -u +'%Y-%m-%d'))"
+            git commit -m "chore(agent): update PanelWatch v3.5 #1 releases & cache"
             git push
           fi
-```
