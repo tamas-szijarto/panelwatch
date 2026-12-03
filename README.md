@@ -21,7 +21,7 @@ Magyar nyelvű, több-ügynökös (Multi-Agent) `#1` képregény-megjelenés és
    A terjesztő által one-shotként vagy facsimile-ként listázott `#1`-eket kiszűri, a ratio variánsokat a terjesztői listából veszi. A `PANELWATCH_FOC_WARN_DAYS` (alap: 7) napon belüli FOC-okat jelzi (log, felület, Discord/Telegram), a lejárt FOC-ú füzeteket törli. A felület élőben számol. A forrásokat a `PANELWATCH_PRH_FOC=0` / `PANELWATCH_LUNAR_FOC=0` kapcsolja ki. A boltod saját határideje a terjesztői FOC-nál korábbi lehet.
 6. **Breakout Alerting:** Opcionális Discord (`DISCORD_WEBHOOK_URL`) vagy Telegram (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`) értesítés kiemelkedő (`>= 8/10`) vagy gyorsan erősödő (`+Δ`) megjelenésekről.
 
-7. **Kedvenc alkotók és karakterek:** a felületen alkotókat (író, rajzoló, borítóművész) és karaktereket jelölhetsz kedvencnek; a kártyán az író / rajzoló nevére kattintva is. Az ezekhez illő füzeteket rózsaszín kerettel és „ÚJ” jelöléssel kiemeli, külön listában és szűrővel mutatja (ékezetfüggetlen, teljes szavas egyezés). A kedvencek csak az adott böngészőben tárolódnak.
+7. **Kedvenc alkotók és karakterek:** a felületen alkotókat (író, rajzoló, borítóművész) és karaktereket jelölhetsz kedvencnek; a kártyán az író / rajzoló neve melletti ☆ csillaggal is. Az ezekhez illő füzeteket rózsaszín kerettel és „ÚJ” jelöléssel kiemeli, külön listában és szűrővel mutatja (ékezetfüggetlen, teljes szavas egyezés). A kedvencek csak az adott böngészőben tárolódnak.
 
 ## Fejlesztés
 

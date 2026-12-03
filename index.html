@@ -86,7 +86,7 @@
       <section id="fav-section" class="bg-slate-900/60 border border-pink-500/25 rounded-xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-xs font-bold uppercase tracking-wider text-pink-300">❤ Kedvenc alkotók és karakterek</h2>
-          <span class="text-[11px] text-slate-500">Tipp: a kártyán az író / rajzoló nevére kattintva is kedvencnek jelölheted.</span>
+          <span class="text-[11px] text-slate-500">Tipp: a kártyán az író / rajzoló neve melletti ☆ csillaggal is kedvencnek jelölheted.</span>
         </div>
         <form id="fav-form" class="flex flex-wrap items-center gap-2">
           <select id="fav-type" aria-label="Típus"
@@ -335,8 +335,10 @@
         .filter(n => n.length >= 2 && !/many more/i.test(n))
         .map(n => {
           const fav = isFavCreator(n);
-          return `<button type="button" class="fav-creator-btn ${fav ? "text-pink-300 font-semibold" : "text-slate-300 hover:text-pink-300"} underline decoration-dotted underline-offset-2"
-            data-name="${escapeHtml(n)}" title="${fav ? "Kedvenc alkotó – kattints az eltávolításhoz" : "Jelöld kedvenc alkotónak"}">${fav ? "❤ " : ""}${escapeHtml(n)}</button>`;
+          const label = fav ? `${n} eltávolítása a kedvenc alkotók közül` : `${n} megjelölése kedvenc alkotóként`;
+          return `<span class="inline-flex items-center gap-0.5 whitespace-nowrap"><span class="${fav ? "text-pink-300 font-semibold" : ""}">${escapeHtml(n)}</span><button type="button"
+            class="fav-creator-btn inline-flex items-center justify-center w-4 h-4 rounded leading-none text-[12px] transition ${fav ? "text-pink-400" : "text-slate-600 hover:text-pink-300"} focus:outline-none focus-visible:ring-1 focus-visible:ring-pink-400"
+            data-name="${escapeHtml(n)}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}" aria-pressed="${fav}">${fav ? "★" : "☆"}</button></span>`;
         }).join(", ");
     }
 
