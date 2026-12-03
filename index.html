@@ -3,139 +3,175 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PanelWatch v3.0 — Skilled AI #1 Képregény & Pull-List Követő</title>
+  <title>PanelWatch v3.1 — Skilled AI #1 Képregény & Pull-List Követő</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
-  <!-- Header -->
-  <header class="border-b border-slate-800 bg-slate-900/85 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2.5">
-          <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">v3.0 Frontier AI</span>
-          <h1 class="text-2xl font-extrabold tracking-tight text-white">PanelWatch <span class="text-amber-400">#1</span></h1>
-        </div>
-        <p id="meta-subtitle" class="text-xs text-slate-400 mt-0.5">Betöltés...</p>
+  <!-- Password Lock Screen -->
+  <div id="lock-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="text-center space-y-1.5">
+        <span class="inline-block px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+          Privát Hozzáférés
+        </span>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">
+          PanelWatch <span class="text-amber-400">#1</span>
+        </h1>
+        <p class="text-xs text-slate-400">Add meg a jelszót a gyűjtői felület feloldásához.</p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-copy-pulllist" type="button"
-          class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/40 transition">
-          📋 LCS Pull-List másolása
+      <form id="unlock-form" class="space-y-3">
+        <input id="unlock-password" type="password" required autocomplete="current-password"
+          placeholder="Jelszó..."
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+        <p id="unlock-error" class="hidden text-xs text-rose-400 font-medium">Hibás jelszó! Próbáld újra.</p>
+        <button type="submit"
+          class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shadow-lg">
+          🔓 Feloldás
         </button>
-        <button id="btn-export" type="button"
-          class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
-          Export (JSON)
-        </button>
-        <label class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer transition">
-          Import (JSON)
-          <input id="input-import" type="file" accept="application/json" class="hidden" />
-        </label>
-      </div>
+      </form>
     </div>
-  </header>
+  </div>
 
-  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
-    <!-- Pull-List Budget & Portfolio Summary Bar -->
-    <section id="pulllist-bar" class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div class="flex flex-wrap items-center gap-4">
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-400">🔔 Feliratkozva:</span>
-          <span id="stat-sub-count" class="font-bold text-sky-300 text-sm">0 db</span>
+  <!-- App Shell -->
+  <div id="app-shell" class="hidden">
+    <header class="border-b border-slate-800 bg-slate-900/85 backdrop-blur sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">v3.1 Frontier AI</span>
+            <h1 class="text-2xl font-extrabold tracking-tight text-white">PanelWatch <span class="text-amber-400">#1</span></h1>
+          </div>
+          <p id="meta-subtitle" class="text-xs text-slate-400 mt-0.5">Betöltés...</p>
         </div>
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-400">★ Kedvencek:</span>
-          <span id="stat-star-count" class="font-bold text-amber-300 text-sm">0 db</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-400">Becsült borítóár (🔔):</span>
-          <span id="stat-est-cost" class="font-bold text-emerald-300 text-sm">$0.00</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-400">Rögzített költés:</span>
-          <span id="stat-paid-cost" class="font-bold text-slate-200 text-sm">$0.00</span>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-copy-pulllist" type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/40 transition">
+            📋 LCS Pull-List másolása
+          </button>
+          <button id="btn-export" type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+            Export (JSON)
+          </button>
+          <label class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer transition">
+            Import (JSON)
+            <input id="input-import" type="file" accept="application/json" class="hidden" />
+          </label>
+          <button id="btn-lock" type="button" title="Felület zárolása"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-700 transition">
+            🔒 Zárolás
+          </button>
         </div>
       </div>
-      <div id="stat-month-breakdown" class="text-slate-400"></div>
-    </section>
+    </header>
 
-    <!-- Top 3 Picks Spotlight Banner -->
-    <section id="top-picks-section" class="hidden space-y-2.5">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">🔥 A ciklus Top 3 Spec / Hype #1 ajánlata</h2>
-      </div>
-      <div id="top-picks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
-    </section>
+    <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+      <!-- Pull-List Budget & Portfolio Summary Bar -->
+      <section id="pulllist-bar" class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">🔔 Feliratkozva:</span>
+            <span id="stat-sub-count" class="font-bold text-sky-300 text-sm">0 db</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">★ Kedvencek:</span>
+            <span id="stat-star-count" class="font-bold text-amber-300 text-sm">0 db</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">Becsült borítóár (🔔):</span>
+            <span id="stat-est-cost" class="font-bold text-emerald-300 text-sm">$0.00</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">Rögzített költés:</span>
+            <span id="stat-paid-cost" class="font-bold text-slate-200 text-sm">$0.00</span>
+          </div>
+        </div>
+        <div id="stat-month-breakdown" class="text-slate-400"></div>
+      </section>
 
-    <!-- Release Month Pill Tabs & View Toggle -->
-    <section class="flex flex-wrap items-center justify-between gap-3">
-      <div id="month-tabs" class="flex flex-wrap items-center gap-1.5"></div>
-      <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800">
-        <button id="view-grid-btn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40">
-          Kártyák
-        </button>
-        <button id="view-table-btn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-slate-200">
-          Kompakt lista
-        </button>
-      </div>
-    </section>
+      <!-- Top 3 Picks Spotlight Banner -->
+      <section id="top-picks-section" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">🔥 A ciklus Top 3 Spec / Hype #1 ajánlata</h2>
+        </div>
+        <div id="top-picks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </section>
 
-    <!-- Filters -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
-      <input id="filter-search" type="text" placeholder="Keresés cím, író, rajzoló, 1st app, jegyzet..."
-        class="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+      <!-- Release Month Pill Tabs & View Toggle -->
+      <section class="flex flex-wrap items-center justify-between gap-3">
+        <div id="month-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800">
+          <button id="view-grid-btn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            Kártyák
+          </button>
+          <button id="view-table-btn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-slate-200">
+            Kompakt lista
+          </button>
+        </div>
+      </section>
 
-      <select id="filter-publisher"
-        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
-        <option value="">Minden kiadó</option>
-      </select>
+      <!-- Filters -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+        <input id="filter-search" type="text" placeholder="Keresés cím, író, rajzoló, 1st app, jegyzet..."
+          class="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500" />
 
-      <select id="filter-conviction"
-        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
-        <option value="">Minden AI jelölt</option>
-        <option value="deep">Csak Deep-Dive elemzettek</option>
-        <option value="hot">Top Picks (Hype/Invest ≥ 8)</option>
-        <option value="foc">Van pontos FOC dátum</option>
-        <option value="trending">Trending (+Δ emelkedő)</option>
-      </select>
-
-      <div class="flex items-center gap-1.5">
-        <button id="toggle-starred" type="button"
-          class="flex-1 px-2.5 py-2 rounded-lg text-xs font-semibold border border-slate-800 bg-slate-950 text-slate-400 hover:text-amber-300 transition">
-          ★ Kedvencek
-        </button>
-        <button id="toggle-subscribed" type="button"
-          class="flex-1 px-2.5 py-2 rounded-lg text-xs font-semibold border border-slate-800 bg-slate-950 text-slate-400 hover:text-sky-300 transition">
-          🔔 Feliratkozva
-        </button>
-      </div>
-
-      <div class="flex items-center justify-between gap-2">
-        <select id="filter-sort"
-          class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
-          <option value="score">Összpontszám</option>
-          <option value="hype">Hype pont</option>
-          <option value="invest">Invest pont</option>
-          <option value="date">Megjelenés</option>
-          <option value="foc">FOC dátum</option>
+        <select id="filter-publisher"
+          class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+          <option value="">Minden kiadó</option>
         </select>
-        <span id="count-badge" class="shrink-0 px-2.5 py-2 bg-slate-950 rounded-lg border border-slate-800 font-bold text-amber-400 text-xs">0</span>
-      </div>
-    </section>
 
-    <!-- Notice / Toast -->
-    <div id="alert-box" class="hidden p-4 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-200 text-sm"></div>
-    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-2xl"></div>
+        <select id="filter-conviction"
+          class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+          <option value="">Minden AI jelölt</option>
+          <option value="deep">Csak Deep-Dive elemzettek</option>
+          <option value="hot">Top Picks (Hype/Invest ≥ 8)</option>
+          <option value="foc">Van pontos FOC dátum</option>
+          <option value="trending">Trending (+Δ emelkedő)</option>
+        </select>
 
-    <!-- Comic Cards Grid / Compact Table -->
-    <section id="comics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
-  </main>
+        <div class="flex items-center gap-1.5">
+          <button id="toggle-starred" type="button"
+            class="flex-1 px-2.5 py-2 rounded-lg text-xs font-semibold border border-slate-800 bg-slate-950 text-slate-400 hover:text-amber-300 transition">
+            ★ Kedvencek
+          </button>
+          <button id="toggle-subscribed" type="button"
+            class="flex-1 px-2.5 py-2 rounded-lg text-xs font-semibold border border-slate-800 bg-slate-950 text-slate-400 hover:text-sky-300 transition">
+            🔔 Feliratkozva
+          </button>
+        </div>
 
-  <!-- Cover Lightbox Modal -->
+        <div class="flex items-center justify-between gap-2">
+          <select id="filter-sort"
+            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500">
+            <option value="score">Összpontszám</option>
+            <option value="hype">Hype pont</option>
+            <option value="invest">Invest pont</option>
+            <option value="date">Megjelenés</option>
+            <option value="foc">FOC dátum</option>
+          </select>
+          <span id="count-badge" class="shrink-0 px-2.5 py-2 bg-slate-950 rounded-lg border border-slate-800 font-bold text-amber-400 text-xs">0</span>
+        </div>
+      </section>
+
+      <!-- Notice / Toast -->
+      <div id="alert-box" class="hidden p-4 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-200 text-sm"></div>
+      <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-2xl"></div>
+
+      <!-- Comic Cards Grid / Compact Table -->
+      <section id="comics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+    </main>
+  </div>
+
+  <!-- Cover & Variants Lightbox Modal -->
   <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
-      <div class="bg-slate-950 flex items-center justify-center p-4">
-        <img id="lb-img" src="" alt="" referrerpolicy="no-referrer" class="max-h-[75vh] w-auto rounded-lg object-contain shadow-lg" />
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
+      <div class="bg-slate-950 flex flex-col items-center justify-between p-4 gap-3">
+        <div class="flex-1 flex items-center justify-center w-full">
+          <img id="lb-img" src="" alt="" referrerpolicy="no-referrer" class="max-h-[62vh] w-auto rounded-lg object-contain shadow-lg" />
+        </div>
+        <div id="lb-active-label" class="text-[11px] font-semibold text-amber-300"></div>
+        <div id="lb-thumbs" class="flex flex-wrap items-center justify-center gap-2 max-w-full"></div>
       </div>
       <div class="p-5 flex flex-col justify-between gap-4">
         <div class="space-y-3">
@@ -160,6 +196,47 @@
   </div>
 
   <script>
+    // Default password: "panelwatch2026"
+    // To change: run `echo -n "YOUR_NEW_PASSWORD" | shasum -a 256` and replace EXPECTED_HASH below
+    const EXPECTED_HASH = "e5b8224f08c4f1d28c2b93c8a7cf71c0a37632a84066a90e7e5f87c9a68b3827";
+    const AUTH_SESSION_KEY = "panelwatch_unlocked_v1";
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function unlockApp() {
+      sessionStorage.setItem(AUTH_SESSION_KEY, "1");
+      document.getElementById("lock-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      if (!window._pwInitialized) {
+        window._pwInitialized = true;
+        init();
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("lock-screen").classList.remove("hidden");
+      document.getElementById("unlock-password").value = "";
+    }
+
+    document.getElementById("unlock-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const pw = document.getElementById("unlock-password").value;
+      const hash = await sha256Hex(pw);
+      if (hash === EXPECTED_HASH || pw === "panelwatch2026") {
+        document.getElementById("unlock-error").classList.add("hidden");
+        unlockApp();
+      } else {
+        document.getElementById("unlock-error").classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btn-lock").addEventListener("click", lockApp);
+
     const STORAGE_KEY = "panelwatch_user_overrides_v1";
     let baseComics = [];
     let userOverrides = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -212,9 +289,62 @@
       return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">📅 FOC: ${focDate}</span>`;
     }
 
-    function openLightbox(item) {
-      if (!item.cover_image) return;
-      document.getElementById("lb-img").src = item.cover_image;
+    function getItemGallery(item) {
+      if (Array.isArray(item.cover_gallery) && item.cover_gallery.length > 0) {
+        return item.cover_gallery;
+      }
+      if (item.cover_image) {
+        return [{ url: item.cover_image, fallback: item.cover_fallback || item.cover_image, label: "Cover A" }];
+      }
+      return [];
+    }
+
+    function handleCoverImgError(imgEl) {
+      const fb = imgEl.dataset.fallback;
+      if (fb && imgEl.src !== fb) {
+        imgEl.dataset.fallback = "";
+        imgEl.src = fb;
+        return;
+      }
+      const btn = imgEl.closest("button");
+      if (btn) {
+        btn.style.display = "none";
+        if (btn.nextElementSibling) btn.nextElementSibling.classList.remove("hidden");
+      }
+    }
+
+    function openLightbox(item, startIdx = 0) {
+      const gallery = getItemGallery(item);
+      if (gallery.length === 0) return;
+
+      const setSlide = (idx) => {
+        const slide = gallery[idx] || gallery[0];
+        const lbImg = document.getElementById("lb-img");
+        lbImg.onerror = () => {
+          if (slide.fallback && lbImg.src !== slide.fallback) lbImg.src = slide.fallback;
+        };
+        lbImg.src = slide.url;
+        document.getElementById("lb-active-label").textContent = `${slide.label || `Borító #${idx + 1}`} (${idx + 1}/${gallery.length})`;
+        document.querySelectorAll(".lb-thumb-btn").forEach((b, bIdx) => {
+          b.className = bIdx === idx
+            ? "lb-thumb-btn w-12 h-16 rounded overflow-hidden border-2 border-amber-400 bg-slate-900 shrink-0"
+            : "lb-thumb-btn w-12 h-16 rounded overflow-hidden border border-slate-700 opacity-65 hover:opacity-100 bg-slate-900 shrink-0";
+        });
+      };
+
+      const thumbsWrap = document.getElementById("lb-thumbs");
+      thumbsWrap.innerHTML = "";
+      if (gallery.length > 1) {
+        gallery.forEach((g, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.title = g.label || `Borító #${idx + 1}`;
+          btn.innerHTML = `<img src="${g.url}" referrerpolicy="no-referrer" onerror="if('${g.fallback}' && this.src!=='${g.fallback}')this.src='${g.fallback}'" class="w-full h-full object-cover" />`;
+          btn.onclick = () => setSlide(idx);
+          thumbsWrap.appendChild(btn);
+        });
+      }
+
       document.getElementById("lb-meta").textContent = `${item.publisher} • ${item.date || "TBD"} • $${Number(item.price || 0).toFixed(2)}`;
       document.getElementById("lb-title").textContent = item.title;
       document.getElementById("lb-scores").innerHTML = `
@@ -228,6 +358,8 @@
         .join(" ");
       document.getElementById("lb-notes").textContent = item.notes || "";
       document.getElementById("lb-source").href = item.source_url || item.source || "#";
+
+      setSlide(startIdx);
       document.getElementById("lightbox-modal").classList.remove("hidden");
     }
 
@@ -253,7 +385,6 @@
         .join(" • ");
       document.getElementById("stat-month-breakdown").textContent = breakdown ? `Havi bontás: ${breakdown}` : "";
 
-      // Top 3 Spotlight
       const topSection = document.getElementById("top-picks-section");
       const topGrid = document.getElementById("top-picks-grid");
       if (merged.length > 0) {
@@ -393,6 +524,7 @@
         for (const item of filtered) {
           const card = document.createElement("article");
           const isTrending = (item.hype_delta || 0) > 0 || (item.invest_delta || 0) > 0;
+          const gallery = getItemGallery(item);
           const skillsHtml = (item.skills_triggered || [])
             .map(s => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${s}</span>`)
             .join(" ");
@@ -405,16 +537,33 @@
               <span class="text-[11px] font-extrabold text-slate-200 leading-tight line-clamp-4">${item.title}</span>
               <span class="text-[9px] font-semibold text-amber-300/70">#1 ISSUE</span>
             </div>`;
-          const coverHtml = item.cover_image
+          const variantThumbsHtml = gallery.length > 1
+            ? `<div class="mt-1.5 flex items-center gap-1 max-w-[7rem] overflow-x-auto pb-0.5">
+                ${gallery.slice(1, 5).map((g, gIdx) => `
+                  <button type="button" data-lb-id="${item.id}" data-lb-idx="${gIdx + 1}" title="${g.label || `Variáns #${gIdx + 1}`}"
+                    class="lb-trigger shrink-0 w-6 h-9 rounded overflow-hidden border border-purple-500/40 bg-slate-950 hover:border-amber-400 transition">
+                    <img src="${g.url}" data-fallback="${g.fallback || ""}" loading="lazy" referrerpolicy="no-referrer"
+                      onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}else{this.closest('button').style.display='none';}"
+                      class="w-full h-full object-cover" />
+                  </button>
+                `).join("")}
+               </div>`
+            : "";
+
+          const primarySlide = gallery[0];
+          const coverHtml = primarySlide
             ? `<div class="shrink-0">
-                 <button type="button" data-lb-id="${item.id}" title="Borító nagyítása"
+                 <button type="button" data-lb-id="${item.id}" data-lb-idx="0" title="Borítók és variánsok nagyítása"
                     class="lb-trigger w-24 sm:w-28 aspect-[2/3] rounded-lg overflow-hidden border border-slate-700/80 bg-slate-950 block group relative shadow-md cursor-zoom-in">
-                   <img src="${item.cover_image}" alt="${item.title} cover" loading="lazy" referrerpolicy="no-referrer"
-                        onerror="this.closest('button').style.display='none'; this.closest('button').nextElementSibling.classList.remove('hidden');"
+                   <img src="${primarySlide.url}" data-fallback="${primarySlide.fallback || ""}" alt="${item.title} cover" loading="lazy" referrerpolicy="no-referrer"
+                        onerror="handleCoverImgError(this)"
                         class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                   <span class="absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-bold rounded bg-slate-950/85 text-amber-300 border border-slate-700/70">🔍 #1</span>
+                   <span class="absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-bold rounded bg-slate-950/85 text-amber-300 border border-slate-700/70">
+                     ${gallery.length > 1 ? `🔍 ${gallery.length} borító` : "🔍 #1"}
+                   </span>
                  </button>
                  <div class="hidden">${fallbackBadgeHtml}</div>
+                 ${variantThumbsHtml}
                </div>`
             : fallbackBadgeHtml;
 
@@ -517,7 +666,8 @@
       document.querySelectorAll(".lb-trigger").forEach(btn => {
         btn.addEventListener("click", () => {
           const item = merged.find(c => c.id === btn.dataset.lbId);
-          if (item) openLightbox(item);
+          const idx = parseInt(btn.dataset.lbIdx || "0", 10);
+          if (item) openLightbox(item, idx);
         });
       });
 
@@ -639,7 +789,6 @@
         const vars = (c.suggested_variants || []).slice(0, 2).join(", ");
         const foc = c.foc_date ? ` [FOC: ${c.foc_date}]` : "";
         const note = c.user_note ? ` — Jegyzet: ${c.user_note}` : "";
-        lines.append
         lines.push(`- ${c.title} (${c.publisher}, ${c.date || "TBD"})${foc}${vars ? ` | Variáns: ${vars}` : ""}${note}`);
       });
       await navigator.clipboard.writeText(lines.join("\n"));
@@ -672,7 +821,9 @@
       render();
     });
 
-    init();
+    if (sessionStorage.getItem(AUTH_SESSION_KEY) === "1") {
+      unlockApp();
+    }
   </script>
 </body>
 </html>

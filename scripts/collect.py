@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """
-PanelWatch v3.0 — Fast, Cached & Resilient Frontier Skilled AI Agent
---------------------------------------------------------------------
-1. Concurrent Page & Feed Fetching (`ThreadPoolExecutor`) + SHA-256 Post Cache
-   (`data/post_cache.json`) so unchanged solicitation posts use 0 Extractor calls.
-2. Exact-Only FOC Date Extraction (`foc_date`): Extracts Final Order Cutoff dates
+PanelWatch v3.1 — Multi-Cover Gallery, Resilient Cover Resolution & Frontier AI
+-------------------------------------------------------------------------------
+1. Multi-Cover & Variant Image Extraction (`cover_images`): Captures main + variant
+   covers from WordPress galleries (`a[href]`, `img`, `data-orig-file`, `srcset`),
+   preserving both HD and original fallback URLs so covers never disappear.
+2. Short-Token & Proximity Cover Matching: Matches 2+ char title tokens (e.g.,
+   "O.Z.", "The Carvers") and solicitation block proximity.
+3. Exact-Only FOC Date Extraction (`foc_date`): Extracts Final Order Cutoff dates
    ONLY when explicitly stated in the solicitation text (never estimated).
-3. WordPress Full-Res Cover Upgrade: Strips `-300x450` / `-150x150` thumbnail
-   suffixes so covers load in crisp high resolution.
 4. Frontier Skilled Market & Key Analyst (`gemini-4-hydrogen` -> `gemini-3-flash`
-   -> `gemini-3.1-flash-lite`) adding Print-Run Scarcity Tiers (`scarcity_tier`),
-   Comparable Past Sales (`comp_title`), and ranked `suggested_variants`.
+   -> `gemini-3.1-flash-lite`) adding Print-Run Scarcity Tiers, Comparable Past
+   Sales, and ranked `suggested_variants`.
 """
 
 from __future__ import annotations
@@ -56,7 +57,7 @@ HEADERS = {
 }
 
 REDDIT_HEADERS = {
-    "User-Agent": "linux:panelwatch-comic-tracker:v3.0 (by /u/panelwatch_bot)",
+    "User-Agent": "linux:panelwatch-comic-tracker:v3.1 (by /u/panelwatch_bot)",
     "Accept": "application/json",
 }
 
@@ -72,9 +73,11 @@ FRONTIER_MODELS = [
     "gemini-3.1-flash-lite",
 ]
 
-MAX_LATEST_POSTS = int(os.getenv("PANELWATCH_MAX_POSTS", "15"))
+MAX_LATEST_POSTS = int(os.getenv("PANELWATCH_MAX_POSTS", "12"))
 DEEP_DIVE_THRESHOLD = int(os.getenv("PANELWATCH_DEEP_DIVE_THRESHOLD", "6"))
 MAX_DEEP_DIVE_CANDIDATES = int(os.getenv("PANELWATCH_MAX_DEEP_DIVES", "24"))
+
+IMAGE_EXT_RE = re.compile(r"\.(?:jpe?g|png|webp)(?:[?#].*)?$", re.IGNORECASE)
 
 
 def next_lite_model() -> str:
@@ -149,17 +152,46 @@ def call_gemini_resilient(
 
 
 class PageParser(HTMLParser):
-    """Extracts links, HD cover images, and clean readable text from WordPress solicitation pages."""
+    """Extracts links, all main+variant cover images, and clean readable text."""
 
     def __init__(self, base_url: str = BASE_URL) -> None:
         super().__init__()
         self.base_url = base_url
         self.links: list[dict[str, str]] = []
         self.images: list[dict[str, str]] = []
+        self._seen_img_keys: set[str] = set()
         self._cur_link: Optional[dict[str, str]] = None
         self._text_chunks: list[str] = []
         self._skip_depth = 0
         self._in_main_content = False
+        self._order_counter = 0
+
+    def _record_image(self, raw_src: str, alt: str = "") -> None:
+        if not raw_src:
+            return
+        lower = raw_src.lower()
+        if any(
+            skip in lower
+            for skip in ("logo", "avatar", "icon", "gravatar", "pixel", "emoji", ".svg", "banner", "ads")
+        ):
+            return
+        orig_url = urljoin(self.base_url, raw_src.strip())
+        if not IMAGE_EXT_RE.search(orig_url):
+            return
+        hd_url = upgrade_wp_image_url(orig_url)
+        dedupe_key = hd_url.lower()
+        if dedupe_key in self._seen_img_keys:
+            return
+        self._seen_img_keys.add(dedupe_key)
+        self._order_counter += 1
+        entry = {
+            "src": orig_url,
+            "hd_src": hd_url,
+            "alt": alt.strip(),
+            "order": self._order_counter,
+        }
+        self.images.append(entry)
+        self._text_chunks.append(f"\n[COVER_IMAGE_URL: {orig_url} | ALT: {alt.strip()}]\n")
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
         attr_dict = {k: (v or "") for k, v in attrs}
@@ -176,8 +208,11 @@ class PageParser(HTMLParser):
             self._in_main_content = True
 
         if tag == "a" and self._skip_depth == 0:
-            self._cur_link = {"href": attr_dict.get("href", ""), "text": ""}
+            href = attr_dict.get("href", "")
+            self._cur_link = {"href": href, "text": ""}
             self.links.append(self._cur_link)
+            if self._in_main_content and href and IMAGE_EXT_RE.search(href):
+                self._record_image(href, attr_dict.get("title", ""))
 
         if tag == "img" and self._skip_depth == 0 and self._in_main_content:
             src = (
@@ -188,16 +223,13 @@ class PageParser(HTMLParser):
                 or attr_dict.get("src")
                 or ""
             )
-            if not src and attr_dict.get("srcset"):
-                src = attr_dict["srcset"].split(",")[0].strip().split(" ")[0]
-            if src and not any(
-                skip in src.lower()
-                for skip in ("logo", "avatar", "icon", "gravatar", "pixel", "emoji", ".svg")
-            ):
-                full_src = upgrade_wp_image_url(urljoin(self.base_url, src))
-                alt = attr_dict.get("alt", "").strip()
-                self.images.append({"src": full_src, "alt": alt})
-                self._text_chunks.append(f"\n[COVER_IMAGE_URL: {full_src} | ALT: {alt}]\n")
+            if not src or src.startswith("data:image"):
+                srcset = attr_dict.get("data-srcset") or attr_dict.get("srcset") or ""
+                if srcset:
+                    candidates = [s.strip().split(" ")[0] for s in srcset.split(",") if s.strip()]
+                    if candidates:
+                        src = candidates[-1]
+            self._record_image(src, attr_dict.get("alt", ""))
 
         if tag in ("p", "div", "br", "li", "h1", "h2", "h3", "h4", "tr"):
             self._text_chunks.append("\n")
@@ -305,7 +337,7 @@ def harvest_free_comic_buzz(titles: list[str]) -> dict[str, str]:
 
     for full_title in titles:
         clean_series = full_title.replace("#1", "").strip().lower()
-        if len(clean_series) < 4:
+        if len(clean_series) < 3:
             continue
         for h in rss_headlines:
             if clean_series in h.lower():
@@ -351,7 +383,11 @@ class ExtractedDebut(BaseModel):
     )
     cover_image: str = Field(
         default="",
-        description="Direct image URL from [COVER_IMAGE_URL: ...] matching this comic #1 if present in text, otherwise empty string",
+        description="Primary [COVER_IMAGE_URL: ...] matching this comic #1 if present in text, otherwise empty string",
+    )
+    cover_images: List[str] = Field(
+        default_factory=list,
+        description="All [COVER_IMAGE_URL: ...] URLs belonging to this comic #1 (main cover + variant covers) if present in text",
     )
     ratio: str = Field(
         description="Incentive ratio variants mentioned (e.g., '1:25, 1:50, 1:100'), or empty string if none"
@@ -508,28 +544,68 @@ def scout_solicitation_posts(
     return sorted_posts[:max_latest_posts]
 
 
-def match_cover_image(debut: ExtractedDebut, images: list[dict[str, str]]) -> str:
-    if debut.cover_image and debut.cover_image.startswith("http"):
-        return upgrade_wp_image_url(debut.cover_image)
+def _series_tokens(title: str) -> list[str]:
+    """Builds normalized tokens including acronyms like 'O.Z.' -> ['oz']."""
+    no_num = re.sub(r"#\s*1\b", "", title).strip().lower()
+    collapsed = re.sub(r"\.(?=[a-z0-9])", "", no_num)
+    raw_tokens = re.findall(r"[a-z0-9]{2,}", collapsed)
+    stop = {"the", "and", "for", "new", "of", "in", "on", "to", "a", "an"}
+    tokens = [t for t in raw_tokens if t not in stop]
+    return tokens or raw_tokens
 
-    clean_series = re.sub(r"#\s*1\b", "", debut.title).strip().lower()
-    tokens = [
-        t
-        for t in re.findall(r"[a-z0-9]{3,}", clean_series)
-        if t not in ("the", "and", "for", "new")
-    ]
-    if not tokens:
-        return ""
 
-    best_url = ""
-    best_score = 0
-    for img in images:
-        hay = f"{img.get('alt', '')} {img.get('src', '')}".lower()
-        score = sum(1 for tok in tokens if tok in hay)
-        if score > best_score and score >= max(1, len(tokens) // 2):
-            best_score = score
-            best_url = img["src"]
-    return upgrade_wp_image_url(best_url)
+def match_cover_gallery(
+    debut: ExtractedDebut, images: list[dict[str, str]]
+) -> tuple[str, str, list[dict[str, str]]]:
+    """
+    Returns (primary_cover_url, fallback_cover_url, gallery_list).
+    Each gallery item has {'url': hd_or_orig, 'fallback': orig, 'label': str}.
+    """
+    gallery: list[dict[str, str]] = []
+    seen_urls: set[str] = set()
+
+    def _add_gallery_item(raw_url: str, label: str) -> None:
+        if not raw_url or not raw_url.startswith("http"):
+            return
+        orig = raw_url.strip()
+        hd = upgrade_wp_image_url(orig)
+        key = hd.lower()
+        if key in seen_urls:
+            return
+        seen_urls.add(key)
+        gallery.append({"url": hd, "fallback": orig, "label": label})
+
+    # 1. Start with any URLs the Extractor Agent already found right next to the blurb
+    if debut.cover_image:
+        _add_gallery_item(debut.cover_image, "Cover A")
+    for idx, u in enumerate(debut.cover_images or [], start=1):
+        lbl = f"Cover {chr(64 + idx)}" if idx <= 6 else f"Variant {idx}"
+        _add_gallery_item(u, lbl)
+
+    # 2. Match additional cover & variant images from the page by title tokens (supports short names like "O.Z." & "Carvers")
+    tokens = _series_tokens(debut.title)
+    if tokens:
+        matched_imgs: list[dict[str, str]] = []
+        for img in images:
+            hay_raw = f"{img.get('alt', '')} {img.get('src', '')}".lower()
+            hay = re.sub(r"\.(?=[a-z0-9])", "", hay_raw)
+            # Require all significant tokens (or at least 2 if 3+ tokens) to avoid false matches
+            hits = sum(1 for tok in tokens if re.search(rf"(?<![a-z0-9]){re.escape(tok)}(?![a-z0-9])", hay))
+            needed = len(tokens) if len(tokens) <= 2 else max(2, len(tokens) - 1)
+            if hits >= needed:
+                matched_imgs.append(img)
+
+        # Sort matched images by page appearance order so Cover A comes first, followed by Cover B/C/incentives
+        matched_imgs.sort(key=lambda x: int(x.get("order", 0)))
+        for idx, img in enumerate(matched_imgs, start=1):
+            alt = img.get("alt", "").strip()
+            lbl = alt if (alt and len(alt) <= 32) else (f"Cover {chr(64 + idx)}" if idx <= 6 else f"Variant {idx}")
+            _add_gallery_item(img["src"], lbl)
+
+    gallery = gallery[:8]
+    if gallery:
+        return gallery[0]["url"], gallery[0]["fallback"], gallery
+    return "", "", []
 
 
 def extract_debuts_with_agent(
@@ -558,7 +634,8 @@ Extract:
 - writer, interior artist, cover artists, ratio variants (e.g., 1:25, 1:50), cover price
 - foc_date: ONLY IF an exact Final Order Cutoff (FOC) date is explicitly printed in the solicitation text (e.g., 'FOC: 11/16/2026' or 'Final Order Cutoff: November 16, 2026'), convert it to YYYY-MM-DD. DO NOT ESTIMATE OR CALCULATE IT; leave as '' if not explicitly printed!
 - suggested_variants: list specific standout variants worth tracking (e.g., ['Cover B (Peach Momoko)', '1:25 Incentive', 'Foil Variant'])
-- cover_image: if a [COVER_IMAGE_URL: ...] tag appears near this comic #1, copy its exact URL
+- cover_image: primary [COVER_IMAGE_URL: ...] tag matching this comic #1
+- cover_images: ALL [COVER_IMAGE_URL: ...] tags appearing directly before or after this comic #1's solicitation block (including main + variant covers!)
 - any first appearance clues or publisher codewords ('introduces a terrifying new foe', 'origin revealed', etc.)
 
 SOLICITATION TEXT:
@@ -755,7 +832,7 @@ def send_breakout_alerts(comics: list[dict]) -> None:
     if not breakouts:
         return
 
-    lines = ["🔥 **PanelWatch AI v3.0 — Kiemelt #1 Megjelenések & Trending Riadó** 🔥\n"]
+    lines = ["🔥 **PanelWatch AI v3.1 — Kiemelt #1 Megjelenések & Trending Riadó** 🔥\n"]
     for c in breakouts[:8]:
         delta_str = f" (📈 +{c['hype_delta']} Hype)" if c.get("hype_delta", 0) > 0 else ""
         foc_str = f" | ⏰ FOC: {c['foc_date']}" if c.get("foc_date") else ""
@@ -820,13 +897,12 @@ def main() -> None:
     previous_state = load_previous_state()
     post_cache = load_post_cache()
 
-    print(f"[PanelWatch v3.0 Agent] Window: {today.isoformat()} -> {win_end.isoformat()}")
+    print(f"[PanelWatch v3.1 Agent] Window: {today.isoformat()} -> {win_end.isoformat()}")
     print(f"[Memory] Loaded {len(previous_state)} comics & {len(post_cache)} cached posts.")
 
     posts = scout_solicitation_posts(today, MAX_LATEST_POSTS)
     print(f"[Scout] Discovered {len(posts)} latest solicitation posts. Fetching concurrently...")
 
-    # Concurrent HTML fetch for all discovered posts
     fetched_html: dict[str, str] = {}
     errors: list[dict] = []
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -839,7 +915,7 @@ def main() -> None:
                 print(f"  [Fetch Error] {p['title']}: {exc}")
                 errors.append({"publisher": p["title"], "url": p["url"], "error": str(exc)[:240]})
 
-    extracted_items: list[tuple[ExtractedDebut, str]] = []
+    extracted_items: list[tuple[ExtractedDebut, str, str, str, list[dict[str, str]]]] = []
     cache_hits = 0
 
     for idx, post in enumerate(posts, start=1):
@@ -855,14 +931,14 @@ def main() -> None:
         content_hash = hashlib.sha256(clean_text.encode("utf-8")).hexdigest()
 
         cached_entry = post_cache.get(post_url)
-        if cached_entry and cached_entry.get("sha256") == content_hash:
+        if cached_entry and cached_entry.get("sha256") == content_hash and cached_entry.get("schema") == 31:
             cache_hits += 1
             cached_debuts = [ExtractedDebut.model_validate(d) for d in cached_entry.get("debuts", [])]
             print(f"[Extractor {idx}/{len(posts)}] CACHE HIT ({len(cached_debuts)} #1s): {post_title}")
             for d in cached_debuts:
-                d.cover_image = match_cover_image(d, parser.images)
+                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser.images)
                 d.foc_date = sanitize_exact_foc_date(d.foc_date)
-                extracted_items.append((d, post_url))
+                extracted_items.append((d, post_url, primary_cov, fallback_cov, gallery))
             continue
 
         print(f"[Extractor {idx}/{len(posts)}] Parsing: {post_title}")
@@ -876,13 +952,14 @@ def main() -> None:
                 win_end=win_end,
             )
             print(
-                f"  -> Found {len(debuts)} #1 candidates ({len(parser.images)} HD cover images detected)"
+                f"  -> Found {len(debuts)} #1 candidates ({len(parser.images)} cover images detected)"
             )
             for d in debuts:
-                d.cover_image = match_cover_image(d, parser.images)
-                extracted_items.append((d, post_url))
+                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser.images)
+                extracted_items.append((d, post_url, primary_cov, fallback_cov, gallery))
 
             post_cache[post_url] = {
+                "schema": 31,
                 "sha256": content_hash,
                 "updated_at": today.isoformat(),
                 "debuts": [d.model_dump() for d in debuts],
@@ -897,9 +974,10 @@ def main() -> None:
 
     all_comics: dict[str, dict] = {}
     to_triage: list[tuple[str, ExtractedDebut, str]] = []
+    cover_lookup: dict[str, tuple[str, str, list[dict[str, str]]]] = {}
     reused_count = 0
 
-    for debut, source_url in extracted_items:
+    for debut, source_url, primary_cov, fallback_cov, gallery in extracted_items:
         try:
             rel_dt = date.fromisoformat(debut.release_date)
             if rel_dt > win_end:
@@ -908,6 +986,7 @@ def main() -> None:
             debut.release_date = today.isoformat()
 
         cid = stable_id(debut.publisher, debut.title, debut.release_date)
+        cover_lookup[cid] = (primary_cov, fallback_cov, gallery)
         if cid in all_comics or any(x[0] == cid for x in to_triage):
             continue
 
@@ -931,7 +1010,9 @@ def main() -> None:
             all_comics[cid] = {
                 **prev,
                 "foc_date": debut.foc_date or sanitize_exact_foc_date(prev.get("foc_date", "")),
-                "cover_image": debut.cover_image or upgrade_wp_image_url(prev.get("cover_image", "")),
+                "cover_image": primary_cov or prev.get("cover_image", ""),
+                "cover_fallback": fallback_cov or prev.get("cover_fallback", ""),
+                "cover_gallery": gallery or prev.get("cover_gallery", []),
                 "suggested_variants": prev.get("suggested_variants") or debut.suggested_variants,
                 "times_seen": prev.get("times_seen", 1) + 1,
                 "hype_delta": 0,
@@ -978,6 +1059,7 @@ def main() -> None:
         prev_invest = prev.get("invest") if prev else None
         is_uncalibrated_five = prev is not None and (prev_hype == 5 and prev_invest == 5)
         times_seen = (prev.get("times_seen", 1) + 1) if prev else 1
+        primary_cov, fallback_cov, gallery = cover_lookup.get(cid, ("", "", []))
 
         triage = triage_map.get(cid)
         deep_eval = analyst_map.get(cid)
@@ -1051,7 +1133,9 @@ def main() -> None:
             "writer": debut.writer,
             "artist": debut.artist,
             "covers": debut.covers,
-            "cover_image": debut.cover_image,
+            "cover_image": primary_cov,
+            "cover_fallback": fallback_cov,
+            "cover_gallery": gallery,
             "suggested_variants": suggested_variants,
             "ratio": debut.ratio,
             "hype": hype_score,
@@ -1072,7 +1156,7 @@ def main() -> None:
             "notes": notes_hu,
             "source": source_url,
             "source_url": source_url,
-            "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.0",
+            "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.1",
             "checked_at": today.isoformat(),
             "first_appearance": first_app,
             "actual_sales": prev.get("actual_sales", []) if prev else [],
@@ -1096,14 +1180,14 @@ def main() -> None:
         .strftime("%Y-%m-%dT%H:%M:%S%z"),
         "windowStart": today.isoformat(),
         "windowEnd": win_end.isoformat(),
-        "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.0",
+        "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.1",
         "candidateCount": len(ranked_comics),
         "deepDivedCount": len(analyst_map),
         "reusedFromMemoryCount": reused_count,
         "postCacheHits": cache_hits,
         "errors": errors,
         "comics": ranked_comics,
-        "note": "PanelWatch v3.0 — Exact FOC dátumok, SHA-256 poszt cache, HD borítók, variáns-ajánlások, ritkasági szint és piaci comp elemzések.",
+        "note": "PanelWatch v3.1 — Multi-cover & variáns borító galéria, exact FOC dátumok, ritkasági szint és piaci comp elemzések.",
     }
 
     OUT.parent.mkdir(exist_ok=True)
