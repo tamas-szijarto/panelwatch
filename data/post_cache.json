@@ -1,6 +1,6 @@
 {
   "https://www.comicreleases.com/2026/11/boom-february-2027-solicitations/": {
-    "schema": 34,
+    "schema": 35,
     "sha256": "5bac65f311e6e06ab5b3bd163d2da4fdf18c6db352f7e5f8487c27da63f5e0a7",
     "updated_at": "2026-12-03",
     "debuts": [
@@ -13,13 +13,15 @@
         "writer": "Breyden Boyd",
         "artist": "Nathan Wells",
         "covers": "Nathan Wells",
+        "upc_codes": [
+          "84428401392501011"
+        ],
         "suggested_variants": [
           "Cover B (Dressed)",
           "Cover C (Andrade)",
-          "Design Variant",
-          "Glow in the Dark Variant",
-          "Full Art Variant (Wells)",
-          "Full Art Variant (Horvath)"
+          "Cover D (Design)",
+          "Glow in the Dark",
+          "Full Art"
         ],
         "cover_image": "",
         "cover_images": [],
@@ -27,7 +29,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
-        "blurb_summary": "Max is placed with a seemingly perfect new foster family, only to discover a bloody and murderous secret behind their charming exterior."
+        "blurb_summary": "Max is placed with the seemingly perfect Carver family, only to discover a bloody secret behind their charming exterior."
       },
       {
         "title": "The O.Z. #1",
@@ -38,10 +40,13 @@
         "writer": "David Pepose",
         "artist": "Ruben Rojas",
         "covers": "Jenny Frison",
+        "upc_codes": [
+          "84428401389501011"
+        ],
         "suggested_variants": [
-          "Cover B (Mooneyham)",
-          "Full Art Variant (House)",
-          "Full Art Variant (Frison)"
+          "Cover B (Dressed, Mooneyham)",
+          "Cover C (Full Art, House)",
+          "Cover D (Full Art, Frison)"
         ],
         "cover_image": "",
         "cover_images": [],
@@ -49,12 +54,12 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
-        "blurb_summary": "An Iraq war veteran struggling with PTSD finds herself stranded by a tornado in the magical land of Oz, which has been plunged into a brutal civil war."
+        "blurb_summary": "An Iraq war veteran and granddaughter of Dorothy Gale is stranded in a war-torn magical land of Oz following a tornado."
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/boom-january-2027-solicitations/": {
-    "schema": 34,
+    "schema": 35,
     "sha256": "5fa145bad85427a47b79e110ae24d4a6f436f613579cc14007cadfb6322354ba",
     "updated_at": "2026-12-03",
     "debuts": [
@@ -67,6 +72,9 @@
         "writer": "Mike Costa",
         "artist": "Jan Bazaldua",
         "covers": "Jim Cheung, Jan Bazaldua, Wayshak, Monk, Ito",
+        "upc_codes": [
+          "84428401393201011"
+        ],
         "suggested_variants": [
           "Cover B (Jan Bazaldua)",
           "Cover C (Wayshak)",
@@ -80,7 +88,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
-        "blurb_summary": "Horror guru Mike Costa and artist Jan Bazaldua kick off a new direction and ongoing series in Clive Barker's gripping Hellraiser mythos as a group of friends tries to keep the Puzzle Box from ever being opened again."
+        "blurb_summary": "Horror guru Mike Costa and artist Jan Bazaldua kick off a new ongoing Hellraiser series exploring new realms of sensation and a desperate group of friends trying to keep the Puzzle Box from ever being opened again."
       }
     ]
   }

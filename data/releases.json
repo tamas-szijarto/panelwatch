@@ -1,9 +1,9 @@
 {
   "schemaVersion": 3,
-  "updatedAt": "2026-12-03T14:04:58+0000",
+  "updatedAt": "2026-12-03T14:10:39+0000",
   "windowStart": "2026-12-03",
   "windowEnd": "2027-02-28",
-  "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.2",
+  "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.3",
   "candidateCount": 3,
   "deepDivedCount": 0,
   "reusedFromMemoryCount": 0,
@@ -21,13 +21,20 @@
       "writer": "David Pepose",
       "artist": "Ruben Rojas",
       "covers": "Jenny Frison",
-      "cover_image": "",
-      "cover_fallback": "",
-      "cover_gallery": [],
+      "cover_image": "https://images1.penguinrandomhouse.com/cover/84428401389501011",
+      "cover_fallback": "https://images.randomhouse.com/cover/84428401389501011",
+      "cover_gallery": [
+        {
+          "url": "https://images1.penguinrandomhouse.com/cover/84428401389501011",
+          "fallback": "https://images.randomhouse.com/cover/84428401389501011",
+          "proxy": "https://wsrv.nl/?url=images1.penguinrandomhouse.com%2Fcover%2F84428401389501011&w=480&output=webp",
+          "label": "Cover A (Main)"
+        }
+      ],
       "suggested_variants": [
-        "Cover B (Mooneyham)",
-        "Full Art Variant (House)",
-        "Full Art Variant (Frison)"
+        "Cover B (Dressed, Mooneyham)",
+        "Cover C (Full Art, House)",
+        "Cover D (Full Art, Frison)"
       ],
       "ratio": "",
       "hype": 6,
@@ -35,8 +42,8 @@
       "hype_score": 6,
       "investment_score": 3,
       "hype_delta": 0,
-      "invest_delta": 1,
-      "times_seen": 2,
+      "invest_delta": 0,
+      "times_seen": 3,
       "scores_confidence": "medium",
       "scarcity_tier": "Alacsony példányszám",
       "comp_title": "",
@@ -47,10 +54,10 @@
       "status": "review",
       "verification_status": "triaged_candidate",
       "paid": "",
-      "notes": "David Pepose erős független koncepciója egy Oz-tematikájú háborús drámával, ami megugorja a hype küszöböt.",
+      "notes": "David Pepose high-concept Oz újragondolása erős indie címmel és Jenny Frison borítóval érkezik, ami növeli a spekulációs értéket.",
       "source": "https://www.comicreleases.com/2026/11/boom-february-2027-solicitations/",
       "source_url": "https://www.comicreleases.com/2026/11/boom-february-2027-solicitations/",
-      "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.2",
+      "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.3",
       "checked_at": "2026-12-03",
       "first_appearance": "Nincs kiemelt első megjelenés",
       "actual_sales": [],
@@ -68,9 +75,16 @@
       "writer": "Mike Costa",
       "artist": "Jan Bazaldua",
       "covers": "Jim Cheung, Jan Bazaldua, Wayshak, Monk, Ito",
-      "cover_image": "",
-      "cover_fallback": "",
-      "cover_gallery": [],
+      "cover_image": "https://images1.penguinrandomhouse.com/cover/84428401393201011",
+      "cover_fallback": "https://images.randomhouse.com/cover/84428401393201011",
+      "cover_gallery": [
+        {
+          "url": "https://images1.penguinrandomhouse.com/cover/84428401393201011",
+          "fallback": "https://images.randomhouse.com/cover/84428401393201011",
+          "proxy": "https://wsrv.nl/?url=images1.penguinrandomhouse.com%2Fcover%2F84428401393201011&w=480&output=webp",
+          "label": "Cover A (Main)"
+        }
+      ],
       "suggested_variants": [
         "Cover B (Jan Bazaldua)",
         "Cover C (Wayshak)",
@@ -85,7 +99,7 @@
       "investment_score": 3,
       "hype_delta": 0,
       "invest_delta": 0,
-      "times_seen": 1,
+      "times_seen": 2,
       "scores_confidence": "medium",
       "scarcity_tier": "Alacsony példányszám",
       "comp_title": "",
@@ -96,10 +110,10 @@
       "status": "review",
       "verification_status": "triaged_candidate",
       "paid": "",
-      "notes": "Klasszikus horror franchise visszatérése Mike Costa tollából, erős rajongói bázisra építve.",
+      "notes": "A Hellraiser franchise visszatérése Mike Costa írásában erős horror alapkoncepciót mutat, bár ritkasági arányok nélkül indul.",
       "source": "https://www.comicreleases.com/2026/10/boom-january-2027-solicitations/",
       "source_url": "https://www.comicreleases.com/2026/10/boom-january-2027-solicitations/",
-      "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.2",
+      "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.3",
       "checked_at": "2026-12-03",
       "first_appearance": "Nincs kiemelt első megjelenés",
       "actual_sales": [],
@@ -117,25 +131,31 @@
       "writer": "Breyden Boyd",
       "artist": "Nathan Wells",
       "covers": "Nathan Wells",
-      "cover_image": "",
-      "cover_fallback": "",
-      "cover_gallery": [],
+      "cover_image": "https://images1.penguinrandomhouse.com/cover/84428401392501011",
+      "cover_fallback": "https://images.randomhouse.com/cover/84428401392501011",
+      "cover_gallery": [
+        {
+          "url": "https://images1.penguinrandomhouse.com/cover/84428401392501011",
+          "fallback": "https://images.randomhouse.com/cover/84428401392501011",
+          "proxy": "https://wsrv.nl/?url=images1.penguinrandomhouse.com%2Fcover%2F84428401392501011&w=480&output=webp",
+          "label": "Cover A (Main)"
+        }
+      ],
       "suggested_variants": [
         "Cover B (Dressed)",
         "Cover C (Andrade)",
-        "Design Variant",
-        "Glow in the Dark Variant",
-        "Full Art Variant (Wells)",
-        "Full Art Variant (Horvath)"
+        "Cover D (Design)",
+        "Glow in the Dark",
+        "Full Art"
       ],
       "ratio": "",
-      "hype": 3,
+      "hype": 4,
       "invest": 2,
-      "hype_score": 3,
+      "hype_score": 4,
       "investment_score": 2,
-      "hype_delta": -2,
+      "hype_delta": 1,
       "invest_delta": 0,
-      "times_seen": 2,
+      "times_seen": 3,
       "scores_confidence": "medium",
       "scarcity_tier": "Alacsony példányszám",
       "comp_title": "",
@@ -146,10 +166,10 @@
       "status": "review",
       "verification_status": "triaged_candidate",
       "paid": "",
-      "notes": "A BOOM! kiadó új thriller sorozata ismeretlen alkotópárossal, nincsenek kiemelt katalizátorok vagy variánsok.",
+      "notes": "A BOOM! kiadó indie thrillere mérsékelt érdeklődésre számíthat a kevésbé ismert alkotók és a kulcsfontosságú katalizátorok hiánya miatt.",
       "source": "https://www.comicreleases.com/2026/11/boom-february-2027-solicitations/",
       "source_url": "https://www.comicreleases.com/2026/11/boom-february-2027-solicitations/",
-      "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.2",
+      "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.3",
       "checked_at": "2026-12-03",
       "first_appearance": "Nincs kiemelt első megjelenés",
       "actual_sales": [],
@@ -157,5 +177,5 @@
       "demo": false
     }
   ],
-  "note": "PanelWatch v3.2 — Indexelt multi-cover & variáns borító galéria, exact FOC dátumok, ritkasági szint és piaci comp elemzések."
+  "note": "PanelWatch v3.3 — 17-jegyű UPC/ISBN alapú fő- és variáns borító galéria (PRH & LoCG CDN), exact FOC dátumok és piaci elemzések."
 }
