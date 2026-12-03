@@ -63,6 +63,7 @@ FRONTIER_MODELS = [
     "gemini-2.5-flash",
 ]
 
+LATEST_MONTHS = int(os.getenv("PANELWATCH_LATEST_MONTHS", "2"))
 MAX_LATEST_POSTS = int(os.getenv("PANELWATCH_MAX_POSTS", "30"))
 DEEP_DIVE_THRESHOLD = int(os.getenv("PANELWATCH_DEEP_DIVE_THRESHOLD", "6"))
 MAX_DEEP_DIVE_CANDIDATES = int(os.getenv("PANELWATCH_MAX_DEEP_DIVES", "24"))
@@ -146,129 +147,110 @@ def window_end_date(today: date, months_ahead: int = 2) -> date:
     return date(y, m, calendar.monthrange(y, m)[1])
 
 
-def scout_solicitation_posts(today: date, max_latest_posts: int = 30) -> list[dict[str, str]]:
+MONTH_NAMES = [m.lower() for m in calendar.month_name if m]
+_MONTH_SLUG_RE = re.compile(r"(" + "|".join(MONTH_NAMES) + r")[\s\-_]+(\d{4})", re.IGNORECASE)
+_ARCHIVE_YM_RE = re.compile(r"/category/solicitations/\d{4}/(\d{4})-(\d{2})/?$")
+_POST_PATH_RE = re.compile(r"^/\d{4}/\d{2}/[^/]+/$")
+
+
+def solicited_month(url: str, title: str = "") -> Optional[tuple[int, int]]:
+    """Returns the (year, month) a solicitation post/archive is about, or None."""
+    m = _ARCHIVE_YM_RE.search(url)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    m2 = _MONTH_SLUG_RE.search(f"{url} {title}")
+    if m2:
+        return int(m2.group(2)), MONTH_NAMES.index(m2.group(1).lower()) + 1
+    return None
+
+
+def latest_solicited_month(posts: list[dict[str, str]]) -> Optional[tuple[int, int]]:
+    months = [mo for p in posts if (mo := solicited_month(p["url"], p["title"]))]
+    return max(months) if months else None
+
+
+def scout_solicitation_posts(
+    today: date, max_latest_posts: int = 30, latest_months: int = LATEST_MONTHS
+) -> list[dict[str, str]]:
     """
-    Discovers solicitation posts and month archive pages (e.g. /category/solicitations/2027/2027-02/)
-    across all comic publishers from comicreleases.com.
+    Discovers the LATEST solicitation posts dynamically (nothing is hard-coded to a month):
+    the site's category pages, month-archive links and RSS feed are read, the newest
+    solicited month is detected from what the site currently lists, and only posts for the
+    newest `latest_months` months are returned. `today` is only used as a last-resort fallback.
     """
-    discovered: dict[str, dict[str, str]] = {}
+    found: dict[str, dict[str, str]] = {}
 
-    target_month_tokens: set[str] = set()
-    target_ym_paths: list[tuple[int, int, str]] = []
-    y, m = today.year, today.month
-    for _ in range(4):
-        dt = date(y, m, 1)
-        m_name = dt.strftime("%B").lower()
-        target_month_tokens.add(f"{m_name} {y}")
-        target_month_tokens.add(f"{m_name}-{y}")
-        target_month_tokens.add(f"{y}-{m:02d}")
-        target_ym_paths.append((y, m, f"/category/solicitations/{y}/{y}-{m:02d}/"))
-        m += 1
-        if m > 12:
-            m = 1
-            y += 1
-
-    # Seed target solicitation month archive pages directly first (e.g. /category/solicitations/2027/2027-02/)
-    for yr, mo, rel_archive in target_ym_paths:
-        archive_url = urljoin(BASE_URL, rel_archive)
-        month_label = f"{date(yr, mo, 1).strftime('%B %Y')} Solicitations"
-        discovered[archive_url] = {"url": archive_url, "title": month_label}
-
-    def _consider_candidate(href: str, title: str, allow_month_archive: bool = False) -> None:
-        clean_href = urljoin(BASE_URL, href).split("#")[0].rstrip("/") + "/"
+    def _add(href: str, title: str) -> None:
+        url = urljoin(BASE_URL, href).split("#")[0].split("?")[0]
+        if not url.startswith(BASE_URL):
+            return
+        path = url[len(BASE_URL):]
+        if not path.endswith("/"):
+            url += "/"
+            path += "/"
+        is_archive = bool(_ARCHIVE_YM_RE.search(path))
+        is_post = bool(_POST_PATH_RE.match(path))
+        if not (is_archive or is_post):
+            return
         clean_title = " ".join((title or "").split())
-        if not clean_href.startswith(BASE_URL):
+        if is_post and "solicit" not in f"{url} {clean_title}".lower():
             return
-        if any(
-            seg in clean_href
-            for seg in ("/category/", "/tag/", "/author/", "/page/", "/wp-", "/feed/")
-        ):
-            if not (allow_month_archive and "/category/solicitations/" in clean_href):
-                return
-        combined = f"{clean_href.lower()} {clean_title.lower()}"
-        has_solicit_kw = any(
-            kw in combined
-            for kw in (
-                "solicitation",
-                "solicits",
-                "dc connect",
-                "marvel",
-                "dark horse",
-                "image",
-                "idw",
-                "boom",
-                "dynamite",
-                "oni press",
-                "dstlry",
-                "mad cave",
-                "vault",
-                "ablaze",
-                "aftershock",
-                "awa",
-            )
-        )
-        if not has_solicit_kw and "/category/solicitations/" not in clean_href:
+        if solicited_month(url, clean_title) is None:
             return
-        if not any(tok in combined for tok in target_month_tokens):
-            return
-        if clean_href not in discovered or len(clean_title) > len(discovered[clean_href]["title"]):
-            discovered[clean_href] = {"url": clean_href, "title": clean_title or clean_href}
+        if url not in found or len(clean_title) > len(found[url]["title"]):
+            found[url] = {"url": url, "title": clean_title or url}
 
-    # 1. Scrape target month solicitation archive pages for all publisher solicitation links
-    for yr, mo, rel_archive in target_ym_paths:
-        archive_url = urljoin(BASE_URL, rel_archive)
-        try:
-            a_html = fetch_url(archive_url, timeout=20)
-            a_parser = PageParser(archive_url)
-            a_parser.feed(a_html)
-            for link in a_parser.links:
-                _consider_candidate(link["href"], link["text"], allow_month_archive=False)
-        except Exception as exc:
-            print(f"[Scout] Month archive {archive_url} skipped: {exc}")
-
-    # 2. Check Solicitations RSS feed
+    # 1. RSS feed (newest posts first)
     try:
-        feed_xml = fetch_url(SOLICITATIONS_FEED, timeout=15)
-        root = ET.fromstring(feed_xml)
+        root = ET.fromstring(fetch_url(SOLICITATIONS_FEED, timeout=15))
         for item in root.findall(".//item"):
-            link_el = item.find("link")
-            title_el = item.find("title")
+            link_el, title_el = item.find("link"), item.find("title")
             if link_el is not None and link_el.text:
-                _consider_candidate(
-                    link_el.text.strip(),
-                    (title_el.text if title_el is not None else "") or "",
-                    allow_month_archive=True,
-                )
+                _add(link_el.text.strip(), (title_el.text if title_el is not None else "") or "")
     except Exception as exc:
         print(f"[Scout] Solicitations RSS skipped: {exc}")
 
-    # 3. Scan Solicitations index pages 1..8 so major & indie publishers are discovered
-    for page_num in range(1, 9):
-        if len(discovered) >= max_latest_posts:
-            break
-        idx_url = (
-            SOLICITATIONS_INDEX if page_num == 1 else f"{SOLICITATIONS_INDEX}page/{page_num}/"
-        )
+    # 2. Category index pages (also expose the month-archive links the site currently has)
+    for page_num in range(1, 4):
+        idx_url = SOLICITATIONS_INDEX if page_num == 1 else f"{SOLICITATIONS_INDEX}page/{page_num}/"
         try:
-            html = fetch_url(idx_url, timeout=20)
             parser = PageParser(idx_url)
-            parser.feed(html)
+            parser.feed(fetch_url(idx_url, timeout=20))
             for link in parser.links:
-                _consider_candidate(link["href"], link["text"], allow_month_archive=True)
-                if len(discovered) >= max_latest_posts:
-                    break
+                _add(link["href"], link["text"])
         except Exception as exc:
-            print(f"[Scout] Page {page_num} skipped: {exc}")
+            print(f"[Scout] Index page {page_num} skipped: {exc}")
 
-    # Prioritize individual publisher solicitation posts ahead of broad month index pages
-    posts_list = list(discovered.values())
-    posts_list.sort(
+    newest = latest_solicited_month(list(found.values()))
+    if newest is None:
+        print("[Scout] No solicitation month detected on the site.")
+        return []
+    ny, nm = newest
+    keep_months = {(ny - (1 if nm - i < 1 else 0), (nm - i - 1) % 12 + 1) for i in range(latest_months)}
+    print(f"[Scout] Latest solicited month on site: {ny}-{nm:02d} (checking {sorted(keep_months)})")
+
+    # 3. Expand month archives of the newest months to reach every publisher's post
+    for url in [u for u in list(found) if _ARCHIVE_YM_RE.search(u)]:
+        if solicited_month(url) not in keep_months:
+            continue
+        try:
+            parser = PageParser(url)
+            parser.feed(fetch_url(url, timeout=20))
+            for link in parser.links:
+                _add(link["href"], link["text"])
+        except Exception as exc:
+            print(f"[Scout] Month archive {url} skipped: {exc}")
+
+    posts = [p for p in found.values() if solicited_month(p["url"], p["title"]) in keep_months]
+    # Individual publisher posts first, broad month archives last; newest month first.
+    posts.sort(
         key=lambda p: (
-            1 if "/category/solicitations/" in p["url"] and re.search(r"/\d{4}-\d{2}/?$", p["url"]) else 0,
+            1 if _ARCHIVE_YM_RE.search(p["url"]) else 0,
+            tuple(-x for x in solicited_month(p["url"], p["title"])),
             p["title"],
         )
     )
-    return posts_list[:max_latest_posts]
+    return posts[:max_latest_posts]
 
 
 def _upgrade_hd_image_url(url: str) -> str:
@@ -557,15 +539,20 @@ def main() -> None:
         print("[Info] GEMINI_API_KEY not set; running with deterministic/heuristic fallback.")
 
     today = date.today()
-    win_end = window_end_date(today, months_ahead=2)
     prev_comics, post_cache = load_previous_state()
 
+    posts = scout_solicitation_posts(today, max_latest_posts=MAX_LATEST_POSTS)
+    # The window follows the newest month the site currently solicits (not a fixed offset).
+    newest = latest_solicited_month(posts)
+    win_end = (
+        date(newest[0], newest[1], calendar.monthrange(*newest)[1])
+        if newest
+        else window_end_date(today, months_ahead=2)
+    )
     print(
         f"[PanelWatch v3.5] Window: {today.isoformat()} -> {win_end.isoformat()} "
         f"(Memory: {len(prev_comics)} comics, {len(post_cache)} cached posts)"
     )
-
-    posts = scout_solicitation_posts(today, max_latest_posts=MAX_LATEST_POSTS)
     print(f"[Scout] Discovered {len(posts)} solicitation posts/archives.")
 
     fetched_pages: dict[str, tuple[str, PageParser, str]] = {}

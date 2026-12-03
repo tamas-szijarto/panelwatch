@@ -5,7 +5,7 @@ Magyar nyelvű, több-ügynökös (Multi-Agent) `#1` képregény-megjelenés és
 ## Implementált AI Agent Képességek (Skills)
 
 1. **Stateful Memory:** Betölti az előző `data/releases.json` állapotot, kiszámolja a heti `hype_delta` és `invest_delta` változásokat, és elkerüli a már frissen elemzett füzetek felesleges újrafuttatását.
-2. **Latest-Only Solicitation Scout (`comicreleases.com/category/solicitations/`):** Kizárólag a legfrissebb kiadói solicitation posztokat gyűjti be (kiszűrve a régi archív hivatkozásokat), és kinyeri a borítóképeket (`cover_image`).
+2. **Latest-Only Solicitation Scout (`comicreleases.com/category/solicitations/`):** Nincs fix hónap: minden futáskor az RSS-ből és a kategóriaoldalakról kiderítve a legfrissebb solicitation hónapot, és csak a legutóbbi `PANELWATCH_LATEST_MONTHS` (alap: 2) hónap kiadói posztjait ellenőrzi. A megjelenési ablak is ehhez igazodik. Borítóképek (`cover_image`) kinyerésével.
 3. **Dual Flash-Lite Triage (`gemini-3.5-flash-lite` + `gemini-3.1-flash-lite`):** Gyors additív pontozással előszűri az összes `#1` jelöltet.
 4. **Frontier Skilled Market & Key Analyst (`gemini-4-hydrogen` / `gemini-3-flash`):**
    - **KeyIssueForensics:** Rejtett első megjelenések és kiadói kulcsszavak azonosítása.

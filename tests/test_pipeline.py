@@ -50,3 +50,28 @@ def test_slug_alias_and_collected_editions():
     assert _infer_publisher("", "https://x/2026/09/dc-december-2026-solicitations/", "") == "DC"
     text = "Collects Batgirl: Year One #1\nWriter: A\n$4.99\n" + "x" * 150
     assert extract_debuts_deterministically("u", "DC", text, None, date(2026, 12, 1), date(2027, 2, 28)) == []
+
+
+def test_latest_month_is_detected_dynamically(monkeypatch):
+    import collect
+
+    feed = """<rss><channel>
+      <item><title>DC February 2027 Solicitations</title><link>https://www.comicreleases.com/2026/11/dc-february-2027-solicitations/</link></item>
+      <item><title>Old</title><link>https://www.comicreleases.com/2026/08/dc-november-2026-solicitations/</link></item>
+    </channel></rss>"""
+    index = '<a href="/category/solicitations/2027/2027-03/">March 2027</a>'
+
+    def fake_fetch(url, timeout=25):
+        if url.endswith("/feed/"):
+            return feed
+        if "/2027-03/" in url:
+            return '<a href="/2026/12/marvel-march-2027-solicitations/">Marvel March 2027 Solicitations</a>'
+        return index
+
+    monkeypatch.setattr(collect, "fetch_url", fake_fetch)
+    posts = collect.scout_solicitation_posts(date(2026, 12, 3), latest_months=2)
+    assert collect.latest_solicited_month(posts) == (2027, 3)
+    urls = {p["url"] for p in posts}
+    assert "https://www.comicreleases.com/2026/12/marvel-march-2027-solicitations/" in urls
+    assert "https://www.comicreleases.com/2026/11/dc-february-2027-solicitations/" in urls
+    assert not any("november-2026" in u for u in urls)  # older than the latest 2 months
