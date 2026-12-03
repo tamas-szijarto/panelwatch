@@ -151,6 +151,10 @@
             <option value="date">Megjelenés</option>
             <option value="foc">FOC dátum</option>
           </select>
+          <button id="btn-clear-filters" type="button" disabled title="Minden szűrő törlése (keresés, kiadó, hónap, AI jelölt, kedvencek, feliratkozás)"
+            class="shrink-0 px-2.5 py-2 rounded-lg border text-xs font-semibold transition border-slate-800 bg-slate-950 text-slate-600 cursor-not-allowed">
+            ✕ Törlés
+          </button>
           <span id="count-badge" class="shrink-0 px-2.5 py-2 bg-slate-950 rounded-lg border border-slate-800 font-bold text-amber-400 text-xs">0</span>
         </div>
       </section>
@@ -322,18 +326,42 @@
 
     // Top 3 / near-FOC banner click: applies the matching filters (title search, publisher,
     // release month) so the list shows that issue, then scrolls to and highlights its card.
+    function hasActiveFilters() {
+      return Boolean(
+        selectedMonth || filterStarredOnly || filterSubscribedOnly ||
+        document.getElementById("filter-search").value.trim() ||
+        document.getElementById("filter-publisher").value ||
+        document.getElementById("filter-conviction").value
+      );
+    }
+
+    function updateClearButton() {
+      const btn = document.getElementById("btn-clear-filters");
+      const active = hasActiveFilters();
+      btn.disabled = !active;
+      btn.className = active
+        ? "shrink-0 px-2.5 py-2 rounded-lg border text-xs font-semibold transition border-rose-500/50 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25"
+        : "shrink-0 px-2.5 py-2 rounded-lg border text-xs font-semibold transition border-slate-800 bg-slate-950 text-slate-600 cursor-not-allowed";
+    }
+
+    // Resets every filter (sorting is kept); does not re-render by itself.
+    function resetFilters() {
+      selectedMonth = "";
+      ["filter-search", "filter-publisher", "filter-conviction"].forEach(f => { document.getElementById(f).value = ""; });
+      if (filterStarredOnly) document.getElementById("toggle-starred").click();
+      if (filterSubscribedOnly) document.getElementById("toggle-subscribed").click();
+    }
+
     function openDetails(id) {
       const item = baseComics.find(c => c.id === id);
       if (!item) return;
+      resetFilters();
       const month = (item.date || "").slice(0, 7);
       selectedMonth = month.length === 7 ? month : "";
       document.getElementById("filter-search").value = plain(item.title);
       const pubSel = document.getElementById("filter-publisher");
       pubSel.value = item.publisher || "";
       if (pubSel.value !== (item.publisher || "")) pubSel.value = "";
-      document.getElementById("filter-conviction").value = "";
-      if (filterStarredOnly) document.getElementById("toggle-starred").click();
-      if (filterSubscribedOnly) document.getElementById("toggle-subscribed").click();
       render();
       showToast(`Szűrő: ${plain(item.title)} • ${plain(item.publisher)} • ${selectedMonth || "minden hónap"}`);
       const el = document.getElementById(`card-${id}`);
@@ -342,6 +370,12 @@
       el.classList.add("ring-2", "ring-amber-400");
       setTimeout(() => el.classList.remove("ring-2", "ring-amber-400"), 2000);
     }
+
+    document.getElementById("btn-clear-filters").addEventListener("click", () => {
+      resetFilters();
+      render();
+      showToast("Szűrők törölve.");
+    });
 
     document.addEventListener("click", e => {
       const trigger = e.target.closest("[data-open-id]");
@@ -574,6 +608,7 @@
       });
 
       document.getElementById("count-badge").textContent = filtered.length;
+      updateClearButton();
       const grid = document.getElementById("comics-grid");
       grid.innerHTML = "";
 
