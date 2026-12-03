@@ -407,9 +407,12 @@
       }
     }
 
-    function openLightbox(item, startIdx = 0) {
-      const gallery = getItemGallery(item);
-      if (gallery.length === 0) return;
+    // single=true: show only the clicked cover (variant thumbnails), without the other covers.
+    function openLightbox(item, startIdx = 0, single = false) {
+      const fullGallery = getItemGallery(item);
+      if (fullGallery.length === 0) return;
+      const gallery = single ? [fullGallery[startIdx] || fullGallery[0]] : fullGallery;
+      if (single) startIdx = 0;
 
       const setSlide = (idx) => {
         const slide = gallery[idx] || gallery[0];
@@ -419,7 +422,9 @@
         };
         lbImg.src = plain(slide.url);
         const recPrefix = slide.is_recommended ? "★ AJÁNLOTT VARIÁNS • " : "";
-        document.getElementById("lb-active-label").textContent = `${recPrefix}${plain(slide.label) || `Borító #${idx + 1}`} (${idx + 1}/${gallery.length})`;
+        document.getElementById("lb-active-label").textContent = gallery.length > 1
+          ? `${recPrefix}${plain(slide.label) || `Borító #${idx + 1}`} (${idx + 1}/${gallery.length})`
+          : `${recPrefix}${plain(slide.label) || "Borító"}`;
         document.querySelectorAll(".lb-thumb-btn").forEach((b, bIdx) => {
           const isRec = gallery[bIdx]?.is_recommended;
           b.className = bIdx === idx
@@ -802,7 +807,7 @@
         btn.addEventListener("click", () => {
           const item = merged.find(c => c.id === btn.dataset.lbId);
           const idx = parseInt(btn.dataset.lbIdx || "0", 10);
-          if (item) openLightbox(item, idx);
+          if (item) openLightbox(item, idx, btn.classList.contains("variant-smart-thumb"));
         });
       });
 
