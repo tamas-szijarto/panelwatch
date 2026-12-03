@@ -18,6 +18,14 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800" role="group">
+          <button id="view-thumbnails" class="px-3 py-1 text-xs font-semibold rounded-md bg-amber-500 text-slate-950 transition">
+            Borítók (Thumbnails)
+          </button>
+          <button id="view-detailed" class="px-3 py-1 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition">
+            Részletes kártyák
+          </button>
+        </div>
         <button id="btn-export" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
           Saját lista export (JSON)
         </button>
@@ -75,6 +83,7 @@
     const STORAGE_KEY = "panelwatch_user_overrides_v1";
     let baseComics = [];
     let userOverrides = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let currentView = "thumbnails"; // "thumbnails" | "detailed"
 
     function saveOverrides() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(userOverrides));
@@ -84,6 +93,23 @@
       if (score >= 8) return "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
       if (score >= 6) return "bg-amber-500/20 text-amber-300 border-amber-500/40";
       return "bg-slate-800 text-slate-300 border-slate-700";
+    }
+
+    function fallbackCoverUrl(item) {
+      const label = encodeURIComponent(`${item.publisher || "COMIC"}\n${item.title || "#1"}`);
+      return `https://placehold.co/400x600/0f172a/fbbf24?text=${label}`;
+    }
+
+    function updateViewButtons() {
+      const btnThumb = document.getElementById("view-thumbnails");
+      const btnDet = document.getElementById("view-detailed");
+      if (currentView === "thumbnails") {
+        btnThumb.className = "px-3 py-1 text-xs font-semibold rounded-md bg-amber-500 text-slate-950 transition";
+        btnDet.className = "px-3 py-1 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition";
+      } else {
+        btnDet.className = "px-3 py-1 text-xs font-semibold rounded-md bg-amber-500 text-slate-950 transition";
+        btnThumb.className = "px-3 py-1 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition";
+      }
     }
 
     function render() {
@@ -118,6 +144,9 @@
       document.getElementById("count-badge").textContent = filtered.length;
       const grid = document.getElementById("comics-grid");
       grid.innerHTML = "";
+      grid.className = currentView === "thumbnails"
+        ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"
+        : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4";
 
       if (filtered.length === 0) {
         grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500">Nincs a szűrésnek megfelelő #1 megjelenés.</div>`;
@@ -126,70 +155,124 @@
 
       for (const item of filtered) {
         const card = document.createElement("article");
-        card.className = "bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-slate-700 transition";
+        const coverSrc = item.cover_image || fallbackCoverUrl(item);
+        const fallbackSrc = fallbackCoverUrl(item);
 
-        const confBadge = item.scores_confidence === "high"
-          ? `<span class="text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">High conf.</span>`
-          : item.scores_confidence === "medium"
-          ? `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Med conf.</span>`
-          : `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800/60 text-slate-400 border border-slate-800">Low conf.</span>`;
+        if (currentView === "thumbnails") {
+          card.className = "group bg-slate-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col justify-between hover:border-amber-500/60 transition shadow-lg";
+          card.innerHTML = `
+            <div>
+              <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="block relative aspect-[2/3] bg-slate-950 overflow-hidden">
+                <img src="${coverSrc}" alt="${item.title}" loading="lazy"
+                  onerror="this.onerror=null;this.src='${fallbackSrc}';"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-transparent p-2.5 pt-8 flex items-center justify-between gap-1">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-bold border backdrop-blur-sm ${scoreBadgeColor(item.hype)}">
+                    H: ${item.hype}/10
+                  </span>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-bold border backdrop-blur-sm ${scoreBadgeColor(item.invest)}">
+                    I: ${item.invest}/10
+                  </span>
+                </div>
+                ${item.ratio ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-950/90 text-purple-200 border border-purple-500/40 backdrop-blur-sm">${item.ratio}</span>` : ""}
+              </a>
 
-        card.innerHTML = `
-          <div class="space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2 text-xs text-slate-400">
-                  <span class="font-semibold text-amber-400">${item.publisher}</span>
-                  <span>•</span>
-                  <span>${item.date || "TBD"}</span>
-                  <span>•</span>
+              <div class="p-3 space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                  <span class="font-semibold text-amber-400 truncate">${item.publisher}</span>
                   <span>$${Number(item.price || 0).toFixed(2)}</span>
                 </div>
-                <h2 class="text-lg font-bold text-white mt-0.5 leading-snug">
+                <h2 class="text-sm font-bold text-white leading-snug line-clamp-2">
                   <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="hover:text-amber-300 transition">
                     ${item.title}
                   </a>
                 </h2>
+                <p class="text-[11px] text-slate-400 truncate">${item.writer || "—"} ${item.artist ? "• " + item.artist : ""}</p>
+                <p class="text-[11px] text-slate-300 line-clamp-2 pt-0.5">${item.notes || ""}</p>
               </div>
-              ${confBadge}
             </div>
 
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.hype)}">
-                Hype: ${item.hype}/10
-              </span>
-              <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.invest)}">
-                Invest: ${item.invest}/10
-              </span>
-              ${item.ratio ? `<span class="px-2 py-1 rounded-lg text-xs bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
+            <div class="px-3 pb-3 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-1.5">
+              <select data-id="${item.id}" class="status-select w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200">
+                <option value="review" ${item.status === "review" ? "selected" : ""}>Átnézendő</option>
+                <option value="watchlist" ${item.status === "watchlist" ? "selected" : ""}>Watchlist</option>
+                <option value="ordered" ${item.status === "ordered" ? "selected" : ""}>Előrendelve</option>
+                <option value="owned" ${item.status === "owned" ? "selected" : ""}>Megvéve</option>
+                <option value="pass" ${item.status === "pass" ? "selected" : ""}>Pass</option>
+              </select>
+            </div>
+          `;
+        } else {
+          card.className = "bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-slate-700 transition";
+          const confBadge = item.scores_confidence === "high"
+            ? `<span class="text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">High conf.</span>`
+            : item.scores_confidence === "medium"
+            ? `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Med conf.</span>`
+            : `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800/60 text-slate-400 border border-slate-800">Low conf.</span>`;
+
+          card.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex gap-3">
+                <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="shrink-0 w-20 aspect-[2/3] rounded-lg overflow-hidden bg-slate-950 border border-slate-800">
+                  <img src="${coverSrc}" alt="${item.title}" loading="lazy"
+                    onerror="this.onerror=null;this.src='${fallbackSrc}';"
+                    class="w-full h-full object-cover" />
+                </a>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+                      <span class="font-semibold text-amber-400">${item.publisher}</span>
+                      <span>•</span>
+                      <span>${item.date || "TBD"}</span>
+                      <span>•</span>
+                      <span>$${Number(item.price || 0).toFixed(2)}</span>
+                    </div>
+                    ${confBadge}
+                  </div>
+                  <h2 class="text-base font-bold text-white mt-1 leading-snug">
+                    <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="hover:text-amber-300 transition">
+                      ${item.title}
+                    </a>
+                  </h2>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                    <span class="px-2 py-0.5 rounded-md text-xs font-bold border ${scoreBadgeColor(item.hype)}">
+                      Hype: ${item.hype}/10
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md text-xs font-bold border ${scoreBadgeColor(item.invest)}">
+                      Invest: ${item.invest}/10
+                    </span>
+                    ${item.ratio ? `<span class="px-2 py-0.5 rounded-md text-xs bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-xs text-slate-300 space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
+                <div><span class="text-slate-500">Író:</span> ${item.writer || "—"}</div>
+                <div><span class="text-slate-500">Rajzoló:</span> ${item.artist || "—"}</div>
+                ${item.covers ? `<div><span class="text-slate-500">Borítók:</span> ${item.covers}</div>` : ""}
+                ${item.first_appearance ? `<div class="text-amber-300/90 pt-1"><span class="text-slate-500">Key / 1st App:</span> ${item.first_appearance}</div>` : ""}
+              </div>
+
+              <p class="text-xs text-slate-300 leading-relaxed">${item.notes || ""}</p>
             </div>
 
-            <div class="text-xs text-slate-300 space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
-              <div><span class="text-slate-500">Író:</span> ${item.writer || "—"}</div>
-              <div><span class="text-slate-500">Rajzoló:</span> ${item.artist || "—"}</div>
-              ${item.covers ? `<div><span class="text-slate-500">Borítók:</span> ${item.covers}</div>` : ""}
-              ${item.first_appearance ? `<div class="text-amber-300/90 pt-1"><span class="text-slate-500">Key / 1st App:</span> ${item.first_appearance}</div>` : ""}
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+              <select data-id="${item.id}" class="status-select bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+                <option value="review" ${item.status === "review" ? "selected" : ""}>Átnézendő</option>
+                <option value="watchlist" ${item.status === "watchlist" ? "selected" : ""}>Watchlist</option>
+                <option value="ordered" ${item.status === "ordered" ? "selected" : ""}>Előrendelve</option>
+                <option value="owned" ${item.status === "owned" ? "selected" : ""}>Megvéve</option>
+                <option value="pass" ${item.status === "pass" ? "selected" : ""}>Pass</option>
+              </select>
+
+              <div class="flex items-center gap-1.5 text-xs text-slate-400">
+                <span>Ár ($):</span>
+                <input data-id="${item.id}" type="number" step="0.01" placeholder="0.00" value="${item.paid || ""}"
+                  class="paid-input w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100" />
+              </div>
             </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed">${item.notes || ""}</p>
-          </div>
-
-          <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
-            <select data-id="${item.id}" class="status-select bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
-              <option value="review" ${item.status === "review" ? "selected" : ""}>Átnézendő</option>
-              <option value="watchlist" ${item.status === "watchlist" ? "selected" : ""}>Watchlist</option>
-              <option value="ordered" ${item.status === "ordered" ? "selected" : ""}>Előrendelve</option>
-              <option value="owned" ${item.status === "owned" ? "selected" : ""}>Megvéve</option>
-              <option value="pass" ${item.status === "pass" ? "selected" : ""}>Pass</option>
-            </select>
-
-            <div class="flex items-center gap-1.5 text-xs text-slate-400">
-              <span>Ár ($):</span>
-              <input data-id="${item.id}" type="number" step="0.01" placeholder="0.00" value="${item.paid || ""}"
-                class="paid-input w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100" />
-            </div>
-          </div>
-        `;
+          `;
+        }
         grid.appendChild(card);
       }
 
@@ -253,6 +336,18 @@
       a.href = URL.createObjectURL(blob);
       a.download = `panelwatch-collection-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
+    });
+
+    document.getElementById("view-thumbnails").addEventListener("click", () => {
+      currentView = "thumbnails";
+      updateViewButtons();
+      render();
+    });
+
+    document.getElementById("view-detailed").addEventListener("click", () => {
+      currentView = "detailed";
+      updateViewButtons();
+      render();
     });
 
     document.getElementById("input-import").addEventListener("change", async e => {

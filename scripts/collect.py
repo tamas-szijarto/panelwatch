@@ -69,6 +69,11 @@ class PageParser(HTMLParser):
             self._cur_link = {"href": attr_dict.get("href", ""), "text": ""}
             self.links.append(self._cur_link)
 
+        if tag == "img" and self._skip_depth == 0:
+            src = attr_dict.get("data-src") or attr_dict.get("src") or ""
+            if src and not src.startswith("data:") and "logo" not in src.lower() and "icon" not in src.lower():
+                self._text_chunks.append(f"\n[COVER_IMG: {src}]\n")
+
         if tag in ("p", "div", "br", "li", "h1", "h2", "h3", "h4", "tr"):
             self._text_chunks.append("\n")
 
@@ -135,6 +140,7 @@ class ExtractedDebut(BaseModel):
     writer: str = Field(description="Writer name(s), comma-separated")
     artist: str = Field(description="Interior artist / penciler name(s), comma-separated")
     covers: str = Field(description="Main cover artist and notable variant artists")
+    cover_image: str = Field(description="Direct URL from [COVER_IMG: ...] matching this #1 issue's cover art, or empty string if none")
     ratio: str = Field(description="Incentive ratio variants mentioned (e.g., '1:25, 1:50, 1:100'), or empty string if none")
     first_appearance_hint: str = Field(description="Exact details of any 1st appearance, debut, or origin mentioned in blurb, or 'none'")
     is_true_series_launch: bool = Field(
@@ -243,7 +249,7 @@ STRICT EXCLUSIONS (set is_true_series_launch=false or omit):
 - Trade Paperbacks (TPB), Hardcovers (HC), Omnibuses, Compendiums, Manga volumes
 
 Normalize every series title to end with ' #1'.
-Extract writer, interior artist, cover artists, ratio variants (e.g., 1:25, 1:50), cover price, and any first appearance clues.
+Extract writer, interior artist, cover artists, the matching [COVER_IMG: ...] URL for each #1 issue, ratio variants (e.g., 1:25, 1:50), cover price, and any first appearance clues.
 
 SOLICITATION TEXT:
 {clean_text[:45000]}
@@ -377,6 +383,7 @@ def main() -> None:
                     "writer": debut.writer,
                     "artist": debut.artist,
                     "covers": debut.covers,
+                    "cover_image": debut.cover_image,
                     "ratio": debut.ratio,
                     "hype": eval_result.hype_score,
                     "invest": eval_result.invest_score,
