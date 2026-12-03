@@ -75,3 +75,71 @@ def test_latest_month_is_detected_dynamically(monkeypatch):
     assert "https://www.comicreleases.com/2026/12/marvel-march-2027-solicitations/" in urls
     assert "https://www.comicreleases.com/2026/11/dc-february-2027-solicitations/" in urls
     assert not any("november-2026" in u for u in urls)  # older than the latest 2 months
+
+
+NEIGHBOUR_TEXT = """
+Marvel January 2027 Solicitations
+SOME NEW HERO #1
+Writer(s): ALICE SCRIBE
+Artist(s): BOB ARTIST
+Cover Artist(s): CARL PAINTER
+COVER B BY DAN VARIANT
+COVER C BY ERIN INCENTIVE 1:25
+32 PGS./Rated T+ …$4.99
+A brand new hero rises in a story long enough to count as a real blurb for this book.
+[IMG_001: https://img.example/hero-a.jpg | ALT: ]
+[IMG_002: https://img.example/hero-b.jpg | ALT: ]
+Midnight Universe
+MIDNIGHT X-MEN #4
+Writer(s): JONATHAN HICKMAN
+Artist(s): MATTEO BUFFAGNI
+[IMG_003: https://img.example/midnight.jpg | ALT: ]
+ONE OFF GAG #1
+Writer(s): X
+Artist(s): Y
+32 PGS./ONE-SHOT/Rated T+ …$4.99
+Some text that is long enough to be a blurb for the one shot comic book here.
+"""
+
+
+def test_block_does_not_swallow_neighbouring_books_and_skips_one_shots():
+    out = extract_debuts_deterministically(
+        "https://www.comicreleases.com/2026/10/marvel-january-2027-solicitations/",
+        "Marvel January 2027 Solicitations",
+        NEIGHBOUR_TEXT,
+        None,
+        date(2026, 12, 1),
+        date(2027, 2, 28),
+    )
+    assert [d.title for d in out] == ["SOME NEW HERO #1"]
+    d = out[0]
+    assert d.writer == "ALICE SCRIBE"
+    assert d.cover_images == ["https://img.example/hero-a.jpg", "https://img.example/hero-b.jpg"]
+    assert "MIDNIGHT" not in d.blurb_summary.upper()
+    assert d.covers.startswith("CARL PAINTER")
+    assert d.suggested_variants[0].startswith("Cover C")  # ratio cover first
+
+
+def test_collected_and_reprint_lines_are_not_debuts():
+    text = (
+        "Collecting ULTIMATE X-MEN (2024) #1\nWriter: A\n$4.99\n"
+        "Reprinting SECRET WARS (2015) #1\nWriter: B\n$4.99\n" + "x" * 150
+    )
+    assert extract_debuts_deterministically("u", "Marvel", text, None, date(2026, 12, 1), date(2027, 2, 28)) == []
+
+
+def test_release_schedule_list_is_not_a_debut_but_supplies_dates():
+    text = (
+        "Marvel January 2027 Solicitations\n"
+        "SPIDER-PUNK #1\nWriter(s): CODY ZIGLAR\nArtist(s): JUSTIN MASON\n32 PGS./Rated T+ …$4.99\n"
+        "The punk rock web-slinger returns in a brand-new ongoing series with plenty of noise.\n"
+        "FOC 12/14/26, ON-SALE 01/20/27\n"
+        "AMAZING SPIDER-MAN #1008\nSPIDER-PUNK #1\nWHAT THE–?! #1\nX-MEN #44\n"
+    )
+    out = extract_debuts_deterministically(
+        "https://www.comicreleases.com/2026/10/marvel-january-2027-solicitations/",
+        "Marvel January 2027 Solicitations", text, None, date(2026, 12, 1), date(2027, 2, 28),
+    )
+    assert [d.title for d in out] == ["SPIDER-PUNK #1"]
+    assert out[0].release_date == "2027-01-20"
+    assert out[0].foc_date == "2026-12-14"

@@ -64,6 +64,8 @@ FRONTIER_MODELS = [
 ]
 
 LATEST_MONTHS = int(os.getenv("PANELWATCH_LATEST_MONTHS", "2"))
+# Bump whenever extraction rules change, so cached post results are re-parsed.
+EXTRACTOR_SCHEMA = 41
 MAX_LATEST_POSTS = int(os.getenv("PANELWATCH_MAX_POSTS", "30"))
 DEEP_DIVE_THRESHOLD = int(os.getenv("PANELWATCH_DEEP_DIVE_THRESHOLD", "6"))
 MAX_DEEP_DIVE_CANDIDATES = int(os.getenv("PANELWATCH_MAX_DEEP_DIVES", "24"))
@@ -593,6 +595,7 @@ def main() -> None:
         if (
             isinstance(cached_entry, dict)
             and cached_entry.get("sha256") == content_hash
+            and cached_entry.get("schema") == EXTRACTOR_SCHEMA
             and isinstance(cached_entry.get("debuts"), list)
             and len(cached_entry["debuts"]) > 0
         ):
@@ -633,7 +636,7 @@ def main() -> None:
         )
 
         post_cache[post_url] = {
-            "schema": 39,
+            "schema": EXTRACTOR_SCHEMA,
             "sha256": content_hash,
             "updated_at": today.isoformat(),
             "debuts": [d.model_dump() for d in debuts],
@@ -756,12 +759,18 @@ def main() -> None:
         }
 
     # Keep still-upcoming issues that were not rediscovered this run (e.g. a page failed to load).
+    scouted_urls = {p["url"] for p in posts}
     seen_keys = {(c["title"].lower(), c["release_date"]) for c in all_comics.values()}
     for cid, old in prev_comics.items():
         if (
             cid not in all_comics
             and (str(old.get("title") or "").lower(), old.get("release_date")) not in seen_keys
             and str(old.get("release_date") or "") >= today.isoformat()
+            and str(old.get("release_date") or "") <= win_end.isoformat()
+            # Only when its source post is still one of the latest posts but could not be
+            # downloaded this run. Issues from older posts or no longer extracted are dropped.
+            and old.get("source_url") in scouted_urls
+            and old.get("source_url") not in fetched_pages
         ):
             all_comics[cid] = old
 

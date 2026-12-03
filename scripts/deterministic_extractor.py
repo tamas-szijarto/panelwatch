@@ -17,7 +17,7 @@ from urllib.parse import urljoin
 from pydantic import BaseModel, Field
 
 EXCLUDED_TITLE_RE = re.compile(
-    r"\b(?:collects?|one-?shot|annual|special|giant-?size|facsimile|reprint|"
+    r"\b(?:collect(?:s|ing|ed)?|reprint(?:s|ing)?|volume|vol\.|one-?shot|annual|special|giant-?size|facsimile|reprint|"
     r"(?:2nd|second|3rd|third|4th|fourth|5th|fifth)\s+print(?:ing)?|"
     r"director'?s?\s+cut|tpb|trade\s+paperback|hardcover|hc\b|omnibus|"
     r"compendium|box\s+set|manga|graphic\s+novel)\b",
@@ -279,6 +279,61 @@ def _infer_month_fallback_date(post_title: str, post_url: str, win_start: date) 
     return win_start
 
 
+FIELD_LINE_RE = re.compile(
+    r"^(?:Writer|Artist|Penciler|Cover\s+Artist|Cover|Written)\b", re.IGNORECASE
+)
+COVER_BY_RE = re.compile(r"^COVER\s+([A-Z])\s+BY\s+(.+)$", re.IGNORECASE)
+ONE_SHOT_RE = re.compile(r"\bone[\s-]?shot\b", re.IGNORECASE)
+
+
+SCHEDULE_HEADER_RE = re.compile(
+    r"^FOC\s+(\d{1,2}/\d{1,2}/\d{2,4})\s*,\s*ON[\s-]*SALE\s+(\d{1,2}/\d{1,2}/\d{2,4})\s*$",
+    re.IGNORECASE,
+)
+
+
+def _parse_release_schedule(lines: list[str], fallback: date) -> tuple[dict[str, tuple[str, str]], set[int]]:
+    """
+    Parses publisher release-schedule lists ("FOC 12/07/26, ON-SALE 01/13/27" followed by
+    one title per line). Returns {normalized title: (foc_iso, on_sale_iso)} and the line
+    indexes belonging to the schedule, so they are not mistaken for solicitation entries.
+    """
+    sched: dict[str, tuple[str, str]] = {}
+    sched_lines: set[int] = set()
+    cur: Optional[tuple[str, str]] = None
+    for i, ln in enumerate(lines):
+        s = ln.strip()
+        m = SCHEDULE_HEADER_RE.match(s)
+        if m:
+            cur = (_parse_loose_date(m.group(1), fallback), _parse_loose_date(m.group(2), fallback))
+            sched_lines.add(i)
+            continue
+        if cur is None:
+            continue
+        if s.startswith("[IMG_") or len(s) > 100 or not re.search(r"#\s*\d", s):
+            cur = None
+            continue
+        sched_lines.add(i)
+        sched[_title_key(s)] = cur
+    return sched, sched_lines
+
+
+def _title_key(title: str) -> str:
+    return re.sub(r"[^a-z0-9#]+", "", title.lower().replace("–", "-").replace("—", "-"))
+
+
+def _issue_header_indexes(lines: list[str]) -> list[int]:
+    """Lines that open any solicitation entry (title line followed by Writer/Artist fields)."""
+    out: list[int] = []
+    for i, ln in enumerate(lines):
+        s = ln.strip()
+        if not s or len(s) > 140 or s.startswith("[IMG_") or FIELD_LINE_RE.match(s):
+            continue
+        if i + 1 < len(lines) and FIELD_LINE_RE.match(lines[i + 1].strip()):
+            out.append(i)
+    return out
+
+
 def _normalize_series_title(raw_line: str) -> str:
     """Normalizes a matched #1 solicitation line into 'Series Title #1'."""
     m = ISSUE_ONE_RE.match(raw_line.strip())
@@ -315,8 +370,12 @@ def extract_debuts_deterministically(
 
     lines = clean_text.splitlines()
     candidate_starts: list[tuple[int, str]] = []
+    fallback_dt = _infer_month_fallback_date(post_title, post_url, win_start)
+    schedule, schedule_lines = _parse_release_schedule(lines, fallback_dt)
 
     for idx, line in enumerate(lines):
+        if idx in schedule_lines:
+            continue
         s = line.strip()
         if len(s) > 140 or len(s) < 4:
             continue
@@ -332,13 +391,26 @@ def extract_debuts_deterministically(
     if not candidate_starts:
         return []
 
-    fallback_dt = _infer_month_fallback_date(post_title, post_url, win_start)
     debuts: list[ExtractedDebut] = []
     seen_titles: set[str] = set()
 
+    header_idxs = _issue_header_indexes(lines)
+
     for pos_i, (start_idx, norm_title) in enumerate(candidate_starts):
-        end_idx = candidate_starts[pos_i + 1][0] if pos_i + 1 < len(candidate_starts) else len(lines)
-        block = "\n".join(lines[start_idx : min(end_idx, start_idx + 90)])
+        # A block ends at the next entry of ANY kind (not only the next #1), otherwise
+        # text, writers and cover images of neighbouring non-#1 books leak into this one.
+        next_starts = [candidate_starts[pos_i + 1][0]] if pos_i + 1 < len(candidate_starts) else []
+        next_starts += [h for h in header_idxs if h > start_idx]
+        next_starts += [h for h in schedule_lines if h > start_idx]
+        end_idx = min(next_starts) if next_starts else len(lines)
+        block_lines = lines[start_idx : min(end_idx, start_idx + 90)]
+        # Drop a trailing section heading such as "Midnight Universe" that precedes the next entry.
+        if len(block_lines) > 1 and len(block_lines[-1].split()) <= 4 and not block_lines[-1].startswith("[IMG_"):
+            block_lines = block_lines[:-1]
+        block = "\n".join(block_lines)
+
+        if ONE_SHOT_RE.search("\n".join(block_lines[:8])):
+            continue
 
         title_key = norm_title.lower()
         if title_key in seen_titles:
@@ -351,18 +423,18 @@ def extract_debuts_deterministically(
             block,
             ["Artist(s)", "Artists", "Artist", "Penciler(s)", "Penciler", "Pencils", "Art", "Illustrations"],
         )
-        covers = _extract_field(block, ["Cover(s)", "Covers", "Cover"])
+        covers = _extract_field(
+            block, ["Cover Artist(s)", "Cover Artists", "Cover Artist", "Cover(s)", "Covers", "Cover"]
+        )
+        cover_by = [
+            (m_cb.group(1).upper(), " ".join(m_cb.group(2).split()))
+            for m_cb in (COVER_BY_RE.match(ln.strip()) for ln in block_lines)
+            if m_cb
+        ]
         variant_raw = _extract_field(block, ["Variant Covers", "Variant Cover", "Variants"])
 
-        has_metadata = bool(
-            writer
-            or artist
-            or covers
-            or "$" in block
-            or UPC17_RE.search(block)
-            or RATIO_RE.search(block)
-            or len(block.splitlines()) >= 2
-        )
+        # A real solicitation entry carries credits, a price or a UPC; bare title lists don't.
+        has_metadata = bool(writer or artist or "$" in block or UPC17_RE.search(block))
         if not has_metadata:
             continue
 
@@ -378,6 +450,13 @@ def extract_debuts_deterministically(
         foc_m = FOC_RE.search(block)
         foc_date = _sanitize_foc_iso(_parse_loose_date(foc_m.group(1), fallback_dt)) if foc_m else ""
 
+        # Publisher release schedule gives exact FOC / on-sale dates per title.
+        sched_hit = schedule.get(_title_key(norm_title))
+        if sched_hit:
+            foc_date = foc_date or _sanitize_foc_iso(sched_hit[0])
+            if not rel_m:
+                rel_date = sched_hit[1]
+
         upcs = list(dict.fromkeys(UPC17_RE.findall(block)))
         ratios = sorted(set(RATIO_RE.findall(block)), key=lambda r: int(r.split(":")[1]))
         ratio_str = ", ".join(ratios)
@@ -391,6 +470,13 @@ def extract_debuts_deterministically(
             if variant_raw
             else []
         )
+
+        if cover_by:
+            cover_variants = [f"Cover {letter}: {who}" for letter, who in cover_by]
+            # Incentive-ratio covers are the ones worth hunting: list them first.
+            cover_variants.sort(key=lambda v: 0 if RATIO_RE.search(v) else 1)
+            suggested_variants = (suggested_variants + cover_variants)[:8]
+            covers = "; ".join(x for x in [covers] + [who for _, who in cover_by] if x)
 
         img_indices: list[int] = []
         cover_urls: list[str] = []
