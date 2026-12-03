@@ -3,8 +3,9 @@
   "updatedAt": null,
   "windowStart": null,
   "windowEnd": null,
-  "source": "FindMeComics / Metron-derived solicitation listings; candidates require human verification",
+  "source": "ComicReleases.com Solicitations + Gemini Agentic Hype Analyst",
+  "candidateCount": 0,
   "comics": [],
   "errors": [],
-  "note": "Üres induló adatbázis. A GitHub Actions gyűjtő futása tölti fel a jelölteket."
+  "note": "Üres induló adatbázis. A szerdai GitHub Actions AI ágens futása tölti fel a #1 megjelenéseket."
 }

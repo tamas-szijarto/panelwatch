@@ -1,95 +1,387 @@
 #!/usr/bin/env python3
-"""Collect solicitation candidates only. Never treats catalog labels as verification."""
+"""
+PanelWatch Agentic Collector & Analyst
+--------------------------------------
+1. Scout Phase: Discovers publisher solicitation pages for the upcoming 2-month window
+   on comicreleases.com.
+2. Extractor Agent: Parses raw publisher solicitation text into structured #1 debut candidates,
+   filtering out reprints, facsimiles, one-shots, and trade paperbacks.
+3. Market & Hype Analyst Agent: Uses Gemini with Google Search grounding to investigate
+   each #1 candidate for first appearances, creative team pedigree, ratio variants, and
+   pre-sale hype, outputting Hungarian-language analytical notes and 1-10 scores.
+"""
+
+from __future__ import annotations
+
+import calendar
+import hashlib
+import json
+import os
+import time
+import urllib.request
+from datetime import date, datetime, timezone
 from html.parser import HTMLParser
-from urllib.request import Request, urlopen
-from urllib.parse import urljoin
-from datetime import date
 from pathlib import Path
-import calendar, json, re, time
+from typing import List, Literal, Optional
+from urllib.parse import urljoin
+
+from google import genai
+from google.genai import types
+from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'data' / 'releases.json'
-INDEX = 'https://www.findmecomics.com/solicitations'
-PUBLISHERS = {
- 'marvel-comics':'Marvel','dc-comics':'DC','image-comics':'Image','dark-horse-comics':'Dark Horse',
- 'boom-studios':'BOOM!','idw-publishing':'IDW','dynamite-entertainment':'Dynamite',
- 'oni-press':'Oni Press','titan-comics':'Titan','valiant-comics':'Valiant','archie-comics':'Archie',
- 'mad-cave-studios':'Mad Cave','dstlry':'DSTLRY','vault-comics':'Vault'
+OUT = ROOT / "data" / "releases.json"
+
+BASE_URL = "https://www.comicreleases.com"
+SOLICITATIONS_INDEX = "https://www.comicreleases.com/category/solicitations/"
+
+HEADERS = {
+    "User-Agent": "PanelWatch-Agent/2.0 (+https://github.com/tamas-szijarto/panelwatch)"
 }
-EXCLUDE = re.compile(r'facsimile|omnibus|annual|one[- ]shot|special|manga|graphic novel|\bTPB\b|\bHC\b|collection|reprint|new printing|trade paperback', re.I)
-MONTHS = {m.lower():i for i,m in enumerate(calendar.month_abbr) if m}
 
-class Links(HTMLParser):
- def __init__(self): super().__init__(); self.items=[]; self.cur=None
- def handle_starttag(self, tag, attrs):
-  if tag=='a':
-   d=dict(attrs); self.cur={'href':d.get('href',''),'text':''}; self.items.append(self.cur)
- def handle_data(self, data):
-  if self.cur is not None: self.cur['text'] += data
- def handle_endtag(self, tag):
-  if tag=='a': self.cur=None
+MODEL_ID = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
-def fetch(url):
- req=Request(url,headers={'User-Agent':'PanelWatch research prototype/1.0'})
- with urlopen(req,timeout=30) as r: return r.read().decode('utf-8','replace')
 
-def months_between(start,end):
- y,m=start.year,start.month
- while (y,m)<=(end.year,end.month):
-  yield y,m
-  m+=1
-  if m==13: y,m=y+1,1
+class PageParser(HTMLParser):
+    """Extracts links and clean readable text from WordPress solicitation pages."""
 
-def two_month_end(today):
- y,m=today.year,today.month+2
- while m>12: y,m=y+1,m-12
- return date(y,m,calendar.monthrange(y,m)[1])
+    def __init__(self) -> None:
+        super().__init__()
+        self.links: list[dict[str, str]] = []
+        self._cur_link: Optional[dict[str, str]] = None
+        self._text_chunks: list[str] = []
+        self._skip_depth = 0
+        self._in_main_content = False
 
-def main():
- today=date.today(); end=two_month_end(today)
- index=fetch(INDEX); links=Links(); links.feed(index)
- targets=[]
- for y,m in months_between(today,end):
-  prefix=f'/solicitations/{y}-{m:02d}/'
-  for item in links.items:
-   href=item['href']
-   if prefix in href and item['text'].strip():
-    slug=href.rstrip('/').split('/')[-1]
-    targets.append((urljoin(INDEX,href),PUBLISHERS.get(slug,item['text'].strip())))
- targets=list(dict.fromkeys(targets))
- found={}; errors=[]
- pattern=re.compile(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>(?:\s|<[^>]*>)*NEW\s*#1(?:\s|<[^>]*>)*Wed,\s*([A-Za-z]+)\s+(\d{1,2})\s*\$([0-9]+(?:\.[0-9]{2})?)',re.I|re.S)
- for url,publisher in targets:
-  try:
-   raw=fetch(url)
-   for match in pattern.finditer(raw):
-    title=' '.join(re.sub(r'<[^>]+>',' ',match.group(2)).split()).strip()
-    title=re.sub(r'\s+#?1$','',title,flags=re.I)+' #1'
-    if EXCLUDE.search(title): continue
-    mon=next((v for k,v in MONTHS.items() if match.group(3).lower().startswith(k)),None)
-    if not mon: continue
-    # Solicitation pages are grouped by order month; release date is usually in same calendar year.
-    yy=int(re.search(r'/solicitations/(\d{4})-',url).group(1))
-    if mon < int(re.search(r'/solicitations/\d{4}-(\d{2})/',url).group(1)) and mon==1: yy+=1
-    try: release=date(yy,mon,int(match.group(4)))
-    except ValueError: continue
-    if not (today <= release <= end): continue
-    key=(publisher,title,release.isoformat())
-    found[key]={'id':'candidate_'+str(abs(hash(key))),'title':title,'publisher':publisher,'date':release.isoformat(),
-      'release_date':release.isoformat(),'price':float(match.group(5)),'writer':'','artist':'','covers':'','ratio':'',
-      'hype':5,'invest':5,'hype_score':5,'investment_score':5,'scores_confidence':'low',
-      'status':'review','verification_status':'candidate','paid':'',
-      'notes':'Automatikus katalógusjelölt. A valódi ongoing/minisorozat-indítást, a one-shot/special státuszt, az alkotókat és a borítókat kézzel ellenőrizni kell.',
-      'source':urljoin(INDEX,match.group(1)),'source_url':urljoin(INDEX,match.group(1)),
-      'sourceType':'FindMeComics / Metron-derived listing','checked_at':today.isoformat(),
-      'first_appearance':'unverified','actual_sales':[],'reviewRequired':True,'demo':False}
-  except Exception as exc: errors.append({'publisher':publisher,'url':url,'error':str(exc)[:240]})
-  time.sleep(.2)
- payload={'schemaVersion':1,'updatedAt':time.strftime('%Y-%m-%dT%H:%M:%S%z'),'windowStart':today.isoformat(),
-  'windowEnd':end.isoformat(),'source':'FindMeComics solicitation listings (catalog attribution should be checked at source)',
-  'candidateCount':len(found),'errors':errors,'comics':list(found.values()),
-  'note':'Minden automatikusan gyűjtött rekord jelölt. Befektetési pontszámok alapértékek, nem ajánlások; lezárt eladási adat nincs automatikusan gyűjtve.'}
- OUT.parent.mkdir(exist_ok=True); OUT.write_text(json.dumps(payload,ensure_ascii=False,indent=2),'utf-8')
- print(f"Wrote {len(found)} candidates to {OUT}; errors: {len(errors)}")
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
+        attr_dict = {k: (v or "") for k, v in attrs}
+        if tag in ("script", "style", "nav", "footer", "aside"):
+            self._skip_depth += 1
+            return
 
-if __name__=='__main__': main()
+        classes = attr_dict.get("class", "")
+        if tag in ("article", "main") or "entry-content" in classes or "post-content" in classes:
+            self._in_main_content = True
+
+        if tag == "a" and self._skip_depth == 0:
+            self._cur_link = {"href": attr_dict.get("href", ""), "text": ""}
+            self.links.append(self._cur_link)
+
+        if tag in ("p", "div", "br", "li", "h1", "h2", "h3", "h4", "tr"):
+            self._text_chunks.append("\n")
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth > 0:
+            return
+        if self._cur_link is not None:
+            self._cur_link["text"] += data
+        if self._in_main_content or not self._text_chunks:
+            self._text_chunks.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("script", "style", "nav", "footer", "aside") and self._skip_depth > 0:
+            self._skip_depth -= 1
+            return
+        if tag == "a":
+            self._cur_link = None
+
+    def get_clean_text(self) -> str:
+        raw = "".join(self._text_chunks)
+        lines = [" ".join(line.split()) for line in raw.splitlines()]
+        return "\n".join(line for line in lines if line)
+
+
+def fetch_html(url: str) -> str:
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def target_months(today: date, months_ahead: int = 2) -> list[tuple[int, int, str]]:
+    """Returns [(year, month, 'Month YYYY'), ...] for the current + next N months."""
+    results = []
+    y, m = today.year, today.month
+    for _ in range(months_ahead + 1):
+        dt = date(y, m, 1)
+        results.append((y, m, dt.strftime("%B %Y")))
+        m += 1
+        if m > 12:
+            m = 1
+            y += 1
+    return results
+
+
+def window_end_date(today: date, months_ahead: int = 2) -> date:
+    y, m = today.year, today.month + months_ahead
+    while m > 12:
+        y += 1
+        m -= 12
+    return date(y, m, calendar.monthrange(y, m)[1])
+
+
+class ExtractedDebut(BaseModel):
+    title: str = Field(description="Series title normalized to end with ' #1', e.g., 'Absolute Batman #1'")
+    publisher: str = Field(description="Normalized publisher name, e.g., Marvel, DC, Image, BOOM!, IDW, Dark Horse, Dynamite, Oni Press, DSTLRY, Mad Cave, Vault")
+    release_date: str = Field(description="ISO date YYYY-MM-DD if stated in solicitation, otherwise best estimate in YYYY-MM-DD")
+    price: float = Field(description="Cover price in USD as float, e.g. 4.99. Default 4.99 if missing.")
+    writer: str = Field(description="Writer name(s), comma-separated")
+    artist: str = Field(description="Interior artist / penciler name(s), comma-separated")
+    covers: str = Field(description="Main cover artist and notable variant artists")
+    ratio: str = Field(description="Incentive ratio variants mentioned (e.g., '1:25, 1:50, 1:100'), or empty string if none")
+    first_appearance_hint: str = Field(description="Exact details of any 1st appearance, debut, or origin mentioned in blurb, or 'none'")
+    is_true_series_launch: bool = Field(
+        description="True ONLY if this is a brand new ongoing or limited/mini-series #1. False for one-shots, annuals, facsimiles, reprints, director's cuts, or TPBs."
+    )
+    blurb_summary: str = Field(description="Concise 1-2 sentence English summary of the solicitation pitch")
+
+
+class PublisherSolicitationBatch(BaseModel):
+    publisher: str
+    debuts: List[ExtractedDebut]
+
+
+class HypeEvaluation(BaseModel):
+    hype_score: int = Field(ge=1, le=10, description="1-10 organic collector & reader buzz score")
+    invest_score: int = Field(ge=1, le=10, description="1-10 key issue / speculator / ratio variant potential score")
+    confidence: Literal["low", "medium", "high"]
+    first_appearance_verified: str = Field(
+        description="Confirmed character debut/key status in Hungarian (e.g., 'Első teljes megjelenés: ...' or 'Nincs megerősített új karakter')"
+    )
+    analyst_notes_hu: str = Field(
+        description="Concise 2-3 sentence Hungarian market & creative analysis explaining the scores, creative pedigree, and ratio/speculation catalysts."
+    )
+
+
+def scout_solicitation_posts(today: date) -> list[dict[str, str]]:
+    """Discovers solicitation post URLs from comicreleases.com for the target month window."""
+    months = target_months(today, months_ahead=2)
+    month_labels = [label.lower() for _, _, label in months]
+
+    discovered: dict[str, dict[str, str]] = {}
+
+    candidate_index_urls = [SOLICITATIONS_INDEX]
+    for y, m, _ in months:
+        candidate_index_urls.append(f"{BASE_URL}/category/solicitations/{y}/{y}-{m:02d}/")
+
+    for index_url in candidate_index_urls:
+        try:
+            html = fetch_html(index_url)
+            parser = PageParser()
+            parser.feed(html)
+            for link in parser.links:
+                href = urljoin(BASE_URL, link["href"])
+                text = " ".join(link["text"].split())
+                if not href.startswith(BASE_URL) or "/category/" in href or "/tag/" in href:
+                    continue
+                if "solicitation" not in href.lower() and "solicitation" not in text.lower():
+                    continue
+                if any(ml in text.lower() or ml.replace(" ", "-") in href.lower() for ml in month_labels):
+                    discovered[href] = {"url": href, "title": text}
+        except Exception as exc:
+            print(f"[Scout] Skipping index {index_url}: {exc}")
+
+    return list(discovered.values())
+
+
+def extract_debuts_with_agent(
+    client: genai.Client, post_url: str, post_title: str, clean_text: str, win_start: date, win_end: date
+) -> list[ExtractedDebut]:
+    """Parses raw solicitation text and isolates true #1 series launches."""
+    prompt = f"""
+You are a comic book solicitation parser for PanelWatch.
+Analyze the following solicitation post from comicreleases.com:
+Post Title: {post_title}
+Post URL: {post_url}
+Target Release Window: {win_start.isoformat()} to {win_end.isoformat()}
+
+Extract ONLY brand-new #1 comic book series launches (ongoing or mini-series).
+STRICT EXCLUSIONS (set is_true_series_launch=false or omit):
+- One-shots, Annuals, Specials, Giant-Size issues
+- Facsimile Editions, Reprints, Second/Third Printings, Director's Cuts
+- Trade Paperbacks (TPB), Hardcovers (HC), Omnibuses, Compendiums, Manga volumes
+
+Normalize every series title to end with ' #1'.
+Extract writer, interior artist, cover artists, ratio variants (e.g., 1:25, 1:50), cover price, and any first appearance clues.
+
+SOLICITATION TEXT:
+{clean_text[:45000]}
+"""
+    response = client.models.generate_content(
+        model=MODEL_ID,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=PublisherSolicitationBatch,
+            temperature=0.1,
+        ),
+    )
+    batch = PublisherSolicitationBatch.model_validate_json(response.text)
+    return [d for d in batch.debuts if d.is_true_series_launch]
+
+
+def analyze_hype_with_search_agent(
+    client: genai.Client, debut: ExtractedDebut
+) -> HypeEvaluation:
+    """Uses Gemini + Google Search grounding to cross-verify hype and key status."""
+    research_prompt = f"""
+You are a senior comic book market analyst evaluating an upcoming #1 debut for PanelWatch.
+Use Google Search to verify real collector buzz, creative team track record, character first appearances, and variant incentives for this comic:
+
+- Title: {debut.title}
+- Publisher: {debut.publisher}
+- Release Date: {debut.release_date}
+- Writer: {debut.writer}
+- Artist: {debut.artist}
+- Covers / Ratios: {debut.covers} | {debut.ratio}
+- Solicitation Clue: {debut.first_appearance_hint}
+- Blurb: {debut.blurb_summary}
+
+Research what comic collectors are saying about this #1 (e.g., Key Collector alerts, Reddit r/comicbookcollecting or r/ComicBookSpeculation, eBay pre-sale heat, superstar writer/artist debut, or major franchise relaunch).
+
+Provide:
+1. hype_score (1-10): Reader & social media anticipation.
+2. invest_score (1-10): Speculative/key issue potential (first appearances, low-print indie #1, high-ratio incentives).
+3. confidence: 'high' if strong search evidence found, 'medium' if moderate, 'low' if minimal chatter.
+4. first_appearance_verified: Short Hungarian summary of any confirmed 1st appearance or key milestone.
+5. analyst_notes_hu: Concise, objective 2-3 sentence analysis in Hungarian explaining the hype/investment thesis and noting that human verification before purchase is advised.
+"""
+    grounded_resp = client.models.generate_content(
+        model=MODEL_ID,
+        contents=research_prompt,
+        config=types.GenerateContentConfig(
+            tools=[{"google_search": {}}],
+            temperature=0.2,
+        ),
+    )
+
+    struct_resp = client.models.generate_content(
+        model=MODEL_ID,
+        contents=f"Convert this comic market evaluation into the required JSON structure:\n\n{grounded_resp.text}",
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=HypeEvaluation,
+            temperature=0.0,
+        ),
+    )
+    return HypeEvaluation.model_validate_json(struct_resp.text)
+
+
+def stable_id(publisher: str, title: str, release_date: str) -> str:
+    digest = hashlib.sha256(f"{publisher}|{title}|{release_date}".encode("utf-8")).hexdigest()[:12]
+    return f"pw_{digest}"
+
+
+def main() -> None:
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError(
+            "GEMINI_API_KEY environment variable is missing. "
+            "Add it to GitHub Repository Secrets (Settings -> Secrets and variables -> Actions)."
+        )
+
+    client = genai.Client(api_key=api_key)
+    today = date.today()
+    win_end = window_end_date(today, months_ahead=2)
+
+    print(f"[PanelWatch Agent] Window: {today.isoformat()} -> {win_end.isoformat()}")
+    posts = scout_solicitation_posts(today)
+    print(f"[Scout] Discovered {len(posts)} solicitation posts on comicreleases.com")
+
+    all_comics: dict[str, dict] = {}
+    errors: list[dict] = []
+
+    for post in posts:
+        post_url = post["url"]
+        post_title = post["title"]
+        print(f"[Extractor] Processing: {post_title}")
+        try:
+            html = fetch_html(post_url)
+            parser = PageParser()
+            parser.feed(html)
+            clean_text = parser.get_clean_text()
+
+            debuts = extract_debuts_with_agent(
+                client=client,
+                post_url=post_url,
+                post_title=post_title,
+                clean_text=clean_text,
+                win_start=today,
+                win_end=win_end,
+            )
+            print(f"  -> Found {len(debuts)} #1 candidates")
+
+            for debut in debuts:
+                try:
+                    rel_dt = date.fromisoformat(debut.release_date)
+                    if not (today <= rel_dt <= win_end):
+                        continue
+                except ValueError:
+                    debut.release_date = today.isoformat()
+
+                cid = stable_id(debut.publisher, debut.title, debut.release_date)
+                if cid in all_comics:
+                    continue
+
+                print(f"  [Analyst] Researching hype for {debut.title} ({debut.publisher})...")
+                eval_result = analyze_hype_with_search_agent(client, debut)
+
+                all_comics[cid] = {
+                    "id": cid,
+                    "title": debut.title,
+                    "publisher": debut.publisher,
+                    "date": debut.release_date,
+                    "release_date": debut.release_date,
+                    "price": debut.price,
+                    "writer": debut.writer,
+                    "artist": debut.artist,
+                    "covers": debut.covers,
+                    "ratio": debut.ratio,
+                    "hype": eval_result.hype_score,
+                    "invest": eval_result.invest_score,
+                    "hype_score": eval_result.hype_score,
+                    "investment_score": eval_result.invest_score,
+                    "scores_confidence": eval_result.confidence,
+                    "status": "review",
+                    "verification_status": "agent_analyzed",
+                    "paid": "",
+                    "notes": eval_result.analyst_notes_hu,
+                    "source": post_url,
+                    "source_url": post_url,
+                    "sourceType": "ComicReleases Solicitations + AI Market Agent",
+                    "checked_at": today.isoformat(),
+                    "first_appearance": eval_result.first_appearance_verified,
+                    "actual_sales": [],
+                    "reviewRequired": True,
+                    "demo": False,
+                }
+                time.sleep(0.5)
+
+        except Exception as exc:
+            print(f"  [Error] {post_title}: {exc}")
+            errors.append({"publisher": post_title, "url": post_url, "error": str(exc)[:240]})
+
+    ranked_comics = sorted(
+        all_comics.values(),
+        key=lambda c: (c["hype"] + c["invest"], c["hype"]),
+        reverse=True,
+    )
+
+    payload = {
+        "schemaVersion": 1,
+        "updatedAt": datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "windowStart": today.isoformat(),
+        "windowEnd": win_end.isoformat(),
+        "source": "ComicReleases.com Solicitations + Gemini Agentic Hype Analyst",
+        "candidateCount": len(ranked_comics),
+        "errors": errors,
+        "comics": ranked_comics,
+        "note": "AI ágens által gyűjtött és elemzett #1 megjelenések (ComicReleases + élő piaci keresés). A pontszámok tájékoztató jellegűek; vásárlás előtt emberi ellenőrzés javasolt.",
+    }
+
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[Done] Wrote {len(ranked_comics)} ranked #1 issues to {OUT} (errors: {len(errors)})")
+
+
+if __name__ == "__main__":
+    main()

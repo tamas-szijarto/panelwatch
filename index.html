@@ -1,155 +1,270 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="hu">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PanelWatch — Comic Release Tracker</title>
-<style>
-:root{--bg:#0b1020;--panel:#131b2e;--panel2:#18233a;--line:#283550;--text:#edf2ff;--muted:#9aa8c2;--accent:#f4b942;--cyan:#68d5d0;--red:#ff7777;--green:#80d6a1;--shadow:0 12px 35px #0005}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% -10%,#25385b 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--text);background:#202d47}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);border-color:var(--accent);color:#171717;font-weight:800}button.ghost{background:transparent}button.danger{color:#ffaaaa}
-.wrap{max-width:1440px;margin:auto;padding:26px 28px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#f4b942,#f07b43);display:grid;place-items:center;color:#151515;font-size:24px;font-weight:900}.brand h1{font-size:21px;margin:0;letter-spacing:.3px}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}.top-actions{display:flex;gap:9px;flex-wrap:wrap}
-.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:22px 0}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:1.6px;font-size:11px;font-weight:800}.hero h2{font-size:clamp(25px,4vw,39px);line-height:1.1;margin:7px 0}.hero p{margin:8px 0 0;color:var(--muted);max-width:650px}.window{border:1px solid var(--line);background:#121c30cc;border-radius:14px;padding:12px 16px;min-width:210px}.window small{display:block;color:var(--muted);font-size:11px}.window strong{font-size:15px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:22px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}.stat label{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:27px;display:block;margin-top:3px}.stat span{font-size:11px;color:var(--muted)}
-.tabs{display:flex;gap:7px;overflow:auto;border-bottom:1px solid var(--line);margin:26px 0 17px}.tab{border:0;border-radius:9px 9px 0 0;background:transparent;color:var(--muted);padding:11px 15px;white-space:nowrap}.tab.active{color:var(--accent);border-bottom:2px solid var(--accent);background:#f4b9420d}
-.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}.toolbar input,.toolbar select,.field input,.field select,.field textarea{background:#0d1526;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 11px;min-width:0}.toolbar input{flex:1;min-width:210px}.toolbar select{min-width:145px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.comic{background:linear-gradient(160deg,#192640,#121a2b 65%);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:var(--shadow);min-width:0}.comic-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.publisher{font-size:10px;color:var(--cyan);font-weight:900;letter-spacing:1.3px;text-transform:uppercase}.comic h3{font-size:18px;line-height:1.2;margin:7px 0 5px}.meta{font-size:12px;color:var(--muted)}.tag{display:inline-block;font-size:10px;padding:4px 8px;border-radius:99px;background:#293957;color:#cbd8ef;margin:3px 4px 0 0}.tag.gold{background:#4b3b1b;color:#ffd77c}.tag.green{background:#173d35;color:#9be5c1}.tag.red{background:#49272d;color:#ffb1b1}.scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.score{background:#0d1526;border-radius:10px;padding:9px}.score small{display:block;color:var(--muted);font-size:10px}.score b{font-size:20px}.score .bar{height:4px;background:#283550;border-radius:8px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}.details{font-size:12px;color:#c0cce0;min-height:53px;margin:10px 0}.facts{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;color:var(--muted);padding:10px 0;border-top:1px solid var(--line)}.facts b{color:var(--text);font-weight:600}.card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.card-actions button{font-size:11px;padding:7px 9px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;margin:14px 0}.panel h3{margin:0 0 12px}.muted{color:var(--muted)}.empty{text-align:center;padding:45px 15px;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}td{vertical-align:top}
-.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:11px;color:var(--muted)}.field input,.field select,.field textarea{width:100%}.field.full{grid-column:1/-1}.field textarea{min-height:75px;resize:vertical}.modal{position:fixed;inset:0;background:#050914d9;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.open{display:flex}.modalbox{width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:var(--shadow)}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modalhead h3{margin:0}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-.note{font-size:12px;color:var(--muted);background:#101a2d;border:1px solid var(--line);padding:12px 14px;border-radius:11px;margin-top:15px}.pill{border:1px solid var(--line);padding:4px 8px;border-radius:99px;font-size:10px;color:var(--muted)}.hide{display:none!important}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px}.section-title h3{margin:0}.small{font-size:11px}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:650px){.wrap{padding:18px 14px 40px}.top{align-items:flex-start;flex-direction:column}.hero{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:23px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.window{width:100%}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PanelWatch — AI #1 Képregény & Hype Követő</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-<div class="wrap">
-<header class="top">
- <div class="brand"><div class="logo">P</div><div><h1>PanelWatch</h1><p>COMIC RELEASE & COLLECTION TRACKER</p></div></div>
- <div class="top-actions">
-  <button class="ghost" id="refreshBtn">↻ Adatgyűjtés indítása</button><button class="ghost" id="exportBtn">↓ Export</button><button class="ghost" id="importBtn">↑ Import</button><input id="importFile" type="file" accept="application/json" class="hide">
-  <button class="primary" id="addBtn">＋ Új füzet</button>
- </div>
-</header>
-<section class="hero">
- <div><div class="eyebrow">Személyes képregénypiaci radar</div><h2>Következő megjelenések.<br>Jobb beszerzési döntések.</h2><p>Új #1-es sorozat- és minisorozat-indítások, hype és befektetési szempontok külön kezelve.</p></div>
- <div class="window"><small>AKTUÁLIS FIGYELÉSI ABLAK</small><strong id="dateWindow">—</strong><small style="margin-top:5px">Automatikusan frissül • 2 hónap</small></div>
-</section>
-<section class="stats">
- <div class="stat"><label>Figyelt megjelenések</label><strong id="statTotal">—</strong><span>az aktuális időablakban</span></div>
- <div class="stat"><label>Magas hype (8+)</label><strong id="statHype">—</strong><span>figyelem, nem hozamígéret</span></div>
- <div class="stat"><label>Beszerzendő</label><strong id="statWanted">—</strong><span>még nincs megvéve</span></div>
- <div class="stat"><label>Gyűjteményben</label><strong id="statOwned">—</strong><span>saját nyilvántartás</span></div>
-</section>
-<nav class="tabs">
- <button class="tab active" data-tab="releases">Megjelenések</button><button class="tab" data-tab="watchlist">Figyelőlista</button><button class="tab" data-tab="collection">Gyűjteményem</button><button class="tab" data-tab="method">Módszertan</button>
-</nav>
-<main id="releases">
- <div class="section-title"><div><h3>Közelgő #1-es füzetek</h3><div class="muted small">A mintatételek a felület működését demonstrálják, nem ellenőrzött aktuális solicitations-adatok.</div></div><span class="pill" id="countLabel">0 tétel</span></div>
- <div class="toolbar">
-  <input id="search" placeholder="Keresés cím, alkotó, karakter szerint…">
-  <select id="publisherFilter"><option value="">Minden kiadó</option><option>Marvel</option><option>DC</option><option>Image</option><option>Dark Horse</option><option>BOOM!</option><option>IDW</option><option>Dynamite</option><option>Oni Press</option><option>Egyéb</option></select>
-  <select id="sort"><option value="date">Megjelenés szerint</option><option value="priority">Prioritás szerint</option><option value="hype">Hype szerint</option><option value="investment">Befektetési pont szerint</option></select>
-  <select id="statusFilter"><option value="">Minden státusz</option><option value="review">Ellenőrzésre vár</option><option value="watch">Figyelem</option><option value="preorder">Előrendelve</option><option value="owned">Megvan</option><option value="skip">Kihagyom</option></select>
- </div>
- <div class="grid" id="comicGrid"></div>
- <div class="note">⚑ <b>Adatminőségi jelzés:</b> a prototípusban látható tételek demóadatok. Éles használat előtt hivatalos kiadói solicitations-adatokkal és ellenőrzött megjelenési dátumokkal kell feltölteni. A „variant 1:25” arány önmagában nem bizonyít tényleges példányszámot vagy jövőbeli értéknövekedést.</div>
-</main>
-<main id="watchlist" class="hide">
- <div class="panel"><div class="section-title"><h3>Beszerzési figyelőlista</h3><span class="muted small">A kártyákon módosítható státuszok jelennek meg</span></div><div id="watchTable"></div></div>
-</main>
-<main id="collection" class="hide">
- <div class="panel"><div class="section-title"><h3>Saját gyűjtemény</h3><span class="muted small">Vételár és variáns nyilvántartása</span></div><div id="collectionTable"></div></div>
-</main>
-<main id="method" class="hide">
- <div class="panel"><h3>Értékelési módszertan</h3>
-  <p class="muted">A hype és a befektetési pontszám két külön kérdésre válaszol. A magas figyelem nem jelenti automatikusan, hogy jó vétel.</p>
-  <div class="formgrid">
-   <div><b>Hype (1–10)</b><p class="muted small">Alkotói név, franchise- és karakterkereslet, előzetes közösségi/kereskedői figyelem, kulcsfontosságú tartalom és variánsok körüli érdeklődés.</p></div>
-   <div><b>Befektetési értékelés (1–10)</b><p class="muted small">Kereslet tartóssága, várható másodpiaci likviditás, bekerülési költség, nyomás/variáns-kockázat, alkotói és történeti jelentőség.</p></div>
-   <div><b>Tények</b><p class="muted small">Kiadó, dátum, kreatív csapat, borítók, ár és solicitations-információ csak forrás alapján tekinthető megerősítettnek.</p></div>
-   <div><b>Spekuláció</b><p class="muted small">Hype, jövőbeli kereslet, árpotenciál és likviditás becslés. Nem garantál hozamot.</p></div>
-  </div>
-  <div class="note">Másodpiaci árhoz lezárt eladás szükséges (például eladott aukció vagy hitelesített sold-listing). Aktív hirdetési ár nem bizonyít realizált piaci értéket. Ha nincs ellenőrizhető lezárt eladás, az adatmező „nincs adat” marad.</div>
- </div>
- <div class="panel"><h3>Prototípus korlátai és következő fejlesztési lépések</h3><ol class="muted"><li>Hivatalos Marvel, DC, Image és független kiadói katalógusok adatainak rendszeres begyűjtése.</li><li>Dátumváltozások és forráslinkek mentése, ellenőrzési időbélyeggel.</li><li>Lezárt másodpiaci eladások importja és devizaegységesítése.</li><li>Automatikus heti frissítéshez szerveroldali adatgyűjtés és ütemezés szükséges.</li></ol></div>
-</main>
-</div>
-<div class="modal" id="modal"><div class="modalbox">
- <div class="modalhead"><h3 id="modalTitle">Új füzet felvétele</h3><button id="closeModal" class="ghost">✕</button></div>
- <form id="comicForm"><input type="hidden" id="editId">
- <div class="formgrid">
-  <div class="field"><label>Cím *</label><input id="fTitle" required placeholder="Pl. Series Name #1"></div>
-  <div class="field"><label>Kiadó *</label><select id="fPublisher"><option>Marvel</option><option>DC</option><option>Image</option><option>Dark Horse</option><option>BOOM!</option><option>IDW</option><option>Dynamite</option><option>Oni Press</option><option>Egyéb</option></select></div>
-  <div class="field"><label>Megjelenési dátum *</label><input id="fDate" type="date" required></div>
-  <div class="field"><label>Ár (USD)</label><input id="fPrice" type="number" min="0" step=".01" placeholder="4.99"></div>
-  <div class="field"><label>Író</label><input id="fWriter" placeholder="Író neve"></div>
-  <div class="field"><label>Rajzoló</label><input id="fArtist" placeholder="Rajzoló neve"></div>
-  <div class="field"><label>Fő / fontos variant borítók</label><input id="fCovers" placeholder="Főborító, 1:25, foil…"></div>
-  <div class="field"><label>Variant arány / ritkaság</label><input id="fRatio" placeholder="Pl. 1:25 (nem példányszám)"></div>
-  <div class="field"><label>Hype pontszám (1–10)</label><input id="fHype" type="number" min="1" max="10" value="5"></div>
-  <div class="field"><label>Befektetési pontszám (1–10)</label><input id="fInvest" type="number" min="1" max="10" value="5"></div>
-  <div class="field"><label>Beszerzési státusz</label><select id="fStatus"><option value="watch">Figyelem</option><option value="preorder">Előrendelve</option><option value="owned">Megvan</option><option value="skip">Kihagyom</option></select></div>
-  <div class="field"><label>Vételár (USD)</label><input id="fPaid" type="number" min="0" step=".01" placeholder="Saját vételár"></div>
-  <div class="field full"><label>Kulcsfontosságú tartalom / megjegyzés</label><textarea id="fNotes" placeholder="Első megjelenés, új karakter, alkotói visszatérés, kockázatok…"></textarea></div>
-  <div class="field full"><label>Forrás URL / megjegyzés</label><input id="fSource" placeholder="Hivatalos solicitations vagy kereskedői adatlap URL-je"></div>
- </div>
- <div class="modalfoot"><button type="button" id="cancelModal">Mégse</button><button class="primary" type="submit">Mentés</button></div>
- </form>
-</div></div>
-<script>
-const $=s=>document.querySelector(s);
-const today=new Date();today.setHours(0,0,0,0);
-const end=new Date(today);end.setMonth(end.getMonth()+2);
-const iso=d=>new Date(d).toISOString().slice(0,10);
-const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString('hu-HU',{year:'numeric',month:'short',day:'numeric'});
-$('#dateWindow').textContent=fmt(iso(today))+' – '+fmt(iso(end));
-const demo=[];
-let comics=JSON.parse(localStorage.getItem('panelwatch_comics')||'null')||demo;
-const save=()=>localStorage.setItem('panelwatch_comics',JSON.stringify(comics));
-const statusName={review:'Ellenőrzésre vár',watch:'Figyelem',preorder:'Előrendelve',owned:'Megvan',skip:'Kihagyom'};
-function inWindow(c){return c.date>=iso(today)&&c.date<=iso(end)}
-function scorebar(n){return `<div class="bar"><i style="width:${n*10}%"></i></div>`}
-function card(c){return `<article class="comic"><div class="comic-top"><div><div class="publisher">${esc(c.publisher)}</div><h3>${esc(c.title)}</h3><div class="meta">${fmt(c.date)} · ${c.price?'$'+Number(c.price).toFixed(2):'Ár nincs megadva'}</div></div><span class="pill">${statusName[c.status]||'Figyelem'}</span></div>
-<div style="margin-top:9px"><span class="tag gold">${c.demo?'MINTAADAT':'SAJÁT ADAT'}</span>${c.ratio?`<span class="tag">${esc(c.ratio)}</span>`:''}${c.source?'<span class="tag green">Forrás rögzítve</span>':''}${c.reviewRequired?'<span class="tag red">Kézi ellenőrzés kell</span>':''}</div>
-<div class="scores"><div class="score"><small>HYPE</small><b>${c.hype}/10</b>${scorebar(c.hype)}</div><div class="score"><small>BEFEKTETÉSI PONT</small><b>${c.invest}/10</b>${scorebar(c.invest)}</div></div>
-<div class="details">${esc(c.notes||'Nincs megjegyzés.')} ${c.source?`<br><a style="color:var(--cyan)" href="${esc(c.source)}" target="_blank" rel="noopener">Forrás megnyitása ↗</a>`:''}</div>
-<div class="facts"><div>Író: <b>${esc(c.writer||'—')}</b></div><div>Rajzoló: <b>${esc(c.artist||'—')}</b></div><div>Borítók: <b>${esc(c.covers||'—')}</b></div><div>Vételár: <b>${c.paid?'$'+Number(c.paid).toFixed(2):'—'}</b></div></div>
-<div class="card-actions"><button onclick="editComic('${c.id}')">Szerkesztés</button><button onclick="cycleStatus('${c.id}')">Státusz: ${statusName[c.status]||'Figyelem'}</button><button class="danger" onclick="deleteComic('${c.id}')">Törlés</button></div></article>`}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){
- const q=$('#search').value.toLowerCase(),pub=$('#publisherFilter').value,st=$('#statusFilter').value,sort=$('#sort').value;
- let arr=comics.filter(c=>inWindow(c)&&(!pub||c.publisher===pub)&&(!st||c.status===st)&&[c.title,c.publisher,c.writer,c.artist,c.notes].join(' ').toLowerCase().includes(q));
- arr.sort((a,b)=>sort==='priority'?(b.hype+b.invest)-(a.hype+a.invest):sort==='hype'?b.hype-a.hype:sort==='investment'?b.invest-a.invest:a.date.localeCompare(b.date));
- $('#comicGrid').innerHTML=arr.length?arr.map(card).join(''):'<div class="empty" style="grid-column:1/-1">Nincs találat az aktuális két hónapos időablakban. Adj hozzá új füzetet, vagy módosítsd a szűrőket.</div>';
- $('#countLabel').textContent=arr.length+' tétel';
- $('#statTotal').textContent=comics.filter(inWindow).length;
- $('#statHype').textContent=comics.filter(c=>inWindow(c)&&c.hype>=8).length;
- $('#statWanted').textContent=comics.filter(c=>inWindow(c)&&['watch','preorder'].includes(c.status)).length;
- $('#statOwned').textContent=comics.filter(c=>c.status==='owned').length;
- renderTables();
-}
-function renderTables(){
- const rows=(list)=>list.length?`<div style="overflow:auto"><table><thead><tr><th>Füzet</th><th>Dátum</th><th>Kiadó</th><th>Státusz</th><th>Hype / bef.</th><th>Vételár</th></tr></thead><tbody>${list.map(c=>`<tr><td><b>${esc(c.title)}</b><div class="muted small">${esc(c.writer||'')}</div></td><td>${fmt(c.date)}</td><td>${esc(c.publisher)}</td><td>${statusName[c.status]}</td><td>${c.hype}/10 · ${c.invest}/10</td><td>${c.paid?'$'+Number(c.paid).toFixed(2):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Még nincs itt megjeleníthető füzet.</div>';
- $('#watchTable').innerHTML=rows(comics.filter(c=>['watch','preorder','review'].includes(c.status)).sort((a,b)=>a.date.localeCompare(b.date))); 
- $('#collectionTable').innerHTML=rows(comics.filter(c=>c.status==='owned'));
-}
-['search','publisherFilter','sort','statusFilter'].forEach(id=>$('#'+id).addEventListener('input',render));
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));['releases','watchlist','collection','method'].forEach(id=>$('#'+id).classList.toggle('hide',id!==t.dataset.tab));}));
-function openModal(c){$('#comicForm').reset();$('#editId').value=c?.id||'';$('#modalTitle').textContent=c?'Füzet szerkesztése':'Új füzet felvétele';$('#fTitle').value=c?.title||'';$('#fPublisher').value=c?.publisher||'Marvel';$('#fDate').value=c?.date||iso(today);$('#fPrice').value=c?.price??'';$('#fWriter').value=c?.writer||'';$('#fArtist').value=c?.artist||'';$('#fCovers').value=c?.covers||'';$('#fRatio').value=c?.ratio||'';$('#fHype').value=c?.hype??5;$('#fInvest').value=c?.invest??5;$('#fStatus').value=c?.status||'watch';$('#fPaid').value=c?.paid??'';$('#fNotes').value=c?.notes||'';$('#fSource').value=c?.source||'';$('#modal').classList.add('open')}
-function closeModal(){$('#modal').classList.remove('open')}
-$('#addBtn').onclick=()=>openModal();$('#closeModal').onclick=closeModal;$('#cancelModal').onclick=closeModal;
-window.editComic=id=>openModal(comics.find(c=>c.id===id));
-window.deleteComic=id=>{if(confirm('Törlöd ezt a füzetet?')){comics=comics.filter(c=>c.id!==id);save();render()}};
-window.cycleStatus=id=>{let c=comics.find(x=>x.id===id),s=['watch','preorder','owned','skip'];c.status=s[(s.indexOf(c.status)+1)%s.length];save();render()};
-$('#comicForm').onsubmit=e=>{e.preventDefault();let id=$('#editId').value||('c'+Date.now());let old=comics.find(c=>c.id===id);let c={id,title:$('#fTitle').value.trim(),publisher:$('#fPublisher').value,date:$('#fDate').value,price:$('#fPrice').value,writer:$('#fWriter').value,artist:$('#fArtist').value,covers:$('#fCovers').value,ratio:$('#fRatio').value,hype:+$('#fHype').value,invest:+$('#fInvest').value,status:$('#fStatus').value,paid:$('#fPaid').value,notes:$('#fNotes').value,source:$('#fSource').value,demo:false};if(old)comics=comics.map(x=>x.id===id?c:x);else comics.push(c);save();closeModal();render()};
-async function loadCollected(){try{const r=await fetch('./data/releases.json',{cache:'no-store'});if(!r.ok)return;const d=await r.json();if(!Array.isArray(d.comics))return;const local=comics.filter(c=>!c.sourceType);const map=new Map();[...d.comics,...local].forEach(c=>map.set([c.publisher,c.title,c.date].join('|'),c));comics=[...map.values()];save();render();if(d.updatedAt)$('#refreshBtn').textContent='↻ Adatbázis: '+new Date(d.updatedAt).toLocaleString('hu-HU');}catch(e){$('#refreshBtn').textContent='↻ Adatbázis nem érhető el';}}
-$('#refreshBtn').onclick=loadCollected;
-$('#exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({exported:new Date().toISOString(),comics},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='panelwatch-backup.json';a.click();URL.revokeObjectURL(a.href)};
-$('#importBtn').onclick=()=>$('#importFile').click();
-loadCollected();
-$('#importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text()),arr=Array.isArray(d)?d:d.comics;if(!Array.isArray(arr))throw Error();if(confirm('Az import lecseréli a jelenlegi listát. Folytatod?')){comics=arr;save();render()}}catch{alert('Nem sikerült beolvasni: érvénytelen PanelWatch JSON.')}e.target.value=''};
-render();
-loadCollected();
-</script>
-</body></html>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">AI Agentic</span>
+          <h1 class="text-2xl font-extrabold tracking-tight text-white">PanelWatch <span class="text-amber-400">#1</span></h1>
+        </div>
+        <p id="meta-subtitle" class="text-xs text-slate-400 mt-1">Betöltés...</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-export" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+          Saját lista export (JSON)
+        </button>
+        <label class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer transition">
+          Import (JSON)
+          <input id="input-import" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Filters -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+      <input id="filter-search" type="text" placeholder="Keresés cím, író, rajzoló, 1st app..."
+        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+
+      <select id="filter-publisher"
+        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+        <option value="">Minden kiadó</option>
+      </select>
+
+      <select id="filter-status"
+        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+        <option value="">Minden státusz</option>
+        <option value="review">Átnézendő (Review)</option>
+        <option value="watchlist">Watchlist</option>
+        <option value="ordered">Előrendelve</option>
+        <option value="owned">Megvéve</option>
+        <option value="pass">Pass</option>
+      </select>
+
+      <select id="filter-sort"
+        class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+        <option value="score">Rendezés: Összpontszám (Hype + Invest)</option>
+        <option value="hype">Rendezés: Hype pontszám</option>
+        <option value="invest">Rendezés: Invest pontszám</option>
+        <option value="date">Rendezés: Megjelenés dátuma</option>
+      </select>
+
+      <div class="flex items-center justify-between px-3 py-2 bg-slate-950 rounded-lg border border-slate-800 text-xs text-slate-400">
+        <span>Találatok:</span>
+        <span id="count-badge" class="font-bold text-amber-400 text-sm">0</span>
+      </div>
+    </section>
+
+    <!-- Notice / Errors -->
+    <div id="alert-box" class="hidden p-4 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-200 text-sm"></div>
+
+    <!-- Comic Cards Grid -->
+    <section id="comics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "panelwatch_user_overrides_v1";
+    let baseComics = [];
+    let userOverrides = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    function saveOverrides() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(userOverrides));
+    }
+
+    function scoreBadgeColor(score) {
+      if (score >= 8) return "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+      if (score >= 6) return "bg-amber-500/20 text-amber-300 border-amber-500/40";
+      return "bg-slate-800 text-slate-300 border-slate-700";
+    }
+
+    function render() {
+      const q = document.getElementById("filter-search").value.trim().toLowerCase();
+      const pub = document.getElementById("filter-publisher").value;
+      const st = document.getElementById("filter-status").value;
+      const sort = document.getElementById("filter-sort").value;
+
+      const merged = baseComics.map(c => ({
+        ...c,
+        ...(userOverrides[c.id] || {})
+      }));
+
+      let filtered = merged.filter(c => {
+        if (pub && c.publisher !== pub) return false;
+        if (st && c.status !== st) return false;
+        if (q) {
+          const hay = [c.title, c.publisher, c.writer, c.artist, c.notes, c.first_appearance, c.ratio]
+            .join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sort === "hype") return (b.hype || 0) - (a.hype || 0);
+        if (sort === "invest") return (b.invest || 0) - (a.invest || 0);
+        if (sort === "date") return (a.date || "").localeCompare(b.date || "");
+        return ((b.hype || 0) + (b.invest || 0)) - ((a.hype || 0) + (a.invest || 0));
+      });
+
+      document.getElementById("count-badge").textContent = filtered.length;
+      const grid = document.getElementById("comics-grid");
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500">Nincs a szűrésnek megfelelő #1 megjelenés.</div>`;
+        return;
+      }
+
+      for (const item of filtered) {
+        const card = document.createElement("article");
+        card.className = "bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-slate-700 transition";
+
+        const confBadge = item.scores_confidence === "high"
+          ? `<span class="text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">High conf.</span>`
+          : item.scores_confidence === "medium"
+          ? `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Med conf.</span>`
+          : `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800/60 text-slate-400 border border-slate-800">Low conf.</span>`;
+
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 text-xs text-slate-400">
+                  <span class="font-semibold text-amber-400">${item.publisher}</span>
+                  <span>•</span>
+                  <span>${item.date || "TBD"}</span>
+                  <span>•</span>
+                  <span>$${Number(item.price || 0).toFixed(2)}</span>
+                </div>
+                <h2 class="text-lg font-bold text-white mt-0.5 leading-snug">
+                  <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="hover:text-amber-300 transition">
+                    ${item.title}
+                  </a>
+                </h2>
+              </div>
+              ${confBadge}
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.hype)}">
+                Hype: ${item.hype}/10
+              </span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.invest)}">
+                Invest: ${item.invest}/10
+              </span>
+              ${item.ratio ? `<span class="px-2 py-1 rounded-lg text-xs bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
+            </div>
+
+            <div class="text-xs text-slate-300 space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
+              <div><span class="text-slate-500">Író:</span> ${item.writer || "—"}</div>
+              <div><span class="text-slate-500">Rajzoló:</span> ${item.artist || "—"}</div>
+              ${item.covers ? `<div><span class="text-slate-500">Borítók:</span> ${item.covers}</div>` : ""}
+              ${item.first_appearance ? `<div class="text-amber-300/90 pt-1"><span class="text-slate-500">Key / 1st App:</span> ${item.first_appearance}</div>` : ""}
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">${item.notes || ""}</p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+            <select data-id="${item.id}" class="status-select bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+              <option value="review" ${item.status === "review" ? "selected" : ""}>Átnézendő</option>
+              <option value="watchlist" ${item.status === "watchlist" ? "selected" : ""}>Watchlist</option>
+              <option value="ordered" ${item.status === "ordered" ? "selected" : ""}>Előrendelve</option>
+              <option value="owned" ${item.status === "owned" ? "selected" : ""}>Megvéve</option>
+              <option value="pass" ${item.status === "pass" ? "selected" : ""}>Pass</option>
+            </select>
+
+            <div class="flex items-center gap-1.5 text-xs text-slate-400">
+              <span>Ár ($):</span>
+              <input data-id="${item.id}" type="number" step="0.01" placeholder="0.00" value="${item.paid || ""}"
+                class="paid-input w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100" />
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      document.querySelectorAll(".status-select").forEach(sel => {
+        sel.addEventListener("change", e => {
+          const id = e.target.dataset.id;
+          userOverrides[id] = { ...(userOverrides[id] || {}), status: e.target.value };
+          saveOverrides();
+        });
+      });
+
+      document.querySelectorAll(".paid-input").forEach(inp => {
+        inp.addEventListener("change", e => {
+          const id = e.target.dataset.id;
+          userOverrides[id] = { ...(userOverrides[id] || {}), paid: e.target.value };
+          saveOverrides();
+        });
+      });
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("data/releases.json?ts=" + Date.now());
+        const data = await res.json();
+        baseComics = data.comics || [];
+
+        const sub = document.getElementById("meta-subtitle");
+        sub.textContent = data.updatedAt
+          ? `Frissítve: ${data.updatedAt} • Ablak: ${data.windowStart} → ${data.windowEnd} • Forrás: ${data.source}`
+          : data.note || "Még nincs futtatott adatgyűjtés.";
+
+        if (baseComics.length === 0) {
+          const alertBox = document.getElementById("alert-box");
+          alertBox.classList.remove("hidden");
+          alertBox.textContent = data.note || "Az adatbázis még üres. Indítsd el a GitHub Actions munkafolyamatot.";
+        }
+
+        const publishers = [...new Set(baseComics.map(c => c.publisher).filter(Boolean))].sort();
+        const pubSel = document.getElementById("filter-publisher");
+        publishers.forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p;
+          opt.textContent = p;
+          pubSel.appendChild(opt);
+        });
+
+        render();
+      } catch (err) {
+        document.getElementById("meta-subtitle").textContent = "Hiba a data/releases.json betöltésekor: " + err.message;
+      }
+    }
+
+    ["filter-search", "filter-publisher", "filter-status", "filter-sort"].forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(userOverrides, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `panelwatch-collection-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    });
+
+    document.getElementById("input-import").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      userOverrides = { ...userOverrides, ...JSON.parse(text) };
+      saveOverrides();
+      render();
+    });
+
+    init();
+  </script>
+</body>
+</html>
