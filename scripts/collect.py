@@ -23,7 +23,7 @@ from datetime import date, datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import List, Literal, Optional
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlencode
 
 from google import genai
 from google.genai import types
@@ -34,9 +34,11 @@ OUT = ROOT / "data" / "releases.json"
 
 BASE_URL = "https://www.comicreleases.com"
 SOLICITATIONS_INDEX = "https://www.comicreleases.com/category/solicitations/"
+WP_API_POSTS = "https://www.comicreleases.com/wp-json/wp/v2/posts"
 
 HEADERS = {
-    "User-Agent": "PanelWatch-Agent/2.0 (+https://github.com/tamas-szijarto/panelwatch)"
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
 }
 
 MODEL_ID = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
@@ -97,10 +99,10 @@ def fetch_html(url: str) -> str:
         return resp.read().decode("utf-8", errors="replace")
 
 
-def target_months(today: date, months_ahead: int = 2) -> list[tuple[int, int, str]]:
-    """Returns [(year, month, 'Month YYYY'), ...] for the current + next N months."""
-    results = []
-    y, m = today.year, today.month
+def html_to_clean_text(html: str) -> str:
+    parser = PageParser()
+    parser.feed(html)
+    return parser.get_clean_text()
     for _ in range(months_ahead + 1):
         dt = date(y, m, 1)
         results.append((y, m, dt.strftime("%B %Y")))
@@ -153,32 +155,66 @@ class HypeEvaluation(BaseModel):
 
 
 def scout_solicitation_posts(today: date) -> list[dict[str, str]]:
-    """Discovers solicitation post URLs from comicreleases.com for the target month window."""
+    """Discovers solicitation posts via WordPress REST API first, with HTML scraping fallback."""
     months = target_months(today, months_ahead=2)
     month_labels = [label.lower() for _, _, label in months]
+    print(f"[Scout] Looking for solicitation posts matching: {month_labels}")
 
     discovered: dict[str, dict[str, str]] = {}
 
-    candidate_index_urls = [SOLICITATIONS_INDEX]
-    for y, m, _ in months:
-        candidate_index_urls.append(f"{BASE_URL}/category/solicitations/{y}/{y}-{m:02d}/")
+    # 1. Primary: WordPress REST API (fast, clean JSON, includes rendered post HTML)
+    try:
+        params = urlencode({"search": "Solicitations", "per_page": 50, "orderby": "date", "order": "desc"})
+        api_url = f"{WP_API_POSTS}?{params}"
+        raw_json = fetch_html(api_url)
+        posts_data = json.loads(raw_json)
+        print(f"[Scout] WP REST API returned {len(posts_data)} candidate posts")
 
-    for index_url in candidate_index_urls:
-        try:
-            html = fetch_html(index_url)
-            parser = PageParser()
-            parser.feed(html)
-            for link in parser.links:
-                href = urljoin(BASE_URL, link["href"])
-                text = " ".join(link["text"].split())
-                if not href.startswith(BASE_URL) or "/category/" in href or "/tag/" in href:
-                    continue
-                if "solicitation" not in href.lower() and "solicitation" not in text.lower():
-                    continue
-                if any(ml in text.lower() or ml.replace(" ", "-") in href.lower() for ml in month_labels):
-                    discovered[href] = {"url": href, "title": text}
-        except Exception as exc:
-            print(f"[Scout] Skipping index {index_url}: {exc}")
+        for item in posts_data:
+            link = item.get("link", "")
+            title_html = item.get("title", {}).get("rendered", "")
+            title = " ".join(html_to_clean_text(title_html).split())
+            content_html = item.get("content", {}).get("rendered", "")
+
+            if "solicitation" not in title.lower() and "solicitation" not in link.lower():
+                continue
+
+            if any(ml in title.lower() or ml.replace(" ", "-") in link.lower() for ml in month_labels):
+                discovered[link] = {
+                    "url": link,
+                    "title": title,
+                    "clean_text": html_to_clean_text(content_html),
+                }
+    except Exception as exc:
+        print(f"[Scout] WP REST API fallback triggered ({exc})")
+
+    # 2. Fallback: Crawl HTML index pages if REST API returned nothing
+    if not discovered:
+        candidate_index_urls = [
+            SOLICITATIONS_INDEX,
+            f"{BASE_URL}/solicitations/",
+            BASE_URL,
+        ]
+        for y, m, _ in months:
+            candidate_index_urls.append(f"{BASE_URL}/category/solicitations/{y}/{y}-{m:02d}/")
+
+        for index_url in candidate_index_urls:
+            try:
+                html = fetch_html(index_url)
+                parser = PageParser()
+                parser.feed(html)
+                print(f"[Scout] Crawled {index_url} -> {len(parser.links)} links")
+                for link in parser.links:
+                    href = urljoin(BASE_URL, link["href"])
+                    text = " ".join(link["text"].split())
+                    if not href.startswith(BASE_URL) or "/category/" in href or "/tag/" in href:
+                        continue
+                    if "solicitation" not in href.lower() and "solicitation" not in text.lower():
+                        continue
+                    if any(ml in text.lower() or ml.replace(" ", "-") in href.lower() for ml in month_labels):
+                        discovered[href] = {"url": href, "title": text, "clean_text": ""}
+            except Exception as exc:
+                print(f"[Scout] Skipping index {index_url}: {exc}")
 
     return list(discovered.values())
 
@@ -293,12 +329,10 @@ def main() -> None:
     for post in posts:
         post_url = post["url"]
         post_title = post["title"]
-        print(f"[Extractor] Processing: {post_title}")
+        print(f"[Extractor] Processing: {post_title} ({post_url})")
         try:
-            html = fetch_html(post_url)
-            parser = PageParser()
-            parser.feed(html)
-            clean_text = parser.get_clean_text()
+            clean_text = post.get("clean_text") or html_to_clean_text(fetch_html(post_url))
+            print(f"  -> Extracted {len(clean_text)} chars of solicitation text")
 
             debuts = extract_debuts_with_agent(
                 client=client,
@@ -313,7 +347,9 @@ def main() -> None:
             for debut in debuts:
                 try:
                     rel_dt = date.fromisoformat(debut.release_date)
-                    if not (today <= rel_dt <= win_end):
+                    # Allow up to 14 days before today so current-month #1s aren't dropped
+                    if rel_dt < date.fromordinal(today.toordinal() - 14) or rel_dt > win_end:
+                        print(f"  -> Skipping {debut.title} (date {debut.release_date} outside window)")
                         continue
                 except ValueError:
                     debut.release_date = today.isoformat()
