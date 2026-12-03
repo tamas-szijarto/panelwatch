@@ -1,4 +1,61 @@
-# ... existing code ...
+#!/usr/bin/env python3
+"""
+PanelWatch v3.5 Collector & Skilled Frontier Analyst
+------------------------------------------------------
+1. Scout Phase: Discovers publisher solicitation posts and target month archives
+   across comicreleases.com (including month archive pages, RSS feeds, and index pages).
+2. Deterministic Extractor Phase: Uses `scripts/deterministic_extractor.py` to
+   parse #1 series launches without calling an AI extractor model.
+3. Cover & Variant Gallery Resolution: Resolves primary covers, fallback URLs,
+   and variant thumbnails.
+4. Stateful Memory & Skilled Frontier Analyst: Evaluates top candidates with Gemini
+   and persists results to `data/releases.json` and `data/post_cache.json`.
+"""
+
+from __future__ import annotations
+
+import calendar
+import hashlib
+import itertools
+import json
+import os
+import re
+import time
+import urllib.request
+import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import date, datetime, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import Any, List, Literal, Optional
+from urllib.parse import quote, urljoin
+
+from google import genai
+from google.genai import types
+from pydantic import BaseModel, Field
+
+from deterministic_extractor import (
+    ExtractedDebut,
+    SolicitationPageParser,
+    extract_debuts_deterministically,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "data" / "releases.json"
+CACHE_FILE = ROOT / "data" / "post_cache.json"
+
+BASE_URL = "https://www.comicreleases.com"
+SOLICITATIONS_INDEX = "https://www.comicreleases.com/category/solicitations/"
+SOLICITATIONS_FEED = "https://www.comicreleases.com/category/solicitations/feed/"
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 PanelWatch/3.5"
+    ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+}
+
 LITE_MODELS = [
     os.getenv("GEMINI_EXTRACTOR_MODEL", "gemini-3.5-flash-lite"),
     "gemini-2.5-flash-lite",
@@ -16,7 +73,84 @@ FRONTIER_MODELS = [
 MAX_LATEST_POSTS = int(os.getenv("PANELWATCH_MAX_POSTS", "30"))
 DEEP_DIVE_THRESHOLD = int(os.getenv("PANELWATCH_DEEP_DIVE_THRESHOLD", "6"))
 MAX_DEEP_DIVE_CANDIDATES = int(os.getenv("PANELWATCH_MAX_DEEP_DIVES", "24"))
-# ... existing code ...
+
+
+class PageParser(SolicitationPageParser):
+    """Extends SolicitationPageParser with main-content awareness for clean text."""
+
+    def __init__(self, base_url: str = BASE_URL) -> None:
+        super().__init__(base_url=base_url)
+        self._in_main_content = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
+        attr_dict = {k: (v or "") for k, v in attrs}
+        classes = attr_dict.get("class", "")
+        if tag in ("article", "main") or "entry-content" in classes or "post-content" in classes:
+            self._in_main_content = True
+        super().handle_starttag(tag, attrs)
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth > 0:
+            return
+        if self._cur_link is not None:
+            self._cur_link["text"] += data
+        if self._in_main_content or not self._text_chunks:
+            self._text_chunks.append(data)
+
+    def get_clean_text(self) -> str:
+        raw = "".join(self._text_chunks)
+        lines = [" ".join(line.split()) for line in raw.splitlines()]
+        return "\n".join(line for line in lines if line)
+
+
+class HypeEvaluation(BaseModel):
+    """Structured market and collector evaluation produced by the Frontier Analyst."""
+
+    hype_score: int = Field(ge=1, le=10, description="1-10 organic collector & reader buzz score")
+    invest_score: int = Field(
+        ge=1, le=10, description="1-10 key issue / speculator / ratio variant potential score"
+    )
+    confidence: Literal["low", "medium", "high"]
+    scarcity_tier: str = Field(
+        default="Közepes példányszám",
+        description="Print run / scarcity tier in Hungarian (e.g. 'Alacsony indie példányszám', 'Közepes példányszám', 'Magas kiadói nyomás')",
+    )
+    comp_title: str = Field(
+        default="",
+        description="Short 1-line comparable past comic / market anchor in Hungarian",
+    )
+    suggested_variants: List[str] = Field(
+        default_factory=list,
+        description="Up to 4 concrete variant covers/ratios worth hunting",
+    )
+    skills_triggered: List[str] = Field(
+        default_factory=list,
+        description="Names of analytical skills applied (e.g. KeyIssueForensics, CreatorPedigree, VariantArbitrage)",
+    )
+    first_appearance_verified: str = Field(
+        description="Confirmed character debut/key status in Hungarian"
+    )
+    analyst_notes_hu: str = Field(
+        description="Concise 2-3 sentence Hungarian market & creative analysis"
+    )
+
+
+def fetch_url(url: str, timeout: int = 25) -> str:
+    """Fetches a URL with standard browser/agent headers and safe decoding."""
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", errors="replace")
+
+
+def window_end_date(today: date, months_ahead: int = 2) -> date:
+    """Computes the last calendar day of `today + months_ahead`."""
+    y, m = today.year, today.month + months_ahead
+    while m > 12:
+        y += 1
+        m -= 12
+    return date(y, m, calendar.monthrange(y, m)[1])
+
+
 def scout_solicitation_posts(today: date, max_latest_posts: int = 30) -> list[dict[str, str]]:
     """
     Discovers solicitation posts and month archive pages (e.g. /category/solicitations/2027/2027-02/)
@@ -140,17 +274,312 @@ def scout_solicitation_posts(today: date, max_latest_posts: int = 30) -> list[di
         )
     )
     return posts_list[:max_latest_posts]
-# ... existing code ...
-        # Purely deterministic rule-based extraction (no AI extractor calls)
-        debuts = extract_debuts_deterministically(
-            post_url=post_url,
-            post_title=post_title,
-            clean_text=clean_text,
-            parser=parser,
-            win_start=today,
-            win_end=win_end,
+
+
+def _upgrade_hd_image_url(url: str) -> str:
+    """Strips common WordPress thumbnail suffixes/query parameters to favor full-res images."""
+    cleaned = re.sub(r"[?&](?:resize|w|h|fit)=[^&]+", "", url).rstrip("?&")
+    return re.sub(
+        r"-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp)(?:[?#].*)?$)",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+
+
+def _proxy_image_url(url: str) -> str:
+    if not url or "wsrv.nl" in url:
+        return ""
+    stripped = re.sub(r"^https?://", "", url)
+    return f"https://wsrv.nl/?url={quote(stripped, safe='')}&w=480&output=webp"
+
+
+def match_cover_gallery(
+    debut: ExtractedDebut, parser: PageParser, clean_text: str
+) -> tuple[str, str, list[dict[str, Any]]]:
+    """
+    Resolves primary cover, fallback URL, and cover/variant gallery entries for a debut.
+    """
+    _ = clean_text
+    raw_candidates: list[str] = []
+    if debut.cover_image:
+        raw_candidates.append(debut.cover_image)
+    for u in debut.cover_images or []:
+        if u and u not in raw_candidates:
+            raw_candidates.append(u)
+
+    if not raw_candidates and getattr(parser, "images", None):
+        title_tokens = [
+            tok.lower()
+            for tok in re.findall(r"[A-Za-z0-9]{4,}", debut.title)
+            if tok.lower() not in {"issue", "part", "book", "vol"}
+        ]
+        for img in parser.images:
+            alt_l = (img.get("alt") or "").lower()
+            src_u = img.get("hd_src") or img.get("src") or ""
+            if any(tok in alt_l or tok in src_u.lower() for tok in title_tokens):
+                raw_candidates.append(src_u)
+                if len(raw_candidates) >= 4:
+                    break
+
+    recommended_tokens = [
+        v.lower() for v in (debut.suggested_variants or []) if len(v.strip()) >= 3
+    ]
+
+    gallery: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
+    for idx, raw_u in enumerate(raw_candidates[:6]):
+        hd_u = _upgrade_hd_image_url(raw_u)
+        if hd_u in seen_urls:
+            continue
+        seen_urls.add(hd_u)
+        label = "Cover A" if idx == 0 else f"Variant #{idx}"
+        is_rec = any(tok in label.lower() or tok in hd_u.lower() for tok in recommended_tokens)
+        gallery.append(
+            {
+                "url": hd_u,
+                "fallback": raw_u if raw_u != hd_u else _proxy_image_url(hd_u),
+                "proxy": _proxy_image_url(hd_u),
+                "label": label,
+                "is_recommended": is_rec,
+            }
         )
-        mode_tag = "Deterministic"
+
+    primary_cov = gallery[0]["url"] if gallery else ""
+    fallback_cov = gallery[0]["fallback"] if gallery else ""
+    return primary_cov, fallback_cov, gallery
+
+
+def _heuristic_evaluation(debut: ExtractedDebut) -> HypeEvaluation:
+    """Deterministic fallback evaluation when AI APIs are unavailable or rate-limited."""
+    hype = 6
+    invest = 6
+    pub_l = (debut.publisher or "").lower()
+    if any(k in pub_l for k in ("image", "boom", "dstlry", "vault", "mad cave", "oni")):
+        invest += 1
+        scarcity = "Alacsony/közepes indie példányszám"
+    elif any(k in pub_l for k in ("marvel", "dc")):
+        hype += 1
+        scarcity = "Magas kiadói nyomás"
+    else:
+        scarcity = "Közepes példányszám"
+
+    if debut.ratio:
+        invest = min(10, invest + 1)
+    if debut.first_appearance_hint and debut.first_appearance_hint.lower() != "none":
+        invest = min(10, invest + 1)
+        hype = min(10, hype + 1)
+
+    variants = debut.suggested_variants[:3] or (
+        [f"Incentive {debut.ratio}"] if debut.ratio else ["Cover A (Alap borító)"]
+    )
+    first_app_hu = (
+        f"Solicitation jelzés: {debut.first_appearance_hint}"
+        if debut.first_appearance_hint and debut.first_appearance_hint.lower() != "none"
+        else "Nincs külön kiemelt új karakter-debütálás a szinopszisban"
+    )
+    notes_hu = (
+        f"{debut.title} ({debut.publisher}, {debut.release_date}) új #1 sorozatindítás "
+        f"({debut.writer} / {debut.artist}, ${debut.price:.2f}). "
+        f"{'Ratio variánsok: ' + debut.ratio + '. ' if debut.ratio else ''}"
+        f"Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni."
+    )
+    return HypeEvaluation(
+        hype_score=max(1, min(10, hype)),
+        invest_score=max(1, min(10, invest)),
+        confidence="medium",
+        scarcity_tier=scarcity,
+        comp_title="Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
+        suggested_variants=variants,
+        skills_triggered=["DeterministicBaseline"],
+        first_appearance_verified=first_app_hu,
+        analyst_notes_hu=notes_hu,
+    )
+
+
+def evaluate_debut_with_frontier(
+    client: Optional[genai.Client], debut: ExtractedDebut
+) -> tuple[HypeEvaluation, bool]:
+    """
+    Evaluates a #1 candidate with Gemini frontier/fallback models using retry backoff,
+    falling back cleanly to `_heuristic_evaluation` if no API key or models are busy.
+    Returns `(evaluation, used_ai)`.
+    """
+    if client is None:
+        return _heuristic_evaluation(debut), False
+
+    prompt = f"""
+You are a comic book market & collector analyst for PanelWatch (Hungarian UI).
+Evaluate this upcoming #1 comic book series debut:
+
+- Title: {debut.title}
+- Publisher: {debut.publisher}
+- Release Date: {debut.release_date}
+- Cover Price: ${debut.price:.2f}
+- Writer: {debut.writer}
+- Artist: {debut.artist}
+- Covers: {debut.covers}
+- Ratio Variants: {debut.ratio or "none"}
+- Solicitation Variant Hint: {", ".join(debut.suggested_variants) or "none"}
+- First Appearance / Key Clue: {debut.first_appearance_hint}
+- Blurb: {debut.blurb_summary}
+
+Return a JSON object matching the schema with:
+- hype_score (1-10)
+- invest_score (1-10)
+- confidence ('low', 'medium', or 'high')
+- scarcity_tier (Hungarian print-run scarcity tag)
+- comp_title (1-line comparable past issue in Hungarian)
+- suggested_variants (up to 4 specific cover/ratio recommendations)
+- skills_triggered (list of skills applied, e.g. KeyIssueForensics, CreatorPedigree, VariantArbitrage)
+- first_appearance_verified (Hungarian summary of key/1st appearance status)
+- analyst_notes_hu (2-3 concise Hungarian sentences for collectors; note that human verification before purchase is recommended)
+"""
+
+    for model_name in FRONTIER_MODELS:
+        delays = (4, 10, 20)
+        for attempt_idx, wait_s in enumerate(delays, start=1):
+            try:
+                resp = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        response_schema=HypeEvaluation,
+                        temperature=0.2,
+                    ),
+                )
+                if resp and resp.text:
+                    parsed = HypeEvaluation.model_validate_json(resp.text)
+                    return parsed, True
+            except Exception as exc:
+                err_str = str(exc)
+                is_transient = any(tok in err_str for tok in ("503", "429", "UNAVAILABLE", "overloaded"))
+                if is_transient and attempt_idx < len(delays):
+                    print(f"  [Busy {model_name}] Attempt {attempt_idx}/{len(delays)} retry in {wait_s}s...")
+                    time.sleep(wait_s)
+                    continue
+                print(f"  [Model Fallback] {model_name} failed ({err_str[:90]}), trying next...")
+                break
+
+    return _heuristic_evaluation(debut), False
+
+
+def stable_id(publisher: str, title: str, release_date: str) -> str:
+    """Deterministic unique ID for a comic issue across pipeline runs."""
+    digest = hashlib.sha256(f"{publisher}|{title}|{release_date}".encode("utf-8")).hexdigest()[:12]
+    return f"pw_{digest}"
+
+
+def load_previous_state() -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Loads existing comics from `data/releases.json` and cached posts from `data/post_cache.json`."""
+    prev_comics: dict[str, dict[str, Any]] = {}
+    if OUT.exists():
+        try:
+            raw = json.loads(OUT.read_text(encoding="utf-8"))
+            for c in raw.get("comics") or []:
+                if isinstance(c, dict) and c.get("id"):
+                    prev_comics[c["id"]] = c
+        except Exception as exc:
+            print(f"[Memory] Could not read previous releases.json: {exc}")
+
+    post_cache: dict[str, dict[str, Any]] = {}
+    if CACHE_FILE.exists():
+        try:
+            raw_cache = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+            if isinstance(raw_cache, dict):
+                post_cache = raw_cache
+        except Exception as exc:
+            print(f"[Memory] Could not read post_cache.json: {exc}")
+
+    return prev_comics, post_cache
+
+
+def main() -> None:
+    """Runs the Scout -> Deterministic Extractor -> Cover Resolver -> Analyst pipeline."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    client = genai.Client(api_key=api_key) if api_key else None
+    if not client:
+        print("[Info] GEMINI_API_KEY not set; running with deterministic/heuristic fallback.")
+
+    today = date.today()
+    win_end = window_end_date(today, months_ahead=2)
+    prev_comics, post_cache = load_previous_state()
+
+    print(
+        f"[PanelWatch v3.5] Window: {today.isoformat()} -> {win_end.isoformat()} "
+        f"(Memory: {len(prev_comics)} comics, {len(post_cache)} cached posts)"
+    )
+
+    posts = scout_solicitation_posts(today, max_latest_posts=MAX_LATEST_POSTS)
+    print(f"[Scout] Discovered {len(posts)} solicitation posts/archives.")
+
+    fetched_pages: dict[str, tuple[str, PageParser, str]] = {}
+
+    def _fetch_one(p: dict[str, str]) -> tuple[str, str, PageParser, str]:
+        u = p["url"]
+        html = fetch_url(u, timeout=25)
+        parser = PageParser(u)
+        parser.feed(html)
+        return u, html, parser, parser.get_clean_text()
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futures = [pool.submit(_fetch_one, p) for p in posts]
+        for fut in as_completed(futures):
+            try:
+                u, _html, parser, clean_txt = fut.result()
+                fetched_pages[u] = (_html, parser, clean_txt)
+            except Exception as exc:
+                print(f"[Fetch] Skipped page due to error: {exc}")
+
+    extracted_items: list[tuple[ExtractedDebut, str, str, str, list[dict[str, Any]]]] = []
+    cache_hits = 0
+    errors: list[dict[str, str]] = []
+
+    for idx, post in enumerate(posts, start=1):
+        post_url = post["url"]
+        post_title = post["title"]
+        page_bundle = fetched_pages.get(post_url)
+        if not page_bundle:
+            continue
+
+        _html, parser, clean_text = page_bundle
+        content_hash = hashlib.sha256(clean_text.encode("utf-8")).hexdigest()
+        cached_entry = post_cache.get(post_url)
+
+        debuts: list[ExtractedDebut] = []
+        used_cache = False
+        if (
+            isinstance(cached_entry, dict)
+            and cached_entry.get("sha256") == content_hash
+            and isinstance(cached_entry.get("debuts"), list)
+            and len(cached_entry["debuts"]) > 0
+        ):
+            try:
+                debuts = [ExtractedDebut.model_validate(item) for item in cached_entry["debuts"]]
+                used_cache = True
+                cache_hits += 1
+            except Exception:
+                debuts = []
+                used_cache = False
+
+        if not used_cache:
+            try:
+                # Purely deterministic rule-based extraction (no AI extractor calls)
+                debuts = extract_debuts_deterministically(
+                    post_url=post_url,
+                    post_title=post_title,
+                    clean_text=clean_text,
+                    parser=parser,
+                    win_start=today,
+                    win_end=win_end,
+                )
+            except Exception as exc:
+                print(f"[Extractor {idx}/{len(posts)}] Error on {post_title}: {exc}")
+                errors.append({"publisher": post_title, "url": post_url, "error": str(exc)[:240]})
+                continue
+
+        mode_tag = "Cache" if used_cache else "Deterministic"
 
         cov_total = 0
         for d in debuts:
@@ -168,7 +597,116 @@ def scout_solicitation_posts(today: date, max_latest_posts: int = 30) -> list[di
             "updated_at": today.isoformat(),
             "debuts": [d.model_dump() for d in debuts],
         }
-# ... existing code ...
+
+    all_comics: dict[str, dict[str, Any]] = {}
+    reused_count = 0
+    analyst_map: dict[str, HypeEvaluation] = {}
+    ai_calls = 0
+
+    for debut, post_url, primary_cov, fallback_cov, gallery in extracted_items:
+        rel_date = debut.release_date or today.isoformat()
+        cid = stable_id(debut.publisher, debut.title, rel_date)
+        if cid in all_comics:
+            continue
+
+        prev = prev_comics.get(cid)
+        should_call_ai = (
+            client is not None
+            and ai_calls < MAX_DEEP_DIVE_CANDIDATES
+            and (
+                prev is None
+                or prev.get("verification_status") != "skilled_agent_analyzed"
+                or bool(debut.ratio)
+                or debut.first_appearance_hint.lower() != "none"
+            )
+        )
+
+        if should_call_ai:
+            ev, used_ai = evaluate_debut_with_frontier(client, debut)
+            if used_ai:
+                ai_calls += 1
+                analyst_map[cid] = ev
+        else:
+            ev = _heuristic_evaluation(debut)
+            if prev is not None:
+                ev.hype_score = int(prev.get("hype", ev.hype_score) or ev.hype_score)
+                ev.invest_score = int(prev.get("invest", ev.invest_score) or ev.invest_score)
+                if prev.get("notes"):
+                    ev.analyst_notes_hu = str(prev["notes"])
+                if prev.get("first_appearance"):
+                    ev.first_appearance_verified = str(prev["first_appearance"])
+                reused_count += 1
+
+        prev_hype = int(prev.get("hype", ev.hype_score)) if prev else ev.hype_score
+        prev_invest = int(prev.get("invest", ev.invest_score)) if prev else ev.invest_score
+
+        resolved_gallery = gallery
+        if not resolved_gallery and prev and isinstance(prev.get("cover_gallery"), list):
+            resolved_gallery = prev["cover_gallery"]
+
+        resolved_primary = (
+            primary_cov
+            or (resolved_gallery[0]["url"] if resolved_gallery else "")
+            or (prev.get("cover_image", "") if prev else "")
+        )
+        resolved_fallback = (
+            fallback_cov
+            or (resolved_gallery[0].get("fallback", "") if resolved_gallery else "")
+            or (prev.get("cover_fallback", "") if prev else "")
+        )
+
+        all_comics[cid] = {
+            "id": cid,
+            "title": debut.title,
+            "publisher": debut.publisher,
+            "date": rel_date,
+            "release_date": rel_date,
+            "foc_date": debut.foc_date,
+            "price": debut.price,
+            "writer": debut.writer,
+            "artist": debut.artist,
+            "covers": debut.covers,
+            "ratio": debut.ratio,
+            "suggested_variants": ev.suggested_variants or debut.suggested_variants,
+            "scarcity_tier": ev.scarcity_tier,
+            "comp_title": ev.comp_title,
+            "skills_triggered": ev.skills_triggered,
+            "cover_image": resolved_primary,
+            "cover_fallback": resolved_fallback,
+            "cover_proxy": _proxy_image_url(resolved_primary),
+            "cover_gallery": resolved_gallery,
+            "hype": ev.hype_score,
+            "invest": ev.invest_score,
+            "hype_delta": ev.hype_score - prev_hype,
+            "invest_delta": ev.invest_score - prev_invest,
+            "hype_score": ev.hype_score,
+            "investment_score": ev.invest_score,
+            "scores_confidence": ev.confidence,
+            "status": "review",
+            "verification_status": "skilled_agent_analyzed" if cid in analyst_map else "deterministic_baseline",
+            "paid": "",
+            "notes": ev.analyst_notes_hu,
+            "source": post_url,
+            "source_url": post_url,
+            "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
+            "checked_at": today.isoformat(),
+            "first_appearance": ev.first_appearance_verified,
+            "actual_sales": [],
+            "reviewRequired": True,
+            "demo": False,
+        }
+
+    ranked_comics = sorted(
+        all_comics.values(),
+        key=lambda c: ((c.get("hype") or 0) + (c.get("invest") or 0), c.get("hype") or 0),
+        reverse=True,
+    )
+
+    payload = {
+        "schemaVersion": 1,
+        "updatedAt": datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "windowStart": today.isoformat(),
+        "windowEnd": win_end.isoformat(),
         "source": "ComicReleases.com Solicitations + Pure Deterministic Extractor + Gemini Frontier Agent v3.5",
         "candidateCount": len(ranked_comics),
         "deepDivedCount": len(analyst_map),
@@ -178,4 +716,15 @@ def scout_solicitation_posts(today: date, max_latest_posts: int = 30) -> list[di
         "comics": ranked_comics,
         "note": "PanelWatch v3.5 — Tisztán determinisztikus #1 kinyerő (AI nélkül) és Frontier elemzővel.",
     }
-# ... existing code ...
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    CACHE_FILE.write_text(json.dumps(post_cache, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(
+        f"[Done] Wrote {len(ranked_comics)} ranked #1 issues to {OUT} "
+        f"(deep-dived: {len(analyst_map)}, reused: {reused_count}, cache hits: {cache_hits}, errors: {len(errors)})"
+    )
+
+
+if __name__ == "__main__":
+    main()

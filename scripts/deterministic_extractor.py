@@ -11,7 +11,6 @@ from __future__ import annotations
 import re
 from datetime import date
 from html.parser import HTMLParser
-from pathlib import Path
 from typing import List, Optional
 from urllib.parse import urljoin
 
@@ -22,6 +21,8 @@ EXCLUDED_TITLE_RE = re.compile(
     r"(?:2nd|second|3rd|third|4th|fourth|5th|fifth)\s+print(?:ing)?|"
     r"director'?s?\s+cut|tpb|trade\s+paperback|hardcover|hc\b|omnibus|"
     r"compendium|box\s+set|manga|graphic\s+novel)\b",
+    re.IGNORECASE,
+)
 ISSUE_ONE_RE = re.compile(
     r"^(?:\[[^\]]+\]\s*|\d+[.)]\s*)?(?P<series>.+?)\s*(?:#\s*1(?:\b|(?=_))|\(\s*#?\s*1\s*\)|No\.?\s*1\b)(?P<tail>.*)$",
     re.IGNORECASE,
@@ -252,7 +253,6 @@ def _extract_field(block: str, labels: list[str]) -> str:
 
 def _infer_month_fallback_date(post_title: str, post_url: str, win_start: date) -> date:
     hay = f"{post_title} {post_url}".lower()
-    # Check explicit YYYY-MM archive slugs first, e.g., /2027/2027-02/
     m_ym = re.search(r"/(\d{4})/(\d{4})-(\d{2})/", hay)
     if m_ym:
         yr, mo = int(m_ym.group(2)), int(m_ym.group(3))
@@ -279,8 +279,11 @@ def _normalize_series_title(raw_line: str) -> str:
         return ""
     series = " ".join((m.group("series") or "").split()).strip(" :\\-–—|•")
     tail = (m.group("tail") or "").strip()
-    # Skip sub-entries or variant lines like '#1 Cover B' or '#1 1:25 variant'
-    if re.match(r"^(?:[\s\-–—:|]*(?:cover\s+[a-z0-9]+|1:\d+|variant|foil|virgin|sketch|incentive))\b", tail, re.IGNORECASE):
+    if re.match(
+        r"^(?:[\s\-–—:|]*(?:cover\s+[a-z0-9]+|1:\d+|variant|foil|virgin|sketch|incentive))\b",
+        tail,
+        re.IGNORECASE,
+    ):
         return ""
     if len(series) < 2:
         return ""
@@ -344,7 +347,6 @@ def extract_debuts_deterministically(
         covers = _extract_field(block, ["Cover(s)", "Covers", "Cover"])
         variant_raw = _extract_field(block, ["Variant Covers", "Variant Cover", "Variants"])
 
-        # Accept blocks with creator/price/UPC/solicitation markers so all publishers parse cleanly
         has_metadata = bool(
             writer
             or artist
@@ -373,11 +375,15 @@ def extract_debuts_deterministically(
         ratios = sorted(set(RATIO_RE.findall(block)), key=lambda r: int(r.split(":")[1]))
         ratio_str = ", ".join(ratios)
 
-        suggested_variants = [
-            v.strip(" ;,•-")
-            for v in re.split(r"\s*;\s*|\s*\|\s*|(?=\b1:\d+\b)", variant_raw)
-            if len(v.strip(" ;,•-")) >= 3
-        ][:8] if variant_raw else []
+        suggested_variants = (
+            [
+                v.strip(" ;,•-")
+                for v in re.split(r"\s*;\s*|\s*\|\s*|(?=\b1:\d+\b)", variant_raw)
+                if len(v.strip(" ;,•-")) >= 3
+            ][:8]
+            if variant_raw
+            else []
+        )
 
         img_indices: list[int] = []
         cover_urls: list[str] = []
