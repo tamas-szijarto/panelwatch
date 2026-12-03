@@ -27,7 +27,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install google-genai pydantic
 
-      - name: Run PanelWatch Frontier Skilled Agents
+      - name: Run PanelWatch v3.0 Frontier Skilled Agents
         env:
           PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -41,14 +41,14 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -u scripts/collect.py
 
-      - name: Commit and push updated releases.json
+      - name: Commit and push updated releases.json & post_cache.json
         run: |
           git config user.name "panelwatch-agent[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/releases.json
+          git add data/releases.json data/post_cache.json
           if git diff --staged --quiet; then
-            echo "No changes to data/releases.json"
+            echo "No changes to data files"
           else
-            git commit -m "chore(agent): update Gemini #1 analysis, covers & variants ($(date -u +'%Y-%m-%d'))"
+            git commit -m "chore(agent): update PanelWatch v3.0 #1 releases & cache ($(date -u +'%Y-%m-%d'))"
             git push
           fi

@@ -3,23 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PanelWatch — Skilled AI #1 Képregény & Hype Követő</title>
+  <title>PanelWatch v3.0 — Skilled AI #1 Képregény & Pull-List Követő</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/85 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div>
         <div class="flex items-center gap-2.5">
-          <span class="px-2 py-0.5 text-xs font-bold uppercase tracking-wider rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Skilled AI Agent</span>
+          <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">v3.0 Frontier AI</span>
           <h1 class="text-2xl font-extrabold tracking-tight text-white">PanelWatch <span class="text-amber-400">#1</span></h1>
         </div>
-        <p id="meta-subtitle" class="text-xs text-slate-400 mt-1">Betöltés...</p>
+        <p id="meta-subtitle" class="text-xs text-slate-400 mt-0.5">Betöltés...</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-export" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
-          Saját lista export (JSON)
+        <button id="btn-copy-pulllist" type="button"
+          class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-500/40 transition">
+          📋 LCS Pull-List másolása
+        </button>
+        <button id="btn-export" type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+          Export (JSON)
         </button>
         <label class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer transition">
           Import (JSON)
@@ -29,10 +35,54 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+    <!-- Pull-List Budget & Portfolio Summary Bar -->
+    <section id="pulllist-bar" class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400">🔔 Feliratkozva:</span>
+          <span id="stat-sub-count" class="font-bold text-sky-300 text-sm">0 db</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400">★ Kedvencek:</span>
+          <span id="stat-star-count" class="font-bold text-amber-300 text-sm">0 db</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400">Becsült borítóár (🔔):</span>
+          <span id="stat-est-cost" class="font-bold text-emerald-300 text-sm">$0.00</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400">Rögzített költés:</span>
+          <span id="stat-paid-cost" class="font-bold text-slate-200 text-sm">$0.00</span>
+        </div>
+      </div>
+      <div id="stat-month-breakdown" class="text-slate-400"></div>
+    </section>
+
+    <!-- Top 3 Picks Spotlight Banner -->
+    <section id="top-picks-section" class="hidden space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">🔥 A ciklus Top 3 Spec / Hype #1 ajánlata</h2>
+      </div>
+      <div id="top-picks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- Release Month Pill Tabs & View Toggle -->
+    <section class="flex flex-wrap items-center justify-between gap-3">
+      <div id="month-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+      <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800">
+        <button id="view-grid-btn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40">
+          Kártyák
+        </button>
+        <button id="view-table-btn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-slate-200">
+          Kompakt lista
+        </button>
+      </div>
+    </section>
+
     <!-- Filters -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-      <input id="filter-search" type="text" placeholder="Keresés cím, író, rajzoló, 1st app..."
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+      <input id="filter-search" type="text" placeholder="Keresés cím, író, rajzoló, 1st app, jegyzet..."
         class="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500" />
 
       <select id="filter-publisher"
@@ -45,6 +95,7 @@
         <option value="">Minden AI jelölt</option>
         <option value="deep">Csak Deep-Dive elemzettek</option>
         <option value="hot">Top Picks (Hype/Invest ≥ 8)</option>
+        <option value="foc">Van pontos FOC dátum</option>
         <option value="trending">Trending (+Δ emelkedő)</option>
       </select>
 
@@ -66,17 +117,47 @@
           <option value="hype">Hype pont</option>
           <option value="invest">Invest pont</option>
           <option value="date">Megjelenés</option>
+          <option value="foc">FOC dátum</option>
         </select>
         <span id="count-badge" class="shrink-0 px-2.5 py-2 bg-slate-950 rounded-lg border border-slate-800 font-bold text-amber-400 text-xs">0</span>
       </div>
     </section>
 
-    <!-- Notice / Errors -->
+    <!-- Notice / Toast -->
     <div id="alert-box" class="hidden p-4 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-200 text-sm"></div>
+    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-2xl"></div>
 
-    <!-- Comic Cards Grid -->
+    <!-- Comic Cards Grid / Compact Table -->
     <section id="comics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
   </main>
+
+  <!-- Cover Lightbox Modal -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
+      <div class="bg-slate-950 flex items-center justify-center p-4">
+        <img id="lb-img" src="" alt="" referrerpolicy="no-referrer" class="max-h-[75vh] w-auto rounded-lg object-contain shadow-lg" />
+      </div>
+      <div class="p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div id="lb-meta" class="text-xs font-semibold text-amber-400"></div>
+              <h3 id="lb-title" class="text-xl font-bold text-white mt-0.5"></h3>
+            </div>
+            <button id="lb-close" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕</button>
+          </div>
+          <div id="lb-scores" class="flex flex-wrap gap-1.5"></div>
+          <div id="lb-variants" class="flex flex-wrap gap-1.5"></div>
+          <p id="lb-notes" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+          <a id="lb-source" href="#" target="_blank" rel="noopener" class="text-xs font-semibold text-amber-400 hover:text-amber-300">
+            Eredeti solicitation megnyitása ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     const STORAGE_KEY = "panelwatch_user_overrides_v1";
@@ -84,6 +165,22 @@
     let userOverrides = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     let filterStarredOnly = false;
     let filterSubscribedOnly = false;
+    let selectedMonth = "";
+    let viewMode = "grid";
+
+    const HU_MONTHS = {
+      "01": "Január", "02": "Február", "03": "Március", "04": "Április",
+      "05": "Május", "06": "Június", "07": "Július", "08": "Augusztus",
+      "09": "Szeptember", "10": "Október", "11": "November", "12": "December"
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-box");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._pwToastTimer);
+      window._pwToastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
+    }
 
     function saveOverrides() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(userOverrides));
@@ -102,6 +199,113 @@
       return `<span class="ml-1 text-[10px] font-bold text-rose-400">${delta}</span>`;
     }
 
+    function exactFocBadge(focDate) {
+      if (!focDate) return "";
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const diffDays = Math.round((new Date(focDate) - new Date(todayStr)) / 86400000);
+      if (diffDays < 0) {
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">FOC: ${focDate} (lejárt)</span>`;
+      }
+      if (diffDays <= 7) {
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">⏰ FOC: ${focDate} (${diffDays} nap!)</span>`;
+      }
+      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">📅 FOC: ${focDate}</span>`;
+    }
+
+    function openLightbox(item) {
+      if (!item.cover_image) return;
+      document.getElementById("lb-img").src = item.cover_image;
+      document.getElementById("lb-meta").textContent = `${item.publisher} • ${item.date || "TBD"} • $${Number(item.price || 0).toFixed(2)}`;
+      document.getElementById("lb-title").textContent = item.title;
+      document.getElementById("lb-scores").innerHTML = `
+        <span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.hype)}">Hype: ${item.hype}/10</span>
+        <span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.invest)}">Invest: ${item.invest}/10</span>
+        ${item.scarcity_tier ? `<span class="px-2 py-0.5 rounded-lg text-xs bg-slate-800 text-slate-300 border border-slate-700">${item.scarcity_tier}</span>` : ""}
+        ${exactFocBadge(item.foc_date)}
+      `;
+      document.getElementById("lb-variants").innerHTML = (item.suggested_variants || [])
+        .map(v => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-200 border border-purple-500/35">★ ${v}</span>`)
+        .join(" ");
+      document.getElementById("lb-notes").textContent = item.notes || "";
+      document.getElementById("lb-source").href = item.source_url || item.source || "#";
+      document.getElementById("lightbox-modal").classList.remove("hidden");
+    }
+
+    function updateSummaryAndTopPicks(merged) {
+      const subs = merged.filter(c => c.subscribed);
+      const stars = merged.filter(c => c.starred);
+      const estCost = subs.reduce((acc, c) => acc + Number(c.price || 0), 0);
+      const paidCost = merged.reduce((acc, c) => acc + (parseFloat(c.paid) || 0), 0);
+
+      document.getElementById("stat-sub-count").textContent = `${subs.length} db`;
+      document.getElementById("stat-star-count").textContent = `${stars.length} db`;
+      document.getElementById("stat-est-cost").textContent = `$${estCost.toFixed(2)}`;
+      document.getElementById("stat-paid-cost").textContent = `$${paidCost.toFixed(2)}`;
+
+      const byMonth = {};
+      for (const c of subs) {
+        const ym = (c.date || "").slice(0, 7);
+        if (ym) byMonth[ym] = (byMonth[ym] || 0) + 1;
+      }
+      const breakdown = Object.entries(byMonth)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([ym, cnt]) => `${HU_MONTHS[ym.slice(5, 7)] || ym}: ${cnt} db`)
+        .join(" • ");
+      document.getElementById("stat-month-breakdown").textContent = breakdown ? `Havi bontás: ${breakdown}` : "";
+
+      // Top 3 Spotlight
+      const topSection = document.getElementById("top-picks-section");
+      const topGrid = document.getElementById("top-picks-grid");
+      if (merged.length > 0) {
+        topSection.classList.remove("hidden");
+        const top3 = [...merged]
+          .sort((a, b) => ((b.hype || 0) + (b.invest || 0)) - ((a.hype || 0) + (a.invest || 0)))
+          .slice(0, 3);
+        topGrid.innerHTML = "";
+        top3.forEach((item, idx) => {
+          const el = document.createElement("div");
+          el.className = "bg-gradient-to-br from-slate-900 to-amber-950/20 border border-amber-500/30 rounded-xl p-3 flex items-center gap-3";
+          el.innerHTML = `
+            <span class="shrink-0 w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-extrabold text-xs flex items-center justify-center">#${idx + 1}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] text-amber-400 font-semibold truncate">${item.publisher} • ${item.date || "TBD"}</div>
+              <div class="text-sm font-bold text-white truncate">${item.title}</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">Hype <strong class="text-emerald-300">${item.hype}/10</strong> • Invest <strong class="text-emerald-300">${item.invest}/10</strong></div>
+            </div>
+          `;
+          topGrid.appendChild(el);
+        });
+      }
+    }
+
+    function buildMonthTabs(merged) {
+      const container = document.getElementById("month-tabs");
+      const months = [...new Set(merged.map(c => (c.date || "").slice(0, 7)).filter(ym => ym.length === 7))].sort();
+      container.innerHTML = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.textContent = `Összes (${merged.length})`;
+      allBtn.className = !selectedMonth
+        ? "px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40"
+        : "px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200";
+      allBtn.onclick = () => { selectedMonth = ""; render(); };
+      container.appendChild(allBtn);
+
+      months.forEach(ym => {
+        const count = merged.filter(c => (c.date || "").startsWith(ym)).length;
+        const label = `${ym.slice(0, 4)} ${HU_MONTHS[ym.slice(5, 7)] || ym.slice(5, 7)} (${count})`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = label;
+        btn.className = selectedMonth === ym
+          ? "px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40"
+          : "px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200";
+        btn.onclick = () => { selectedMonth = ym; render(); };
+        container.appendChild(btn);
+      });
+    }
+
     function render() {
       const q = document.getElementById("filter-search").value.trim().toLowerCase();
       const pub = document.getElementById("filter-publisher").value;
@@ -113,17 +317,23 @@
         ...(userOverrides[c.id] || {})
       }));
 
+      updateSummaryAndTopPicks(merged);
+      buildMonthTabs(merged);
+
       let filtered = merged.filter(c => {
+        if (selectedMonth && !(c.date || "").startsWith(selectedMonth)) return false;
         if (pub && c.publisher !== pub) return false;
         if (filterStarredOnly && !c.starred) return false;
         if (filterSubscribedOnly && !c.subscribed) return false;
         if (conv === "deep" && c.verification_status !== "skilled_agent_analyzed") return false;
         if (conv === "hot" && (c.hype || 0) < 8 && (c.invest || 0) < 8) return false;
+        if (conv === "foc" && !c.foc_date) return false;
         if (conv === "trending" && (c.hype_delta || 0) <= 0 && (c.invest_delta || 0) <= 0) return false;
         if (q) {
           const hay = [
             c.title, c.publisher, c.writer, c.artist, c.notes,
             c.first_appearance, c.ratio, c.variant_tip, c.covers,
+            c.comp_title, c.scarcity_tier, c.user_note,
             ...(c.suggested_variants || [])
           ].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
@@ -135,6 +345,12 @@
         if (sort === "hype") return (b.hype || 0) - (a.hype || 0);
         if (sort === "invest") return (b.invest || 0) - (a.invest || 0);
         if (sort === "date") return (a.date || "").localeCompare(b.date || "");
+        if (sort === "foc") {
+          if (!a.foc_date && !b.foc_date) return 0;
+          if (!a.foc_date) return 1;
+          if (!b.foc_date) return -1;
+          return a.foc_date.localeCompare(b.foc_date);
+        }
         return ((b.hype || 0) + (b.invest || 0)) - ((a.hype || 0) + (a.invest || 0));
       });
 
@@ -143,121 +359,167 @@
       grid.innerHTML = "";
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500">Nincs a szűrésnek megfelelő #1 megjelenés.</div>`;
+        grid.className = "grid grid-cols-1";
+        grid.innerHTML = `<div class="text-center py-12 text-slate-500">Nincs a szűrésnek megfelelő #1 megjelenés.</div>`;
         return;
       }
 
-      for (const item of filtered) {
-        const card = document.createElement("article");
-        const isTrending = (item.hype_delta || 0) > 0 || (item.invest_delta || 0) > 0;
-        const skillsHtml = (item.skills_triggered || [])
-          .map(s => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${s}</span>`)
-          .join(" ");
-        const variantsHtml = (item.suggested_variants || [])
-          .map(v => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-200 border border-purple-500/35 font-medium">★ ${v}</span>`)
-          .join(" ");
-        const fallbackBadgeHtml = `
-          <div class="cover-fallback shrink-0 w-24 sm:w-28 aspect-[2/3] rounded-lg border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950/30 p-2.5 flex flex-col justify-between text-left shadow-inner">
-            <span class="text-[9px] font-bold uppercase tracking-wider text-amber-400/90 truncate">${item.publisher || "COMIC"}</span>
-            <span class="text-[11px] font-extrabold text-slate-200 leading-tight line-clamp-4">${item.title}</span>
-            <span class="text-[9px] font-semibold text-amber-300/70">#1 ISSUE</span>
-          </div>`;
-        const coverHtml = item.cover_image
-          ? `<div class="shrink-0">
-               <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener"
-                  class="w-24 sm:w-28 aspect-[2/3] rounded-lg overflow-hidden border border-slate-700/80 bg-slate-950 block group relative shadow-md">
-                 <img src="${item.cover_image}" alt="${item.title} cover" loading="lazy" referrerpolicy="no-referrer"
-                      onerror="this.closest('a').style.display='none'; this.closest('a').nextElementSibling.classList.remove('hidden');"
-                      class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                 <span class="absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-bold rounded bg-slate-950/85 text-amber-300 border border-slate-700/70">#1</span>
-               </a>
-               <div class="hidden">${fallbackBadgeHtml}</div>
-             </div>`
-          : fallbackBadgeHtml;
-
-        card.className = "bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-slate-700 transition";
-        card.innerHTML = `
-          <div class="space-y-3">
-            <div class="flex items-start gap-3.5">
-              ${coverHtml}
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-400">
-                  <div class="flex items-center gap-1.5">
-                    <span class="font-semibold text-amber-400">${item.publisher}</span>
-                    <span>•</span>
-                    <span>${item.date || "TBD"}</span>
-                    <span>•</span>
-                    <span>$${Number(item.price || 0).toFixed(2)}</span>
-                  </div>
-                  ${isTrending ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-500/40">📈 TRENDING</span>` : ""}
-                </div>
-
-                <h2 class="text-base sm:text-lg font-bold text-white mt-1 leading-snug">
-                  <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="hover:text-amber-300 transition">
-                    ${item.title}
-                  </a>
-                </h2>
-
-                <div class="flex flex-wrap items-center gap-1.5 mt-2">
-                  <span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.hype)}">
-                    Hype: ${item.hype}/10${deltaBadge(item.hype_delta)}
-                  </span>
-                  <span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.invest)}">
-                    Invest: ${item.invest}/10${deltaBadge(item.invest_delta)}
-                  </span>
-                  ${item.ratio ? `<span class="px-2 py-0.5 rounded-lg text-[11px] bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
-                </div>
+      if (viewMode === "table") {
+        grid.className = "space-y-2";
+        for (const item of filtered) {
+          const row = document.createElement("div");
+          row.className = "bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:border-slate-700 transition";
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-amber-400">${item.publisher}</span>
+                <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="font-bold text-sm text-white hover:text-amber-300">${item.title}</a>
+                <span class="text-xs text-slate-400">• ${item.date || "TBD"} • $${Number(item.price || 0).toFixed(2)}</span>
+                ${exactFocBadge(item.foc_date)}
               </div>
+              <div class="text-xs text-slate-400 mt-0.5 truncate">${item.writer || "—"} / ${item.artist || "—"} ${item.suggested_variants?.length ? `• Variánsok: ${item.suggested_variants.join(", ")}` : ""}</div>
             </div>
-
-            <div class="flex flex-wrap gap-1">${skillsHtml}</div>
-
-            ${variantsHtml ? `
-              <div class="bg-purple-950/20 border border-purple-500/25 rounded-lg p-2.5 space-y-1.5">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-purple-300">Ajánlott variánsok / borítók</div>
-                <div class="flex flex-wrap gap-1.5">${variantsHtml}</div>
-              </div>
-            ` : ""}
-
-            <div class="text-xs text-slate-300 space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
-              <div><span class="text-slate-500">Író:</span> ${item.writer || "—"}</div>
-              <div><span class="text-slate-500">Rajzoló:</span> ${item.artist || "—"}</div>
-              ${item.covers ? `<div><span class="text-slate-500">Összes borító:</span> ${item.covers}</div>` : ""}
-              ${item.variant_tip ? `<div class="text-purple-300/90"><span class="text-slate-500">Variáns tipp:</span> ${item.variant_tip}</div>` : ""}
-              ${item.first_appearance ? `<div class="text-amber-300/90 pt-1"><span class="text-slate-500">Key / 1st App:</span> ${item.first_appearance}</div>` : ""}
-            </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed">${item.notes || ""}</p>
-          </div>
-
-          <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <button type="button" data-id="${item.id}" title="Kedvenc (Érdekel)"
-                class="star-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${item.starred ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "bg-slate-950 border-slate-700 text-slate-400 hover:text-amber-300"}">
-                <svg class="w-4 h-4" fill="${item.starred ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
-                </svg>
-                <span>Kedvenc</span>
-              </button>
+              <span class="px-2 py-0.5 rounded text-xs font-bold border ${scoreBadgeColor(item.hype)}">H: ${item.hype}</span>
+              <span class="px-2 py-0.5 rounded text-xs font-bold border ${scoreBadgeColor(item.invest)}">I: ${item.invest}</span>
+              <button type="button" data-id="${item.id}" class="star-btn px-2 py-1 rounded border text-xs ${item.starred ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "bg-slate-950 border-slate-700 text-slate-400"}">★</button>
+              <button type="button" data-id="${item.id}" class="sub-btn px-2 py-1 rounded border text-xs ${item.subscribed ? "bg-sky-500/20 border-sky-500/50 text-sky-300" : "bg-slate-950 border-slate-700 text-slate-400"}">🔔</button>
+            </div>
+          `;
+          grid.appendChild(row);
+        }
+      } else {
+        grid.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4";
+        for (const item of filtered) {
+          const card = document.createElement("article");
+          const isTrending = (item.hype_delta || 0) > 0 || (item.invest_delta || 0) > 0;
+          const skillsHtml = (item.skills_triggered || [])
+            .map(s => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${s}</span>`)
+            .join(" ");
+          const variantsHtml = (item.suggested_variants || [])
+            .map(v => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-200 border border-purple-500/35 font-medium">★ ${v}</span>`)
+            .join(" ");
+          const fallbackBadgeHtml = `
+            <div class="cover-fallback shrink-0 w-24 sm:w-28 aspect-[2/3] rounded-lg border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950/30 p-2.5 flex flex-col justify-between text-left shadow-inner">
+              <span class="text-[9px] font-bold uppercase tracking-wider text-amber-400/90 truncate">${item.publisher || "COMIC"}</span>
+              <span class="text-[11px] font-extrabold text-slate-200 leading-tight line-clamp-4">${item.title}</span>
+              <span class="text-[9px] font-semibold text-amber-300/70">#1 ISSUE</span>
+            </div>`;
+          const coverHtml = item.cover_image
+            ? `<div class="shrink-0">
+                 <button type="button" data-lb-id="${item.id}" title="Borító nagyítása"
+                    class="lb-trigger w-24 sm:w-28 aspect-[2/3] rounded-lg overflow-hidden border border-slate-700/80 bg-slate-950 block group relative shadow-md cursor-zoom-in">
+                   <img src="${item.cover_image}" alt="${item.title} cover" loading="lazy" referrerpolicy="no-referrer"
+                        onerror="this.closest('button').style.display='none'; this.closest('button').nextElementSibling.classList.remove('hidden');"
+                        class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                   <span class="absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-bold rounded bg-slate-950/85 text-amber-300 border border-slate-700/70">🔍 #1</span>
+                 </button>
+                 <div class="hidden">${fallbackBadgeHtml}</div>
+               </div>`
+            : fallbackBadgeHtml;
 
-              <button type="button" data-id="${item.id}" title="Feliratkozva (Pull List / Subscribed)"
-                class="sub-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${item.subscribed ? "bg-sky-500/20 border-sky-500/50 text-sky-300" : "bg-slate-950 border-slate-700 text-slate-400 hover:text-sky-300"}">
-                <svg class="w-4 h-4" fill="${item.subscribed ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
-                </svg>
-                <span>Feliratkozva</span>
-              </button>
+          card.className = "bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3.5 hover:border-slate-700 transition";
+          card.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex items-start gap-3.5">
+                ${coverHtml}
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-400">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-semibold text-amber-400">${item.publisher}</span>
+                      <span>•</span>
+                      <span>${item.date || "TBD"}</span>
+                      <span>•</span>
+                      <span>$${Number(item.price || 0).toFixed(2)}</span>
+                    </div>
+                    ${isTrending ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-500/40">📈 TRENDING</span>` : ""}
+                  </div>
+
+                  <h2 class="text-base sm:text-lg font-bold text-white mt-1 leading-snug">
+                    <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="hover:text-amber-300 transition">
+                      ${item.title}
+                    </a>
+                  </h2>
+
+                  <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                    <span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.hype)}">
+                      Hype: ${item.hype}/10${deltaBadge(item.hype_delta)}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.invest)}">
+                      Invest: ${item.invest}/10${deltaBadge(item.invest_delta)}
+                    </span>
+                    ${item.ratio ? `<span class="px-2 py-0.5 rounded-lg text-[11px] bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
+                    ${exactFocBadge(item.foc_date)}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1">
+                ${item.scarcity_tier ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-200 border border-amber-500/25">${item.scarcity_tier}</span>` : ""}
+                ${skillsHtml}
+              </div>
+
+              ${variantsHtml ? `
+                <div class="bg-purple-950/20 border border-purple-500/25 rounded-lg p-2.5 space-y-1.5">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-purple-300">Ajánlott variánsok / borítók</div>
+                  <div class="flex flex-wrap gap-1.5">${variantsHtml}</div>
+                </div>
+              ` : ""}
+
+              <div class="text-xs text-slate-300 space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
+                <div><span class="text-slate-500">Író:</span> ${item.writer || "—"}</div>
+                <div><span class="text-slate-500">Rajzoló:</span> ${item.artist || "—"}</div>
+                ${item.covers ? `<div><span class="text-slate-500">Összes borító:</span> ${item.covers}</div>` : ""}
+                ${item.variant_tip ? `<div class="text-purple-300/90"><span class="text-slate-500">Variáns tipp:</span> ${item.variant_tip}</div>` : ""}
+                ${item.first_appearance ? `<div class="text-amber-300/90 pt-0.5"><span class="text-slate-500">Key / 1st App:</span> ${item.first_appearance}</div>` : ""}
+                ${item.comp_title ? `<div class="text-emerald-300/90 pt-0.5"><span class="text-slate-500">Piaci Comp:</span> ${item.comp_title}</div>` : ""}
+              </div>
+
+              <p class="text-xs text-slate-300 leading-relaxed">${item.notes || ""}</p>
+
+              <!-- Personal Note -->
+              <div>
+                <input data-id="${item.id}" type="text" placeholder="Saját jegyzet (pl. Cover B-t kérni a boltban)..." value="${(item.user_note || "").replace(/"/g, "&quot;")}"
+                  class="note-input w-full bg-slate-950/80 border border-slate-800 focus:border-amber-500/50 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-600 focus:outline-none" />
+              </div>
             </div>
 
-            <div class="flex items-center gap-1.5 text-xs text-slate-400">
-              <span>Ár ($):</span>
-              <input data-id="${item.id}" type="number" step="0.01" placeholder="0.00" value="${item.paid || ""}"
-                class="paid-input w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100" />
+            <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button type="button" data-id="${item.id}" title="Kedvenc (Érdekel)"
+                  class="star-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${item.starred ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "bg-slate-950 border-slate-700 text-slate-400 hover:text-amber-300"}">
+                  <svg class="w-4 h-4" fill="${item.starred ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                  </svg>
+                  <span>Kedvenc</span>
+                </button>
+
+                <button type="button" data-id="${item.id}" title="Feliratkozva (Pull List / Subscribed)"
+                  class="sub-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${item.subscribed ? "bg-sky-500/20 border-sky-500/50 text-sky-300" : "bg-slate-950 border-slate-700 text-slate-400 hover:text-sky-300"}">
+                  <svg class="w-4 h-4" fill="${item.subscribed ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                  </svg>
+                  <span>Feliratkozva</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1.5 text-xs text-slate-400">
+                <span>Ár ($):</span>
+                <input data-id="${item.id}" type="number" step="0.01" placeholder="0.00" value="${item.paid || ""}"
+                  class="paid-input w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-100" />
+              </div>
             </div>
-          </div>
-        `;
-        grid.appendChild(card);
+          `;
+          grid.appendChild(card);
+        }
       }
+
+      document.querySelectorAll(".lb-trigger").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = merged.find(c => c.id === btn.dataset.lbId);
+          if (item) openLightbox(item);
+        });
+      });
 
       document.querySelectorAll(".star-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -284,6 +546,16 @@
           const id = e.target.dataset.id;
           userOverrides[id] = { ...(userOverrides[id] || {}), paid: e.target.value };
           saveOverrides();
+          render();
+        });
+      });
+
+      document.querySelectorAll(".note-input").forEach(inp => {
+        inp.addEventListener("change", e => {
+          const id = e.target.dataset.id;
+          userOverrides[id] = { ...(userOverrides[id] || {}), user_note: e.target.value };
+          saveOverrides();
+          showToast("Jegyzet elmentve.");
         });
       });
     }
@@ -339,6 +611,48 @@
         ? "flex-1 px-2.5 py-2 rounded-lg text-xs font-semibold border border-sky-500/50 bg-sky-500/20 text-sky-300 transition"
         : "flex-1 px-2.5 py-2 rounded-lg text-xs font-semibold border border-slate-800 bg-slate-950 text-slate-400 hover:text-sky-300 transition";
       render();
+    });
+
+    document.getElementById("view-grid-btn").addEventListener("click", () => {
+      viewMode = "grid";
+      document.getElementById("view-grid-btn").className = "px-2.5 py-1 text-xs font-semibold rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40";
+      document.getElementById("view-table-btn").className = "px-2.5 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-slate-200";
+      render();
+    });
+
+    document.getElementById("view-table-btn").addEventListener("click", () => {
+      viewMode = "table";
+      document.getElementById("view-table-btn").className = "px-2.5 py-1 text-xs font-semibold rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40";
+      document.getElementById("view-grid-btn").className = "px-2.5 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-slate-200";
+      render();
+    });
+
+    document.getElementById("btn-copy-pulllist").addEventListener("click", async () => {
+      const merged = baseComics.map(c => ({ ...c, ...(userOverrides[c.id] || {}) }));
+      const subs = merged.filter(c => c.subscribed);
+      if (subs.length === 0) {
+        showToast("Még nincs 🔔 Feliratkozva jelölt képregényed!");
+        return;
+      }
+      const lines = ["PanelWatch #1 Pull-List:"];
+      subs.sort((a, b) => (a.date || "").localeCompare(b.date || "")).forEach(c => {
+        const vars = (c.suggested_variants || []).slice(0, 2).join(", ");
+        const foc = c.foc_date ? ` [FOC: ${c.foc_date}]` : "";
+        const note = c.user_note ? ` — Jegyzet: ${c.user_note}` : "";
+        lines.append
+        lines.push(`- ${c.title} (${c.publisher}, ${c.date || "TBD"})${foc}${vars ? ` | Variáns: ${vars}` : ""}${note}`);
+      });
+      await navigator.clipboard.writeText(lines.join("\n"));
+      showToast(`✅ ${subs.length} feliratkozott füzet kimásolva a vágólapra!`);
+    });
+
+    document.getElementById("lb-close").addEventListener("click", () => {
+      document.getElementById("lightbox-modal").classList.add("hidden");
+    });
+    document.getElementById("lightbox-modal").addEventListener("click", e => {
+      if (e.target.id === "lightbox-modal") {
+        document.getElementById("lightbox-modal").classList.add("hidden");
+      }
     });
 
     document.getElementById("btn-export").addEventListener("click", () => {
