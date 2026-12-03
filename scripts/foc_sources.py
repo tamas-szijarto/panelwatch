@@ -7,22 +7,32 @@ weekly FOC product lists publicly at https://www.lunardistribution.com/?foc=MM/D
 Every product tile carries the exact distributor FOC and in-store date, which is more
 reliable than the publisher solicitation (dates often shift after solicitation).
 
-Penguin Random House Comics (Marvel, BOOM!, Dark Horse, IDW, Oni...) loads its FOC title
-lists through an authenticated retailer API, so it is not scraped; Marvel's FOC dates come
-from the publisher's own release schedule in the solicitation post instead.
+Penguin Random House Comics (Marvel, BOOM!, Dark Horse, IDW, Oni...) publishes public FOC
+title lists (e.g. https://prhcomics.com/dynamic-titlelist/comics-foc-date-one-week/). The
+list is loaded through the site's public WordPress AJAX endpoint (anonymous nonce), which
+also accepts a wider FOC date range, so one query covers past and upcoming FOC weeks.
 """
 
 from __future__ import annotations
 
 import html
+import http.cookiejar
+import json
 import re
 import time
+import urllib.parse
+import urllib.request
 from datetime import date, timedelta
 from html.parser import HTMLParser
 from typing import Callable, Optional
 
 LUNAR_BASE = "https://www.lunardistribution.com/"
 LUNAR_SOURCE = "Lunar Distribution"
+PRH_AJAX = "https://prhcomics.com/wp/wp-admin/admin-ajax.php"
+PRH_FOC_PAGE = "https://prhcomics.com/dynamic-titlelist/comics-foc-date-one-week/"
+PRH_SOURCE = "Penguin Random House Comics"
+_MON = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
 
 _ISSUE_ONE_RE = re.compile(r"^(?P<series>.+?)\s*#\s*1(?!\d)(?P<rest>.*)$")
 _RATIO_RE = re.compile(r"\b(?:INC\s+)?1\s*:\s*(\d{2,4})\b")
@@ -58,6 +68,17 @@ def _us_date(raw: str) -> str:
         return ""
 
 
+def _named_date(raw: str) -> str:
+    """'Dec 07, 2026' -> '2026-12-07'"""
+    m = re.search(r"([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})", raw or "")
+    if not m or m.group(1).lower() not in _MON:
+        return ""
+    try:
+        return date(int(m.group(3)), _MON[m.group(1).lower()], int(m.group(2))).isoformat()
+    except ValueError:
+        return ""
+
+
 class _LunarProductParser(HTMLParser):
     """Collects the data-* attributes of every Lunar product tile."""
 
@@ -87,13 +108,47 @@ def parse_lunar_products(page_html: str) -> list[dict[str, str]]:
     return parser.products
 
 
+def _strip_tags(fragment: str) -> str:
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", fragment)).split())
+
+
+def parse_prh_products(content_html: str) -> list[dict[str, str]]:
+    """Parses PRH title-list HTML (one <article> per product)."""
+    out: list[dict[str, str]] = []
+    for art in re.findall(r"<article>(.*?)</article>", content_html, re.S):
+        title_m = re.search(r'titlelist-meta-title"[^>]*>(.*?)</div>', art, re.S)
+        if not title_m:
+            continue
+        foc = instore = ""
+        for block in re.findall(r'titlelist-meta-onsale"[^>]*>(.*?)</div>', art, re.S):
+            text = _strip_tags(block)
+            if text.upper().startswith("FOC"):
+                foc = _named_date(text)
+            elif text.lower().startswith("on sale"):
+                instore = _named_date(text)
+        freq_m = re.search(r'series-frequency"[^>]*>(.*?)</div>', art, re.S)
+        div_m = re.search(r'titlelist-meta-division[^"]*"[^>]*>(.*?)</div>', art, re.S)
+        isbn_m = re.search(r'titlelist-meta-isbn"[^>]*>\s*(\d+)', art)
+        out.append(
+            {
+                "title": _strip_tags(title_m.group(1)),
+                "foc": foc,
+                "instore": instore,
+                "code": isbn_m.group(1) if isbn_m else "",
+                "frequency": _strip_tags(freq_m.group(1)).replace("Series Frequency:", "").strip() if freq_m else "",
+                "publisher": _strip_tags(div_m.group(1)) if div_m else "",
+            }
+        )
+    return out
+
+
 def _cover_label(rest: str) -> str:
     """'(OF 5) CVR I INC 1:25 RAFAEL ALBUQUERQUE CARD STOCK VAR' -> 'CVR I INC 1:25 RAFAEL ...'"""
     rest = re.sub(r"\((?:OF\s+\d+|MR|NET|RES)\)", "", rest).strip(" -")
     return " ".join(rest.split())
 
 
-def build_foc_index(products: list[dict[str, str]]) -> dict[str, dict]:
+def build_foc_index(products: list[dict[str, str]], source: str = LUNAR_SOURCE) -> dict[str, dict]:
     """
     Groups #1 products by series key. FOC / in-store use the main (CVR A) product when
     present, otherwise the most common value. Ratio variants are listed, rarest first.
@@ -109,7 +164,7 @@ def build_foc_index(products: list[dict[str, str]]) -> dict[str, dict]:
 
     index: dict[str, dict] = {}
     for key, items in grouped.items():
-        main = next((i for i in items if re.search(r"\bCVR\s+A\b", i["title"])), None)
+        main = next((i for i in items if re.search(r"\b(?:CVR|COVER)\s+A\b", i["title"])), None)
 
         def _mode(field: str) -> str:
             vals = [i[field] for i in items if i[field]]
@@ -122,7 +177,7 @@ def build_foc_index(products: list[dict[str, str]]) -> dict[str, dict]:
         for i in items:
             m = _ISSUE_ONE_RE.match(i["title"])
             label = _cover_label(m.group("rest")) if m else ""
-            if not label or label in seen or re.search(r"\bCVR\s+A\b", label):
+            if not label or label in seen or re.search(r"\b(?:CVR|COVER)\s+A\b", label):
                 continue
             seen.add(label)
             r = _RATIO_RE.search(label)
@@ -131,14 +186,15 @@ def build_foc_index(products: list[dict[str, str]]) -> dict[str, dict]:
         titles = [i["title"] for i in items]
         index[key] = {
             # Distributor classification: a one-shot or a facsimile/reprint is not a new series.
-            "one_shot": any(_ONE_SHOT_RE.search(t) for t in titles),
+            "one_shot": any(_ONE_SHOT_RE.search(t) for t in titles)
+            or any(_ONE_SHOT_RE.search(i.get("frequency", "").upper()) for i in items),
             "reprint": all(_REPRINT_RE.search(t) for t in titles),
             "foc": foc,
             "instore": instore,
             "title": (main or items[0])["title"],
             "variants": [label for _, label in variants],
             "ratio_variants": [label for ratio, label in variants if ratio],
-            "source": LUNAR_SOURCE,
+            "source": source,
         }
     return index
 
@@ -171,3 +227,84 @@ def fetch_lunar_foc_index(
     index = build_foc_index(list(products.values()))
     print(f"[FOC] Lunar Distribution: {ok_pages} weeks read, {len(products)} products, {len(index)} #1 series")
     return index
+
+
+def _prh_opener() -> urllib.request.OpenerDirector:
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    opener.addheaders = [
+        ("User-Agent", "Mozilla/5.0 (X11; Linux x86_64) PanelWatch/3.5"),
+        ("Referer", PRH_FOC_PAGE),
+        ("X-Requested-With", "XMLHttpRequest"),
+    ]
+    return opener
+
+
+def _prh_post(opener: urllib.request.OpenerDirector, data: dict[str, str], timeout: int = 40) -> dict:
+    body = urllib.parse.urlencode(data).encode("utf-8")
+    with opener.open(PRH_AJAX, data=body, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+
+def fetch_prh_foc_index(
+    today: date,
+    weeks_back: int = 4,
+    weeks_ahead: int = 12,
+    rows: int = 100,
+    max_pages: int = 30,
+    pause_s: float = 0.5,
+    post: Optional[Callable[[dict[str, str]], dict]] = None,
+) -> dict[str, dict]:
+    """
+    Reads PRH Comics' public FOC title list for a FOC date range (default: 4 weeks back to
+    12 weeks ahead, which includes the 'FOC date one week out' list). Never raises.
+    """
+    start_d = today - timedelta(weeks=weeks_back)
+    end_d = today + timedelta(weeks=weeks_ahead)
+    try:
+        if post is None:
+            opener = _prh_opener()
+            post = lambda data: _prh_post(opener, data)  # noqa: E731
+        nonce = post({"action": "get_nonce"}).get("nonce", "")
+        params = json.dumps(
+            {
+                "catSetId": "CM",
+                "catUri": "all-categories-comics",
+                "focDateFrom": urllib.parse.quote(start_d.strftime("%m/%d/%Y"), safe=""),
+                "focDateTo": urllib.parse.quote(end_d.strftime("%m/%d/%Y"), safe=""),
+                "sort": ["name"],
+                "dir": ["asc"],
+            }
+        )
+        products: dict[str, dict[str, str]] = {}
+        start = 0
+        for _ in range(max_pages):
+            resp = post(
+                {
+                    "product_load_nonce": nonce,
+                    "action": "get_product_list",
+                    "postType": "dynamic-titlelist",
+                    "postId": "15498",
+                    "isbns": "[]",
+                    "params": params,
+                    "filters": "",
+                    "layout": "list",
+                    "start": str(start),
+                    "rows": str(rows),
+                    "sort": "",
+                }
+            )
+            if not resp.get("success"):
+                raise RuntimeError("PRH title list request was rejected")
+            data = resp.get("data") or {}
+            for p in parse_prh_products(data.get("content") or ""):
+                products.setdefault(p["code"] or f"{p['title']}|{p['foc']}", p)
+            if not data.get("more"):
+                break
+            start = int(data.get("next_start_limit") or start + rows)
+            time.sleep(pause_s)
+        index = build_foc_index(list(products.values()), source=PRH_SOURCE)
+        print(f"[FOC] PRH Comics: {len(products)} products ({start_d} -> {end_d}), {len(index)} #1 series")
+        return index
+    except Exception as exc:
+        print(f"[FOC] PRH Comics FOC list skipped: {exc}")
+        return {}

@@ -1,25 +1,17 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T17:11:41+0100",
+  "updatedAt": "2026-12-03T17:16:36+0100",
   "windowStart": "2026-12-03",
   "windowEnd": "2027-02-28",
   "source": "ComicReleases.com Solicitations + Pure Deterministic Extractor + Gemini Frontier Agent v3.5",
-  "candidateCount": 44,
+  "candidateCount": 42,
   "deepDivedCount": 0,
-  "reusedFromMemoryCount": 44,
+  "reusedFromMemoryCount": 39,
   "postCacheHits": 22,
   "errors": [],
   "focWarnDays": 7,
-  "focExpiredRemovedCount": 6,
+  "focExpiredRemovedCount": 8,
   "focWarnings": [
-    {
-      "id": "pw_59ef48ee0e03",
-      "title": "Dr Syn #1",
-      "publisher": "Oni Press",
-      "foc_date": "2026-12-07",
-      "foc_estimated": true,
-      "foc_days_left": 4
-    },
     {
       "id": "pw_ae23c1961cc3",
       "title": "HULK WAR: INFERNAL RAGE #1",
@@ -29,11 +21,19 @@
       "foc_days_left": 4
     },
     {
-      "id": "pw_52fab8101a74",
-      "title": "Hellraiser: Hellbound Hearts #1",
-      "publisher": "BOOM!",
+      "id": "pw_ab1be8ff522f",
+      "title": "MAGNETO: END OF DAYS #1",
+      "publisher": "Marvel",
       "foc_date": "2026-12-07",
-      "foc_estimated": true,
+      "foc_estimated": false,
+      "foc_days_left": 4
+    },
+    {
+      "id": "pw_58d474ee79fa",
+      "title": "We Cannot Remain #1",
+      "publisher": "Independent",
+      "foc_date": "2026-12-07",
+      "foc_estimated": false,
       "foc_days_left": 4
     }
   ],
@@ -46,7 +46,7 @@
       "release_date": "2027-02-10",
       "foc_date": "2027-01-11",
       "foc_estimated": false,
-      "foc_source": "Kiadói solicitation",
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "ALEX SEGURA",
       "artist": "FARID KARAMI",
@@ -534,7 +534,7 @@
       "release_date": "2027-02-03",
       "foc_date": "2026-12-07",
       "foc_estimated": false,
-      "foc_source": "Kiadói solicitation",
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "PHILLIP KENNEDY JOHNSON",
       "artist": "NIC KLEIN",
@@ -611,9 +611,9 @@
       "publisher": "Marvel",
       "date": "2027-02-03",
       "release_date": "2027-02-03",
-      "foc_date": "2026-12-21",
+      "foc_date": "2026-12-07",
       "foc_estimated": false,
-      "foc_source": "Kiadói solicitation",
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "BRIAN MICHAEL BENDIS",
       "artist": "ANDREA SORRENTINO",
@@ -681,8 +681,8 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 18,
-      "foc_status": "open"
+      "foc_days_left": 4,
+      "foc_status": "soon"
     },
     {
       "id": "pw_cc45205c102d",
@@ -692,7 +692,7 @@
       "release_date": "2027-02-10",
       "foc_date": "2027-01-11",
       "foc_estimated": false,
-      "foc_source": "Kiadói solicitation",
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "WES CRAIG",
       "artist": "PERE PÉREZ",
@@ -757,7 +757,7 @@
       "release_date": "2027-02-17",
       "foc_date": "2027-01-18",
       "foc_estimated": false,
-      "foc_source": "Kiadói solicitation",
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "MIKKI KENDALL",
       "artist": "GEORGES JEANTY",
@@ -813,9 +813,9 @@
       "publisher": "Dark Horse",
       "date": "2027-02-24",
       "release_date": "2027-02-24",
-      "foc_date": "2027-01-25",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "foc_date": "2027-01-11",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "Alyssa Wong",
       "artist": "Elisabetta D’Amico and Vincenzo Carratù",
@@ -888,7 +888,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 53,
+      "foc_days_left": 39,
       "foc_status": "open"
     },
     {
@@ -899,7 +899,7 @@
       "release_date": "2027-01-20",
       "foc_date": "2026-12-14",
       "foc_estimated": false,
-      "foc_source": "Kiadói solicitation",
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "CODY ZIGLAR",
       "artist": "JUSTIN MASON",
@@ -971,7 +971,7 @@
       "release_date": "2027-01-20",
       "foc_date": "2026-12-14",
       "foc_estimated": false,
-      "foc_source": "Kiadói solicitation",
+      "foc_source": "Penguin Random House Comics",
       "price": 5.99,
       "writer": "DAVE FILONI & RODNEY BARNES",
       "artist": "ANDREA DI VITO",
@@ -1012,6 +1012,99 @@
       "notes": "STAR WARS: AHSOKA — ESCAPE FROM THRAWN #1 (Marvel, 2027-01-20) új #1 sorozatindítás (DAVE FILONI & RODNEY BARNES / ANDREA DI VITO, $5.99). Ratio variánsok: 1:25, 1:50. Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
       "source": "https://www.comicreleases.com/2026/10/marvel-january-2027-solicitations/",
       "source_url": "https://www.comicreleases.com/2026/10/marvel-january-2027-solicitations/",
+      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
+      "checked_at": "2026-12-03",
+      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
+      "actual_sales": [],
+      "reviewRequired": true,
+      "demo": false,
+      "foc_days_left": 11,
+      "foc_status": "open"
+    },
+    {
+      "id": "pw_a9ad3c2a4328",
+      "title": "Dr Syn #1",
+      "publisher": "Oni Press",
+      "date": "2027-01-27",
+      "release_date": "2027-01-27",
+      "foc_date": "2026-12-14",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
+      "price": 4.99,
+      "writer": "Michael E. Uslan and Steven S. DeKnight",
+      "artist": "Sebastián Cabrol",
+      "covers": "Dustin Weaver",
+      "ratio": "1:10, 1:20, 1:50",
+      "suggested_variants": [
+        "COVER H KELLEY JONES 1:50 VAR [1:50]",
+        "COVER G JEFFREY ALAN LOVE 1:20 VAR [1:20]",
+        "COVER F DUSTIN WEAVER CHARACTER DESIGN 1:10 VAR [1:10]"
+      ],
+      "scarcity_tier": "Alacsony/közepes indie példányszám",
+      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
+      "skills_triggered": [
+        "DeterministicBaseline"
+      ],
+      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011.jpg",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011-198x300.jpg",
+      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201011.jpg&w=480&output=webp",
+      "cover_gallery": [
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011.jpg",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011-198x300.jpg",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201011.jpg&w=480&output=webp",
+          "label": "Cover A",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201071.jpg",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201071-198x300.jpg",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201071.jpg&w=480&output=webp",
+          "label": "Variant #1",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201061.jpg",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201061-195x300.jpg",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201061.jpg&w=480&output=webp",
+          "label": "Variant #2",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201051.jpg",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201051-198x300.jpg",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201051.jpg&w=480&output=webp",
+          "label": "Variant #3",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201041.jpg",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201041-198x300.jpg",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201041.jpg&w=480&output=webp",
+          "label": "Variant #4",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201031.jpg",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201031-198x300.jpg",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201031.jpg&w=480&output=webp",
+          "label": "Variant #5",
+          "is_recommended": false
+        }
+      ],
+      "hype": 6,
+      "invest": 8,
+      "hype_delta": 0,
+      "invest_delta": 0,
+      "hype_score": 6,
+      "investment_score": 8,
+      "scores_confidence": "medium",
+      "status": "review",
+      "verification_status": "deterministic_baseline",
+      "paid": "",
+      "notes": "Dr Syn #1 (Oni Press, 2027-01-27) új #1 sorozatindítás (Michael E. Uslan and Steven S. DeKnight / Sebastián Cabrol, $4.99). Ratio variánsok: 1:10, 1:20, 1:50. Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
+      "source": "https://www.comicreleases.com/2026/10/oni-press-january-2027-solicitations/",
+      "source_url": "https://www.comicreleases.com/2026/10/oni-press-january-2027-solicitations/",
       "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
       "checked_at": "2026-12-03",
       "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
@@ -1256,7 +1349,7 @@
       "release_date": "2027-01-27",
       "foc_date": "2026-12-21",
       "foc_estimated": false,
-      "foc_source": "Kiadói solicitation",
+      "foc_source": "Penguin Random House Comics",
       "price": 5.99,
       "writer": "JED MACKAY, STEPHEN GRAHAM JONES & RAINBOW ROWELL",
       "artist": "LUCAS WERNECK & ALESSANDRO CAPPUCCIO",
@@ -1317,14 +1410,14 @@
       "publisher": "BOOM!",
       "date": "2027-02-10",
       "release_date": "2027-02-10",
-      "foc_date": "2027-01-11",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "foc_date": "2026-12-28",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "Breyden Boyd",
       "artist": "Nathan Wells",
       "covers": "Nathan Wells",
-      "ratio": "",
+      "ratio": "1:10, 1:25, 1:50",
       "suggested_variants": [
         "Dressed, Andrade, Design, Glow in the Dark, Full Art, Wells, Full Art, TBA, Full Art, Horvath, and Dressed, TBA"
       ],
@@ -1399,63 +1492,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 39,
-      "foc_status": "open"
-    },
-    {
-      "id": "pw_232917b8ebf5",
-      "title": "Marian Heretic: Book of Joan #1",
-      "publisher": "BOOM!",
-      "date": "2027-02-17",
-      "release_date": "2027-02-17",
-      "foc_date": "2027-01-18",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
-      "price": 7.99,
-      "writer": "Tini Howard",
-      "artist": "Joe Jaro",
-      "covers": "Joe Jaro",
-      "ratio": "",
-      "suggested_variants": [
-        "Dressed, Vereli, Full Art, Brailsford, and Dressed, TBA"
-      ],
-      "scarcity_tier": "Alacsony/közepes indie példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401394901011.webp",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401394901011-195x300.webp",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401394901011.webp&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401394901011.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401394901011-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401394901011.webp&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 7,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 7,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "Marian Heretic: Book of Joan #1 (BOOM!, 2027-02-17) új #1 sorozatindítás (Tini Howard / Joe Jaro, $7.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/11/boom-february-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/11/boom-february-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 46,
+      "foc_days_left": 25,
       "foc_status": "open"
     },
     {
@@ -1464,14 +1501,14 @@
       "publisher": "BOOM!",
       "date": "2027-02-03",
       "release_date": "2027-02-03",
-      "foc_date": "2027-01-04",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "foc_date": "2026-12-21",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 7.99,
       "writer": "David Pepose",
       "artist": "Ruben Rojas",
       "covers": "Jenny Frison",
-      "ratio": "",
+      "ratio": "1:10, 1:25",
       "suggested_variants": [
         "Dressed, Mooneyham, Full Art, House, and Full Art, Frison"
       ],
@@ -1539,7 +1576,168 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 32,
+      "foc_days_left": 18,
+      "foc_status": "open"
+    },
+    {
+      "id": "pw_439487c7e814",
+      "title": "Godzilla Vs. Everything #1",
+      "publisher": "IDW",
+      "date": "2027-03-03",
+      "release_date": "2027-03-03",
+      "foc_date": "2027-01-25",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
+      "price": 4.99,
+      "writer": "Tim Seeley",
+      "artist": "Fero Pe",
+      "covers": "Fero Pe",
+      "ratio": "1:10",
+      "suggested_variants": [
+        "Bratukhin, Tunica Classic Comic Homage"
+      ],
+      "scarcity_tier": "Közepes példányszám",
+      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
+      "skills_triggered": [
+        "DeterministicBaseline"
+      ],
+      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100111.webp",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100111-195x300.webp",
+      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403638100111.webp&w=480&output=webp",
+      "cover_gallery": [
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100111.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100111-195x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403638100111.webp&w=480&output=webp",
+          "label": "Cover A",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100131.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100131-195x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403638100131.webp&w=480&output=webp",
+          "label": "Variant #1",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100141.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100141-195x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403638100141.webp&w=480&output=webp",
+          "label": "Variant #2",
+          "is_recommended": false
+        }
+      ],
+      "hype": 6,
+      "invest": 7,
+      "hype_delta": 0,
+      "invest_delta": 0,
+      "hype_score": 6,
+      "investment_score": 7,
+      "scores_confidence": "medium",
+      "status": "review",
+      "verification_status": "deterministic_baseline",
+      "paid": "",
+      "notes": "Godzilla Vs. Everything #1 (IDW, 2027-03-03) új #1 sorozatindítás (Tim Seeley / Fero Pe, $4.99). Ratio variánsok: 1:10. Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
+      "source": "https://www.comicreleases.com/2026/11/idw-february-2027-solicitations/",
+      "source_url": "https://www.comicreleases.com/2026/11/idw-february-2027-solicitations/",
+      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
+      "checked_at": "2026-12-03",
+      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
+      "actual_sales": [],
+      "reviewRequired": true,
+      "demo": false,
+      "foc_days_left": 53,
+      "foc_status": "open"
+    },
+    {
+      "id": "pw_59c1dc02858a",
+      "title": "Teenage Mutant Ninja Turtles: The First Ronin #1",
+      "publisher": "IDW",
+      "date": "2027-03-17",
+      "release_date": "2027-03-17",
+      "foc_date": "2027-01-11",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
+      "price": 8.99,
+      "writer": "Stan Sakai",
+      "artist": "Soo Lee",
+      "covers": "Soo Lee",
+      "ratio": "1:10, 1:25, 1:50, 1:100",
+      "suggested_variants": [
+        "Sakai, Ito, Pe, Currey, Sketch Variant, Sakai, Ito Full Art, Godtail, and Tokitokoro"
+      ],
+      "scarcity_tier": "Közepes példányszám",
+      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
+      "skills_triggered": [
+        "DeterministicBaseline"
+      ],
+      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400111.webp",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400111-196x300.webp",
+      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400111.webp&w=480&output=webp",
+      "cover_gallery": [
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400111.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400111-196x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400111.webp&w=480&output=webp",
+          "label": "Cover A",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400191.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400191-196x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400191.webp&w=480&output=webp",
+          "label": "Variant #1",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400171.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400171-196x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400171.webp&w=480&output=webp",
+          "label": "Variant #2",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400161.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400161-196x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400161.webp&w=480&output=webp",
+          "label": "Variant #3",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400151.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400151-196x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400151.webp&w=480&output=webp",
+          "label": "Variant #4",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400141.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400141-196x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400141.webp&w=480&output=webp",
+          "label": "Variant #5",
+          "is_recommended": false
+        }
+      ],
+      "hype": 6,
+      "invest": 7,
+      "hype_delta": 0,
+      "invest_delta": 0,
+      "hype_score": 6,
+      "investment_score": 7,
+      "scores_confidence": "medium",
+      "status": "review",
+      "verification_status": "deterministic_baseline",
+      "paid": "",
+      "notes": "Teenage Mutant Ninja Turtles: The First Ronin #1 (IDW, 2027-03-17) új #1 sorozatindítás (Stan Sakai / Soo Lee, $8.99). Ratio variánsok: 1:10, 1:25, 1:50, 1:100. Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
+      "source": "https://www.comicreleases.com/2026/11/idw-february-2027-solicitations/",
+      "source_url": "https://www.comicreleases.com/2026/11/idw-february-2027-solicitations/",
+      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
+      "checked_at": "2026-12-03",
+      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
+      "actual_sales": [],
+      "reviewRequired": true,
+      "demo": false,
+      "foc_days_left": 39,
       "foc_status": "open"
     },
     {
@@ -1709,16 +1907,18 @@
       "publisher": "Oni Press",
       "date": "2027-02-17",
       "release_date": "2027-02-17",
-      "foc_date": "2027-01-18",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "foc_date": "2027-01-11",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 6.99,
       "writer": "Tyler Crook",
       "artist": "Emily Schnall",
       "covers": "Tyler Crook",
-      "ratio": "",
+      "ratio": "1:20",
       "suggested_variants": [
-        "Cover A (Alap borító)"
+        "COVER F NOAH BAILEY 1:20 VAR [1:20]",
+        "COVER B EMILY SCHNALL VAR",
+        "COVER C ANAND RK VAR"
       ],
       "scarcity_tier": "Alacsony/közepes indie példányszám",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -1791,7 +1991,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 46,
+      "foc_days_left": 39,
       "foc_status": "open"
     },
     {
@@ -2012,160 +2212,6 @@
       "foc_status": "open"
     },
     {
-      "id": "pw_52fab8101a74",
-      "title": "Hellraiser: Hellbound Hearts #1",
-      "publisher": "BOOM!",
-      "date": "2027-01-06",
-      "release_date": "2027-01-06",
-      "foc_date": "2026-12-07",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
-      "price": 4.99,
-      "writer": "Mike Costa",
-      "artist": "Jan Bazaldua",
-      "covers": "Jim Cheung",
-      "ratio": "",
-      "suggested_variants": [
-        "Dressed, Bazaldua, Full Art, Wayshak, Full Art, Cheung, Full Art, TBA, Full Art, Monk, Full Art, Ito, Dressed, TBA, and Full Art, Cheung"
-      ],
-      "scarcity_tier": "Alacsony/közepes indie példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201011.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201011-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F84428401393201011.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201011.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201011-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F84428401393201011.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201101.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201101-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F84428401393201101.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201081.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201081-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F84428401393201081.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201071.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201071-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F84428401393201071.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201041.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201041-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F84428401393201041.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201031.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201031-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F84428401393201031.jpg&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 7,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 7,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "Hellraiser: Hellbound Hearts #1 (BOOM!, 2027-01-06) új #1 sorozatindítás (Mike Costa / Jan Bazaldua, $4.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/boom-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/boom-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 4,
-      "foc_status": "soon"
-    },
-    {
-      "id": "pw_549b07cde3b3",
-      "title": "Black Hammer #1",
-      "publisher": "Dark Horse",
-      "date": "2027-02-10",
-      "release_date": "2027-02-10",
-      "foc_date": "2027-01-11",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
-      "price": 4.99,
-      "writer": "Jeff Lemire",
-      "artist": "Dave Stewart, Dean Ormston, and Todd Klein",
-      "covers": "Dean Ormston",
-      "ratio": "1:10",
-      "suggested_variants": [
-        "Jeff Lemire"
-      ],
-      "scarcity_tier": "Közepes példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801688800111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801688800111-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801688800111.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801688800111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801688800111-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801688800111.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801688800121.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801688800121-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801688800121.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 7,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 7,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "Black Hammer #1 (Dark Horse, 2027-02-10) új #1 sorozatindítás (Jeff Lemire / Dave Stewart, Dean Ormston, and Todd Klein, $4.99). Ratio variánsok: 1:10. Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/dark-horse-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/dark-horse-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 39,
-      "foc_status": "open"
-    },
-    {
       "id": "pw_4deab1b49f7b",
       "title": "GEHENNA LUST FOR CONQUEST #1",
       "publisher": "Image",
@@ -2348,269 +2394,157 @@
       "foc_status": "open"
     },
     {
-      "id": "pw_b38ad261cc0a",
-      "title": "Adventure Time Fionna & Cake #1",
-      "publisher": "Oni Press",
-      "date": "2027-01-13",
-      "release_date": "2027-01-13",
-      "foc_date": "2026-12-14",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "id": "pw_8de16d524324",
+      "title": "Furious Redbrow: Another Tale from Lands Unknown #1",
+      "publisher": "Dark Horse",
+      "date": "2027-03-17",
+      "release_date": "2027-03-17",
+      "foc_date": "2027-02-08",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
-      "writer": "Jenna Ayoub",
-      "artist": "Damali Beatty",
-      "covers": "Jenna Ayoub",
+      "writer": "Ben Stenbeck",
+      "artist": "Ben Stenbeck, Dave Stewart, and Clem Robins",
+      "covers": "Ben Stenbeck",
       "ratio": "",
       "suggested_variants": [
-        "Cover A (Alap borító)"
+        "Mike Mignola"
       ],
-      "scarcity_tier": "Alacsony/közepes indie példányszám",
+      "scarcity_tier": "Közepes példányszám",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
       "skills_triggered": [
         "DeterministicBaseline"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100111-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600106100111.jpg&w=480&output=webp",
+      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300111.webp",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300111-195x300.webp",
+      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801683300111.webp&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100111-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600106100111.jpg&w=480&output=webp",
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300111.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300111-195x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801683300111.webp&w=480&output=webp",
           "label": "Cover A",
           "is_recommended": false
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100171.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100171-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600106100171.jpg&w=480&output=webp",
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300121.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300121-195x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801683300121.webp&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100161.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100161-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600106100161.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100151.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100151-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600106100151.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100141.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100141-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600106100141.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100131.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600106100131-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600106100131.jpg&w=480&output=webp",
-          "label": "Variant #5",
           "is_recommended": false
         }
       ],
       "hype": 6,
-      "invest": 7,
+      "invest": 6,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 6,
-      "investment_score": 7,
+      "investment_score": 6,
       "scores_confidence": "medium",
       "status": "review",
       "verification_status": "deterministic_baseline",
       "paid": "",
-      "notes": "Adventure Time Fionna & Cake #1 (Oni Press, 2027-01-13) új #1 sorozatindítás (Jenna Ayoub / Damali Beatty, $4.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/oni-press-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/oni-press-january-2027-solicitations/",
+      "notes": "Furious Redbrow: Another Tale from Lands Unknown #1 (Dark Horse, 2027-03-17) új #1 sorozatindítás (Ben Stenbeck / Ben Stenbeck, Dave Stewart, and Clem Robins, $4.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
+      "source": "https://www.comicreleases.com/2026/11/dark-horse-february-2027-solicitations/",
+      "source_url": "https://www.comicreleases.com/2026/11/dark-horse-february-2027-solicitations/",
       "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
       "checked_at": "2026-12-03",
       "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 11,
+      "foc_days_left": 67,
       "foc_status": "open"
     },
     {
-      "id": "pw_59ef48ee0e03",
-      "title": "Dr Syn #1",
-      "publisher": "Oni Press",
-      "date": "2027-01-06",
-      "release_date": "2027-01-06",
-      "foc_date": "2026-12-07",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "id": "pw_ff3733e0e37b",
+      "title": "Usagi Yojimbo: Honor of the Arrow #1",
+      "publisher": "Dark Horse",
+      "date": "2027-03-24",
+      "release_date": "2027-03-24",
+      "foc_date": "2027-01-18",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
-      "writer": "Michael E. Uslan and Steven S. DeKnight",
-      "artist": "Sebastián Cabrol",
-      "covers": "Dustin Weaver",
+      "writer": "Stan Sakai",
+      "artist": "Stan Sakai, Stan Sakai, and HiFi",
+      "covers": "Stan Sakai",
       "ratio": "",
       "suggested_variants": [
-        "Cover A (Alap borító)"
+        "Michael Avon Oeming and Ben Bishop"
       ],
-      "scarcity_tier": "Alacsony/közepes indie példányszám",
+      "scarcity_tier": "Közepes példányszám",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
       "skills_triggered": [
         "DeterministicBaseline"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011-198x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201011.jpg&w=480&output=webp",
+      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600111.webp",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600111-195x300.webp",
+      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801570600111.webp&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201011.jpg&w=480&output=webp",
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600111.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600111-195x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801570600111.webp&w=480&output=webp",
           "label": "Cover A",
           "is_recommended": false
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201071.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201071-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201071.jpg&w=480&output=webp",
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600131.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600131-195x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801570600131.webp&w=480&output=webp",
           "label": "Variant #1",
           "is_recommended": false
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201061.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201061-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201061.jpg&w=480&output=webp",
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600121.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600121-195x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801570600121.webp&w=480&output=webp",
           "label": "Variant #2",
           "is_recommended": false
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201051.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201051-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201051.jpg&w=480&output=webp",
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/9781962265454.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/9781962265454-390x205.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F9781962265454.webp&w=480&output=webp",
           "label": "Variant #3",
           "is_recommended": false
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201041.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201041-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201041.jpg&w=480&output=webp",
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/85876100697301001.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/85876100697301001-390x205.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F85876100697301001.webp&w=480&output=webp",
           "label": "Variant #4",
           "is_recommended": false
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201031.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201031-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201031.jpg&w=480&output=webp",
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946035369209041.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946035369209041-390x205.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F65946035369209041.webp&w=480&output=webp",
           "label": "Variant #5",
           "is_recommended": false
         }
       ],
       "hype": 6,
-      "invest": 7,
+      "invest": 6,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 6,
-      "investment_score": 7,
+      "investment_score": 6,
       "scores_confidence": "medium",
       "status": "review",
       "verification_status": "deterministic_baseline",
       "paid": "",
-      "notes": "Dr Syn #1 (Oni Press, 2027-01-06) új #1 sorozatindítás (Michael E. Uslan and Steven S. DeKnight / Sebastián Cabrol, $4.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/oni-press-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/oni-press-january-2027-solicitations/",
+      "notes": "Usagi Yojimbo: Honor of the Arrow #1 (Dark Horse, 2027-03-24) új #1 sorozatindítás (Stan Sakai / Stan Sakai, Stan Sakai, and HiFi, $4.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
+      "source": "https://www.comicreleases.com/2026/11/dark-horse-february-2027-solicitations/",
+      "source_url": "https://www.comicreleases.com/2026/11/dark-horse-february-2027-solicitations/",
       "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
       "checked_at": "2026-12-03",
       "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 4,
-      "foc_status": "soon"
-    },
-    {
-      "id": "pw_596178612c53",
-      "title": "EC Tortured Hearts 2 #1",
-      "publisher": "Oni Press",
-      "date": "2027-01-27",
-      "release_date": "2027-01-27",
-      "foc_date": "2026-12-28",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
-      "price": 8.99,
-      "writer": "Melissa Flores and Michael W. Conrad",
-      "artist": "Ryan Kelly and Jenna Cha",
-      "covers": "Dustin Weaver",
-      "ratio": "",
-      "suggested_variants": [
-        "Cover A (Alap borító)"
-      ],
-      "scarcity_tier": "Alacsony/közepes indie példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600107800111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600107800111-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600107800111.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600107800111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600107800111-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600107800111.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600107800151.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600107800151-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600107800151.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600107800141.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600107800141-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600107800141.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600107800131.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600107800131-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600107800131.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600107800121.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600107800121-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600107800121.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 7,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 7,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "EC Tortured Hearts 2 #1 (Oni Press, 2027-01-27) új #1 sorozatindítás (Melissa Flores and Michael W. Conrad / Ryan Kelly and Jenna Cha, $8.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/oni-press-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/oni-press-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 25,
+      "foc_days_left": 46,
       "foc_status": "open"
     },
     {
@@ -2619,14 +2553,14 @@
       "publisher": "IDW",
       "date": "2027-02-17",
       "release_date": "2027-02-17",
-      "foc_date": "2027-01-18",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "foc_date": "2027-01-11",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "Hannah Rose May",
       "artist": "Andrea Scalmazzi",
       "covers": "Andrea Scalmazzi",
-      "ratio": "",
+      "ratio": "1:25",
       "suggested_variants": [
         "Vilchez Movie Marquee Variant Set, Currey, Vilchez Movie Marquee Full Art Set, and Francavilla"
       ],
@@ -2694,7 +2628,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 46,
+      "foc_days_left": 39,
       "foc_status": "open"
     },
     {
@@ -2703,14 +2637,14 @@
       "publisher": "IDW",
       "date": "2027-02-24",
       "release_date": "2027-02-24",
-      "foc_date": "2027-01-25",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "foc_date": "2027-01-18",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "Mark Russell",
       "artist": "John Bivens",
       "covers": "Bob Q",
-      "ratio": "",
+      "ratio": "1:10",
       "suggested_variants": [
         "Bivens, Catalan, and Baldeon"
       ],
@@ -2764,7 +2698,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 53,
+      "foc_days_left": 46,
       "foc_status": "open"
     },
     {
@@ -2773,16 +2707,17 @@
       "publisher": "Independent",
       "date": "2027-02-10",
       "release_date": "2027-02-10",
-      "foc_date": "2027-01-11",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "foc_date": "2027-01-04",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "Jeremy Lambert",
       "artist": "Jordie Bellaire, Becca Carey, and Claire Roe",
       "covers": "Claire Roe",
-      "ratio": "",
+      "ratio": "1:10",
       "suggested_variants": [
-        "Cover A (Alap borító)"
+        "COVER C NICK DERINGTON 1:10 [1:10]",
+        "COVER B SAM WOLFE CONNELLY"
       ],
       "scarcity_tier": "Közepes példányszám",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -2834,7 +2769,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 39,
+      "foc_days_left": 32,
       "foc_status": "open"
     },
     {
@@ -2843,16 +2778,17 @@
       "publisher": "Independent",
       "date": "2027-02-24",
       "release_date": "2027-02-24",
-      "foc_date": "2027-01-25",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "foc_date": "2027-01-18",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "Peter Murrieta",
       "artist": "El Torres, David Rubín, and David Rubín",
       "covers": "David Rubín",
-      "ratio": "",
+      "ratio": "1:10",
       "suggested_variants": [
-        "Cover A (Alap borító)"
+        "COVER C J. GONZO 1:10 [1:10]",
+        "COVER B GILBERT HERNANDEZ"
       ],
       "scarcity_tier": "Közepes példányszám",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -2904,7 +2840,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 53,
+      "foc_days_left": 46,
       "foc_status": "open"
     },
     {
@@ -3060,9 +2996,9 @@
       "publisher": "Dark Horse",
       "date": "2027-02-17",
       "release_date": "2027-02-17",
-      "foc_date": "2027-01-18",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "foc_date": "2027-01-11",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "Mike Mignola and Chris Roberson",
       "artist": "Dave Stewart and Mike Norton",
@@ -3114,7 +3050,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 46,
+      "foc_days_left": 39,
       "foc_status": "open"
     },
     {
@@ -3123,14 +3059,14 @@
       "publisher": "Dark Horse",
       "date": "2027-02-10",
       "release_date": "2027-02-10",
-      "foc_date": "2027-01-11",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "foc_date": "2026-12-14",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "Ben Kahn",
       "artist": "Heather Breckel, Frank Cvetkovic, and Natalie Nardozza",
       "covers": "Bowen McCurdy",
-      "ratio": "",
+      "ratio": "1:25",
       "suggested_variants": [
         "Laia Lopez, Gretel Lusky, Paulina Ganucheau, and Blank Sketch"
       ],
@@ -3198,7 +3134,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 39,
+      "foc_days_left": 11,
       "foc_status": "open"
     },
     {
@@ -3207,14 +3143,14 @@
       "publisher": "Dark Horse",
       "date": "2027-02-03",
       "release_date": "2027-02-03",
-      "foc_date": "2027-01-04",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "foc_date": "2026-12-14",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "Mike Johnson and K. Perkins",
       "artist": "Aviv Or and Valentina Bianconi",
       "covers": "David Mack",
-      "ratio": "",
+      "ratio": "1:15",
       "suggested_variants": [
         "Ito, Angela Wu, and Angela Wu"
       ],
@@ -3275,70 +3211,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 32,
-      "foc_status": "open"
-    },
-    {
-      "id": "pw_bd5d6a41f1fb",
-      "title": "Star Trek: Gold Key Era #1",
-      "publisher": "IDW",
-      "date": "2027-02-03",
-      "release_date": "2027-02-03",
-      "foc_date": "2027-01-04",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
-      "price": 5.99,
-      "writer": "Various",
-      "artist": "Unknown",
-      "covers": "Cover A",
-      "ratio": "",
-      "suggested_variants": [
-        "Cover A (Alap borító)"
-      ],
-      "scarcity_tier": "Közepes példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/82771403646600111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/82771403646600111-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F82771403646600111.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/82771403646600111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/82771403646600111-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F82771403646600111.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/82771403646600121.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/82771403646600121-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F82771403646600121.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 6,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 6,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "Star Trek: Gold Key Era #1 (IDW, 2027-02-03) új #1 sorozatindítás (Various / Unknown, $5.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/idw-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/idw-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 32,
+      "foc_days_left": 11,
       "foc_status": "open"
     },
     {
@@ -3347,16 +3220,17 @@
       "publisher": "Independent",
       "date": "2027-01-20",
       "release_date": "2027-01-20",
-      "foc_date": "2026-12-21",
-      "foc_estimated": true,
-      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
+      "foc_date": "2026-12-07",
+      "foc_estimated": false,
+      "foc_source": "Penguin Random House Comics",
       "price": 4.99,
       "writer": "Cullen Bunn",
       "artist": "Marika Cresta, AndWorld Design, and Ronda Pattison",
       "covers": "Marika Cresta",
-      "ratio": "",
+      "ratio": "1:10",
       "suggested_variants": [
-        "Cover A (Alap borító)"
+        "COVER C ANDREW K. CURREY 1:10 [1:10]",
+        "COVER B JOËLLE JONES"
       ],
       "scarcity_tier": "Közepes példányszám",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -3429,8 +3303,8 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 18,
-      "foc_status": "open"
+      "foc_days_left": 4,
+      "foc_status": "soon"
     }
   ],
   "note": "PanelWatch v3.5 — Tisztán determinisztikus #1 kinyerő (AI nélkül) és Frontier elemzővel."

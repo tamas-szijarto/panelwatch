@@ -221,3 +221,52 @@ def test_lunar_flags_one_shots_and_facsimiles():
     assert idx["JIM"]["reprint"] and not idx["JIM"]["one_shot"]
     assert idx["ABSOLUTEBLACKCANARY"]["one_shot"]
     assert not idx["INNEN"]["one_shot"] and not idx["INNEN"]["reprint"]
+
+
+PRH_ARTICLE = """
+<article><div class="titlelist-meta-title" data-component="x"><a href="#"> {title} </a></div>
+<div class="titlelist-meta-isbn" data-component="prod-list-meta-isbn">{isbn}</div>
+<div class="titlelist-meta-onsale" data-component="prod-list-meta-onsale">
+  On sale
+  {onsale}  </div>
+<div class="titlelist-meta-onsale" data-component="prod-list-meta-onsale"> FOC
+  {foc} </div>
+<div class="titlelist-meta-series-frequency" data-component="x"> Series Frequency: {freq} </div>
+<div class="titlelist-meta-division meta91" data-component="x">Marvel</div></article>
+"""
+
+
+def test_prh_foc_list_parsing_and_paging():
+    import foc_sources
+
+    def art(title, isbn, onsale, foc, freq="Ongoing"):
+        return PRH_ARTICLE.format(title=title, isbn=isbn, onsale=onsale, foc=foc, freq=freq)
+
+    pages = [
+        {"success": True, "data": {"more": True, "next_start_limit": 2, "content":
+            art("SPIDER-PUNK #1 COVER A", "1", "Jan 20, 2027", "Dec 14, 2026")
+            + art("SPIDER-PUNK #1 1:25 COIPEL VARIANT", "2", "Jan 20, 2027", "Dec 14, 2026")}},
+        {"success": True, "data": {"more": False, "content":
+            art("Academy one-shot (CVR A) (Mike del Mundo) #1", "3", "Jan 13, 2027", "Dec 07, 2026", "One-Shot")}},
+    ]
+    calls = []
+
+    def fake_post(data):
+        calls.append(data)
+        return {"nonce": "n"} if data["action"] == "get_nonce" else pages[len(calls) - 2]
+
+    idx = foc_sources.fetch_prh_foc_index(date(2026, 12, 3), post=fake_post, pause_s=0)
+    sp = idx["SPIDERPUNK"]
+    assert (sp["foc"], sp["instore"], sp["source"]) == ("2026-12-14", "2027-01-20", foc_sources.PRH_SOURCE)
+    assert sp["ratio_variants"] and not sp["one_shot"]
+    assert any(v["one_shot"] for k, v in idx.items() if k.startswith("ACADEMY"))
+    assert calls[2]["start"] == "2" and "12%2F03%2F2027" not in calls[1]["params"]
+
+
+def test_prh_fetch_never_raises():
+    import foc_sources
+
+    def boom(data):
+        raise OSError("offline")
+
+    assert foc_sources.fetch_prh_foc_index(date(2026, 12, 3), post=boom) == {}

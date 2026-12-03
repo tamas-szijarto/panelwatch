@@ -34,7 +34,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
-from foc_sources import LUNAR_SOURCE, fetch_lunar_foc_index, series_key
+from foc_sources import fetch_lunar_foc_index, fetch_prh_foc_index, series_key
 from deterministic_extractor import (
     ExtractedDebut,
     SolicitationPageParser,
@@ -71,6 +71,7 @@ MAX_LATEST_POSTS = int(os.getenv("PANELWATCH_MAX_POSTS", "30"))
 DEEP_DIVE_THRESHOLD = int(os.getenv("PANELWATCH_DEEP_DIVE_THRESHOLD", "6"))
 MAX_DEEP_DIVE_CANDIDATES = int(os.getenv("PANELWATCH_MAX_DEEP_DIVES", "24"))
 USE_LUNAR_FOC = os.getenv("PANELWATCH_LUNAR_FOC", "1") != "0"
+USE_PRH_FOC = os.getenv("PANELWATCH_PRH_FOC", "1") != "0"
 FOC_WARN_DAYS = int(os.getenv("PANELWATCH_FOC_WARN_DAYS", "7"))
 ALERT_MIN_SCORE = int(os.getenv("PANELWATCH_ALERT_MIN_SCORE", "8"))
 ALERT_MIN_DELTA = int(os.getenv("PANELWATCH_ALERT_MIN_DELTA", "2"))
@@ -628,8 +629,14 @@ def main() -> None:
     )
     print(f"[Scout] Discovered {len(posts)} solicitation posts/archives.")
 
-    # Distributor FOC catalog: exact per-title FOC / in-store dates.
-    lunar_index = fetch_lunar_foc_index(today, fetch_url) if USE_LUNAR_FOC else {}
+    # Distributor FOC catalogs: exact per-title FOC / in-store dates.
+    # PRH (Marvel, BOOM!, Dark Horse, IDW, Oni...) first, Lunar (DC, Image, indies) fills the rest.
+    lunar_index: dict[str, dict] = {}
+    if USE_PRH_FOC:
+        lunar_index.update(fetch_prh_foc_index(today))
+    if USE_LUNAR_FOC:
+        for k, v in fetch_lunar_foc_index(today, fetch_url).items():
+            lunar_index.setdefault(k, v)
 
     fetched_pages: dict[str, tuple[str, PageParser, str]] = {}
 
@@ -726,7 +733,7 @@ def main() -> None:
         lunar_hit = lunar_index.get(series_key(debut.title) or "")
         if lunar_hit and (lunar_hit["one_shot"] or lunar_hit["reprint"]):
             kind = "one-shot" if lunar_hit["one_shot"] else "facsimile/reprint"
-            print(f"[FOC] Skipped {debut.title}: Lunar lists it as {kind}, not a new series.")
+            print(f"[FOC] Skipped {debut.title}: {lunar_hit['source']} lists it as {kind}, not a new series.")
             continue
         if lunar_hit:
             debut.foc_date = lunar_hit["foc"] or debut.foc_date
@@ -739,7 +746,7 @@ def main() -> None:
                     sorted({m for v in lunar_hit["ratio_variants"] for m in re.findall(r"1:\d+", v)},
                            key=lambda r: int(r.split(":")[1]))
                 )
-            foc_source = LUNAR_SOURCE
+            foc_source = lunar_hit["source"]
         else:
             foc_source = "Kiadói solicitation" if debut.foc_date else ""
 

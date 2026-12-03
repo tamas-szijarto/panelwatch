@@ -12,12 +12,13 @@ Magyar nyelvű, több-ügynökös (Multi-Agent) `#1` képregény-megjelenés és
    - **CreatorPedigree:** Írói és rajzolói múlt értékelése (különös tekintettel az alacsonyabb példányszámú indie `#1` indításokra).
    - **VariantArbitrage:** Incentive variánsok (`1:25`, `1:50`, `1:100`) és kiemelt borítóművészek rangsorolása (`suggested_variants`).
    - **FOCVelocity:** Élő Bleeding Cool / ComicsBeat / Reddit RSS visszhangok beépítése.
-5. **FOC Guard (Final Order Cutoff):** Minden futáskor ellenőrzi a FOC dátumot, forrás-prioritással:
-   1. **Lunar Distribution** terjesztői FOC-katalógus (`lunardistribution.com/?foc=…`, DC, Image, Vault, Mad Cave, Titan és sok indie): pontos FOC és bolti megjelenési dátum, ratio variánsok; az itt one-shotként vagy facsimile-ként listázott füzeteket kiszűri.
-   2. **Kiadói solicitation** (pl. a Marvel megjelenési menetrendje).
-   3. **Becslés:** a megjelenés előtti ~4. hét hétfője, „becsült” jelöléssel.
+5. **FOC Guard (Final Order Cutoff):** Minden szerdai futáskor ellenőrzi a FOC és a bolti megjelenési dátumot, forrás-prioritással:
+   1. **Penguin Random House Comics** nyilvános FOC-listája ([comics-foc-date-one-week](https://prhcomics.com/dynamic-titlelist/comics-foc-date-one-week/), ugyanazon a végponton 4 héttel vissza és 12 héttel előre): Marvel, BOOM!, Dark Horse, IDW, Oni és mások.
+   2. **Lunar Distribution** FOC-katalógusa (`lunardistribution.com/?foc=…`): DC, Image, Vault, Mad Cave, Titan és sok indie.
+   3. **Kiadói solicitation** (pl. a Marvel megjelenési menetrendje).
+   4. **Becslés:** a megjelenés előtti ~4. hét hétfője, „becsült” jelöléssel.
 
-   A `PANELWATCH_FOC_WARN_DAYS` (alap: 7) napon belüli FOC-okat jelzi (log, felület, Discord/Telegram), a lejárt FOC-ú füzeteket törli. A felület élőben számol. A PRH Comics (Marvel, BOOM!, Dark Horse, IDW, Oni) FOC-listái csak bejelentkezett kereskedői API-n érhetők el, ezért azokat nem olvassa. A boltod saját határideje a terjesztői FOC-nál korábbi lehet.
+   A terjesztő által one-shotként vagy facsimile-ként listázott `#1`-eket kiszűri, a ratio variánsokat a terjesztői listából veszi. A `PANELWATCH_FOC_WARN_DAYS` (alap: 7) napon belüli FOC-okat jelzi (log, felület, Discord/Telegram), a lejárt FOC-ú füzeteket törli. A felület élőben számol. A forrásokat a `PANELWATCH_PRH_FOC=0` / `PANELWATCH_LUNAR_FOC=0` kapcsolja ki. A boltod saját határideje a terjesztői FOC-nál korábbi lehet.
 6. **Breakout Alerting:** Opcionális Discord (`DISCORD_WEBHOOK_URL`) vagy Telegram (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`) értesítés kiemelkedő (`>= 8/10`) vagy gyorsan erősödő (`+Δ`) megjelenésekről.
 
 ## Fejlesztés
