@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import re
 from datetime import date
-from typing import Optional
+from html.parser import HTMLParser
+from typing import List, Optional
+from urllib.parse import urljoin
 
-from scripts.collect import ExtractedDebut, PageParser, sanitize_exact_foc_date
+from pydantic import BaseModel, Field
 
 EXCLUDED_TITLE_RE = re.compile(
     r"\b(?:one-?shot|annual|special|giant-?size|facsimile|reprint|"
@@ -34,6 +36,142 @@ RELEASE_DATE_RE = re.compile(
 )
 RATIO_RE = re.compile(r"\b1\s*:\s*(?:10|15|20|25|30|40|50|75|100|150|200|250|500)\b")
 UPC17_RE = re.compile(r"\b\d{17}\b")
+IMAGE_EXT_RE = re.compile(r"\.(?:jpe?g|png|webp)(?:[?#].*)?$", re.IGNORECASE)
+
+
+class ExtractedDebut(BaseModel):
+    """Structured representation of a #1 series debut extracted from solicitation text."""
+
+    title: str = Field(
+        description="Series title normalized to end with ' #1', e.g., 'Absolute Batman #1'"
+    )
+    publisher: str = Field(
+        description="Normalized publisher name, e.g., Marvel, DC, Image, BOOM!, IDW, Dark Horse, Dynamite, Oni Press, DSTLRY, Mad Cave, Vault"
+    )
+    release_date: str = Field(
+        description="ISO date YYYY-MM-DD if stated in solicitation, otherwise best estimate in YYYY-MM-DD"
+    )
+    foc_date: str = Field(
+        default="",
+        description="EXACT Final Order Cutoff (FOC) date in YYYY-MM-DD format ONLY IF EXPLICITLY PRINTED in the solicitation text.",
+    )
+    price: float = Field(
+        default=4.99,
+        description="Cover price in USD as float, e.g. 4.99. Default 4.99 if missing.",
+    )
+    writer: str = Field(description="Writer name(s), comma-separated")
+    artist: str = Field(description="Interior artist / penciler name(s), comma-separated")
+    covers: str = Field(description="Main cover artist and notable variant artists")
+    upc_codes: List[str] = Field(
+        default_factory=list,
+        description="ALL 17-digit UPC/ISBN numbers listed inside or directly below this comic's solicitation block in exact order",
+    )
+    variant_upc_pairs: List[str] = Field(
+        default_factory=list,
+        description="Explicit 'Cover Label => 17-digit UPC' pairs when listed together in the solicitation",
+    )
+    suggested_variants: List[str] = Field(
+        default_factory=list,
+        description="Specific standout variants to hunt",
+    )
+    cover_image: str = Field(default="", description="Primary [IMG_XXX: URL] matching Cover A")
+    cover_images: List[str] = Field(default_factory=list, description="ALL [IMG_XXX: URL] URLs")
+    image_indices: List[int] = Field(default_factory=list, description="Integer indices XXX")
+    ratio: str = Field(default="", description="Incentive ratio variants mentioned, or empty string")
+    first_appearance_hint: str = Field(
+        default="none", description="First appearance or debut details, or 'none'"
+    )
+    is_true_series_launch: bool = Field(
+        default=True, description="True ONLY for a new ongoing or mini-series #1"
+    )
+    blurb_summary: str = Field(default="", description="Concise 1-2 sentence English summary")
+
+
+class SolicitationPageParser(HTMLParser):
+    """Lightweight HTML parser for solicitation pages without importing collect.py."""
+
+    def __init__(self, base_url: str = "https://www.comicreleases.com") -> None:
+        super().__init__()
+        self.base_url = base_url
+        self.links: list[dict[str, str]] = []
+        self.images: list[dict[str, str]] = []
+        self.images_by_idx: dict[int, dict[str, str]] = {}
+        self._seen_img_keys: set[str] = set()
+        self._cur_link: Optional[dict[str, str]] = None
+        self._text_chunks: list[str] = []
+        self._skip_depth = 0
+        self._order_counter = 0
+
+    def _upgrade_wp_url(self, url: str) -> str:
+        cleaned = re.sub(r"[?&](?:resize|w|h|fit)=[^&]+", "", url).rstrip("?&")
+        return re.sub(
+            r"-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp)(?:[?#].*)?$)",
+            "",
+            cleaned,
+            flags=re.IGNORECASE,
+        )
+
+    def _record_image(self, raw_src: str, alt: str = "") -> None:
+        if not raw_src or raw_src.startswith("data:image"):
+            return
+        full_url = urljoin(self.base_url, raw_src.strip())
+        if not IMAGE_EXT_RE.search(full_url):
+            return
+        hd_url = self._upgrade_wp_url(full_url)
+        key = hd_url.lower()
+        if key in self._seen_img_keys:
+            return
+        self._seen_img_keys.add(key)
+        self._order_counter += 1
+        entry = {"idx": self._order_counter, "src": full_url, "hd_src": hd_url, "alt": alt.strip()}
+        self.images.append(entry)
+        self.images_by_idx[self._order_counter] = entry
+        self._text_chunks.append(f"\n[IMG_{self._order_counter:03d}: {full_url} | ALT: {alt.strip()}]\n")
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
+        attr_dict = {k: (v or "") for k, v in attrs}
+        if tag in ("script", "style", "nav", "footer", "aside"):
+            self._skip_depth += 1
+            return
+        if tag == "a" and self._skip_depth == 0:
+            self._cur_link = {"href": attr_dict.get("href", ""), "text": ""}
+            self.links.append(self._cur_link)
+        if tag in ("img", "source") and self._skip_depth == 0:
+            src = attr_dict.get("data-orig-file") or attr_dict.get("data-src") or attr_dict.get("src") or ""
+            self._record_image(src, attr_dict.get("alt", ""))
+        if tag in ("p", "div", "br", "li", "h1", "h2", "h3", "h4", "tr", "figure", "figcaption"):
+            self._text_chunks.append("\n")
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth > 0:
+            return
+        if self._cur_link is not None:
+            self._cur_link["text"] += data
+        self._text_chunks.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("script", "style", "nav", "footer", "aside") and self._skip_depth > 0:
+            self._skip_depth -= 1
+            return
+        if tag == "a":
+            self._cur_link = None
+
+    def get_clean_text(self) -> str:
+        raw = "".join(self._text_chunks)
+        lines = [" ".join(line.split()) for line in raw.splitlines()]
+        return "\n".join(line for line in lines if line)
+
+
+def _sanitize_foc_iso(raw_foc: str) -> str:
+    val = (raw_foc or "").strip()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", val):
+        return ""
+    try:
+        date.fromisoformat(val)
+        return val
+    except ValueError:
+        return ""
+
 
 MONTH_MAP = {
     "january": 1,
@@ -129,7 +267,7 @@ def extract_debuts_deterministically(
     post_url: str,
     post_title: str,
     clean_text: str,
-    parser: PageParser,
+    parser: object,
     win_start: date,
     win_end: date,
 ) -> list[ExtractedDebut]:
@@ -138,6 +276,7 @@ def extract_debuts_deterministically(
     Returns an empty list if the layout does not contain clear #1 blocks so the
     caller can fall back to the LLM extractor.
     """
+    _ = (parser, win_end)
     if not clean_text or len(clean_text) < 200:
         return []
 
@@ -195,7 +334,7 @@ def extract_debuts_deterministically(
         rel_date = _parse_loose_date(rel_m.group(1), fallback_dt) if rel_m else fallback_dt.isoformat()
 
         foc_m = FOC_RE.search(block)
-        foc_date = sanitize_exact_foc_date(_parse_loose_date(foc_m.group(1), fallback_dt)) if foc_m else ""
+        foc_date = _sanitize_foc_iso(_parse_loose_date(foc_m.group(1), fallback_dt)) if foc_m else ""
 
         upcs = list(dict.fromkeys(UPC17_RE.findall(block)))
         ratios = sorted(set(RATIO_RE.findall(block)), key=lambda r: int(r.split(":")[1]))

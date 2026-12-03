@@ -34,6 +34,11 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(line_buffering=True)
 
 ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS_DIR = Path(__file__).resolve().parent
+for _p in (str(ROOT), str(SCRIPTS_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
 OUT = ROOT / "data" / "releases.json"
 POST_CACHE_PATH = ROOT / "data" / "post_cache.json"
 
@@ -481,7 +486,10 @@ class BatchSkilledAnalystResponse(BaseModel):
     evaluations: List[SkilledAnalystItem]
 
 
-from scripts.deterministic_extractor import extract_debuts_deterministically
+try:
+    from scripts.deterministic_extractor import extract_debuts_deterministically
+except ModuleNotFoundError:
+    from deterministic_extractor import extract_debuts_deterministically
 
 
 def load_previous_state() -> dict[str, dict]:
