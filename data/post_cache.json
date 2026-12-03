@@ -1,6 +1,7 @@
 {
   "https://www.comicreleases.com/2026/11/boom-february-2027-solicitations/": {
-    "sha256": "84893729acd6097c57deb59b1b314a24844f4e53ebed65b81b6f4cb7a1c92f95",
+    "schema": 31,
+    "sha256": "be586844952eca1b9885768de74a925eaa9241f034e7c03bc3f2aced030cc47d",
     "updated_at": "2026-12-03",
     "debuts": [
       {
@@ -18,14 +19,15 @@
           "Design Variant",
           "Glow in the Dark Variant",
           "Full Art Variant",
-          "Wells Full Art",
-          "Horvath Full Art"
+          "Wells Variant",
+          "Horvath Variant"
         ],
-        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501011.webp",
+        "cover_image": "",
+        "cover_images": [],
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
-        "blurb_summary": "Max enters the foster system and meets the Carvers, discovering that his new seemingly charming family hides a bloody and murderous secret."
+        "blurb_summary": "Max enters a foster system and is adopted by the seemingly charming Carvers, only to discover their dark and murderous family secrets."
       },
       {
         "title": "The O.Z. #1",
@@ -39,19 +41,22 @@
         "suggested_variants": [
           "Cover B (Dressed)",
           "Mooneyham Variant",
-          "House Full Art",
-          "Frison Full Art"
+          "Full Art Variant",
+          "House Variant",
+          "Frison Variant"
         ],
-        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401389501011.webp",
+        "cover_image": "",
+        "cover_images": [],
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
-        "blurb_summary": "War veteran Dorothy Gale's granddaughter is stranded by a tornado in the magical land of Oz, plunging her into a gritty war-torn landscape resembling the conflicts of today."
+        "blurb_summary": "An Iraq war veteran struggling with PTSD finds herself stranded by a tornado in a war-torn magical land of Oz, echoing her grandmother's past adventures."
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/boom-january-2027-solicitations/": {
-    "sha256": "2aa1e6b212da58ecd1c18470f1742cd00f3a17ba651d954c6f0fff84f0a15cf7",
+    "schema": 31,
+    "sha256": "b3bc21400f9fbbd5a6e8b495eb1c773eb4b0474b83af226d5044c21572ec0d7e",
     "updated_at": "2026-12-03",
     "debuts": [
       {
@@ -65,19 +70,17 @@
         "covers": "Jim Cheung",
         "suggested_variants": [
           "Cover B (Jan Bazaldua)",
-          "Cover C (Trevor Hairsine)",
+          "Cover C (Wayshak)",
           "Cover D (Jim Cheung)",
-          "Cover E (TBA)",
-          "Cover F (Monk)",
-          "Cover G (Ito)",
-          "Cover H (TBA)",
-          "Cover I (Jim Cheung)"
+          "Cover E (Monk)",
+          "Cover F (Ito)"
         ],
-        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201051.jpg",
+        "cover_image": "",
+        "cover_images": [],
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
-        "blurb_summary": "Horror guru Mike Costa and artist Jan Bazaldua kick off a new ongoing series in Clive Barker's Hellraiser mythos, featuring a group of friends trying to keep the Puzzle Box from ever being opened again."
+        "blurb_summary": "Horror guru Mike Costa and artist Jan Bazaldua kick off a new ongoing series in Clive Barker’s gripping Hellraiser mythos as a desperate group of friends tries to keep the Puzzle Box from ever being opened again."
       }
     ]
   }

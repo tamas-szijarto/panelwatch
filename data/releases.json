@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
-  "updatedAt": "2026-12-03T13:08:33+0000",
+  "updatedAt": "2026-12-03T13:26:23+0000",
   "windowStart": "2026-12-03",
   "windowEnd": "2027-02-28",
-  "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.0",
+  "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.1",
   "candidateCount": 3,
-  "deepDivedCount": 1,
-  "reusedFromMemoryCount": 2,
+  "deepDivedCount": 0,
+  "reusedFromMemoryCount": 3,
   "postCacheHits": 0,
   "errors": [],
   "comics": [
@@ -33,7 +33,7 @@
       "investment_score": 4,
       "hype_delta": 0,
       "invest_delta": 0,
-      "times_seen": 5,
+      "times_seen": 6,
       "scores_confidence": "medium",
       "skills_triggered": [
         "CreatorPedigree",
@@ -52,7 +52,9 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_date": ""
+      "foc_date": "",
+      "cover_fallback": "",
+      "cover_gallery": []
     },
     {
       "id": "pw_06c6674cb2bf",
@@ -75,7 +77,7 @@
       "investment_score": 3,
       "hype_delta": 0,
       "invest_delta": 0,
-      "times_seen": 5,
+      "times_seen": 6,
       "scores_confidence": "medium",
       "skills_triggered": [
         "KeyIssueForensics",
@@ -95,7 +97,9 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_date": ""
+      "foc_date": "",
+      "cover_fallback": "",
+      "cover_gallery": []
     },
     {
       "id": "pw_30fd4b3d728c",
@@ -117,9 +121,9 @@
       "invest": 3,
       "hype_score": 4,
       "investment_score": 3,
-      "hype_delta": -1,
-      "invest_delta": 1,
-      "times_seen": 5,
+      "hype_delta": 0,
+      "invest_delta": 0,
+      "times_seen": 6,
       "scores_confidence": "medium",
       "scarcity_tier": "Közepes példányszám",
       "comp_title": "Hasonló pálya: House of Slaughter #1 — BOOM! horror cím, de kisebb alkotói húzóerővel",
@@ -140,8 +144,10 @@
       "first_appearance": "A Carvers család első megjelenése, mint potenciális horror-antagonista csoport.",
       "actual_sales": [],
       "reviewRequired": true,
-      "demo": false
+      "demo": false,
+      "cover_fallback": "",
+      "cover_gallery": []
     }
   ],
-  "note": "PanelWatch v3.0 — Exact FOC dátumok, SHA-256 poszt cache, HD borítók, variáns-ajánlások, ritkasági szint és piaci comp elemzések."
+  "note": "PanelWatch v3.1 — Multi-cover & variáns borító galéria, exact FOC dátumok, ritkasági szint és piaci comp elemzések."
 }
