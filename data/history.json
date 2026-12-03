@@ -1,0 +1,761 @@
+{
+ "issues": {
+  "pw_0267c904c097": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-02-24",
+   "series_key": "FANATICDREAMBOUND",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.77,
+     "foc": "2027-01-25",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "FANATIC / DREAMBOUND #1"
+  },
+  "pw_06c6674cb2bf": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "BOOM!",
+   "release_date": "2027-02-03",
+   "series_key": "OZ",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.31,
+     "foc": "2026-12-21",
+     "hype": 6,
+     "invest": 7,
+     "model": ""
+    }
+   ],
+   "title": "The O.Z. #1"
+  },
+  "pw_0c4d99c9de07": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-02-17",
+   "series_key": "XMENREGULATORS",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.18,
+     "foc": "2027-01-18",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "X-MEN: REGULATORS #1"
+  },
+  "pw_0cf300a3ce67": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-01-20",
+   "series_key": "GREENLANTERNDOOMEDCOSMOS",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.39,
+     "foc": "2026-12-14",
+     "hype": 7,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "GREEN LANTERN: DOOMED COSMOS #1"
+  },
+  "pw_1bd55247ee2f": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Dark Horse",
+   "release_date": "2027-02-10",
+   "series_key": "BARBIE",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.33,
+     "foc": "2026-12-14",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "Barbie #1"
+  },
+  "pw_1d55174a61b1": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Titan",
+   "release_date": "2027-02-10",
+   "series_key": "CONANTHEBARBARIANTIDESOFTHETYRANTKING",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.11,
+     "foc": "2027-01-11",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "CONAN THE BARBARIAN TIDES OF THE TYRANT KING #1"
+  },
+  "pw_286f96b807ee": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-02-10",
+   "series_key": "STATIC",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.62,
+     "foc": "2027-01-18",
+     "hype": 7,
+     "invest": 6,
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "title": "STATIC #1"
+  },
+  "pw_2b4854475337": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Dark Horse",
+   "release_date": "2027-02-17",
+   "series_key": "BPRDDECLASSIFIED",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.04,
+     "foc": "2027-01-11",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "B.P.R.D.: Declassified #1"
+  },
+  "pw_2d92199c2285": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-01-27",
+   "series_key": "MARVELSFXTHWIP",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.28,
+     "foc": "2026-12-21",
+     "hype": 7,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "MARVEL SFX: THWIP #1"
+  },
+  "pw_30fd4b3d728c": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "BOOM!",
+   "release_date": "2027-02-10",
+   "series_key": "CARVERS",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.96,
+     "foc": "2026-12-28",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "The Carvers #1"
+  },
+  "pw_336d05fc3adf": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "IDW",
+   "release_date": "2027-02-17",
+   "series_key": "FATALFEST",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.58,
+     "foc": "2027-01-11",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "Fatal Fest #1"
+  },
+  "pw_3702860b2bed": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Mad Cave",
+   "release_date": "2027-01-27",
+   "series_key": "SECRETAGENTX9",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.78,
+     "foc": "2027-01-04",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "SECRET AGENT X9 #1"
+  },
+  "pw_3bf47c9bb1a8": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Mad Cave",
+   "release_date": "2027-02-03",
+   "series_key": "DEATHWARD",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.79,
+     "foc": "2027-01-11",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "DEATH WARD #1"
+  },
+  "pw_3ca3334326ef": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Vault",
+   "release_date": "2027-01-20",
+   "series_key": "DUNGEONCRAWLERCARL",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.8,
+     "foc": "2026-12-14",
+     "hype": 8,
+     "invest": 7,
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "title": "DUNGEON CRAWLER CARL #1"
+  },
+  "pw_3dd99ee88687": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-02-10",
+   "series_key": "CARETAKER",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.45,
+     "foc": "2027-01-04",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "The Caretaker #1"
+  },
+  "pw_3e47b2801828": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-01-20",
+   "series_key": "SPIDERPUNK",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.55,
+     "foc": "2026-12-14",
+     "hype": 7,
+     "invest": 6,
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "title": "SPIDER-PUNK #1"
+  },
+  "pw_439487c7e814": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "IDW",
+   "release_date": "2027-03-03",
+   "series_key": "GODZILLAVSEVERYTHING",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.28,
+     "foc": "2027-01-25",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "Godzilla Vs. Everything #1"
+  },
+  "pw_4412017119bb": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-02-10",
+   "series_key": "JOKERHARLEYMALICIOUSINTENT",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.43,
+     "foc": "2027-01-11",
+     "hype": 7,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "JOKER / HARLEY: MALICIOUS INTENT #1"
+  },
+  "pw_4deab1b49f7b": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-01-20",
+   "series_key": "GEHENNALUSTFORCONQUEST",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.46,
+     "foc": "2026-12-14",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "GEHENNA LUST FOR CONQUEST #1"
+  },
+  "pw_58d474ee79fa": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-01-20",
+   "series_key": "WECANNOTREMAIN",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.64,
+     "foc": "2026-12-07",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "We Cannot Remain #1"
+  },
+  "pw_59c1dc02858a": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "IDW",
+   "release_date": "2027-03-17",
+   "series_key": "TEENAGEMUTANTNINJATURTLESTHEFIRSTRONIN",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.75,
+     "foc": "2027-01-11",
+     "hype": 7,
+     "invest": 7,
+     "model": ""
+    }
+   ],
+   "title": "Teenage Mutant Ninja Turtles: The First Ronin #1"
+  },
+  "pw_658e58ee594f": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Mad Cave",
+   "release_date": "2027-02-17",
+   "series_key": "SPEEDRACERTRIXIE",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.74,
+     "foc": "2027-01-25",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "SPEED RACER TRIXIE #1"
+  },
+  "pw_667e001fcc11": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-02-24",
+   "series_key": "BATMANSHADOWOFTHEBAT",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.62,
+     "foc": "2027-02-01",
+     "hype": 8,
+     "invest": 7,
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "title": "BATMAN: SHADOW OF THE BAT #1"
+  },
+  "pw_6c68499c5ce2": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-02-24",
+   "series_key": "TEQ",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.56,
+     "foc": "2027-01-18",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "Teq #1"
+  },
+  "pw_7faca4eadd91": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Dark Horse",
+   "release_date": "2027-02-24",
+   "series_key": "BALDURSGATEIII",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.71,
+     "foc": "2027-01-11",
+     "hype": 9,
+     "invest": 9,
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "title": "Baldur’s Gate III #1"
+  },
+  "pw_7fc2066f1250": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "IDW",
+   "release_date": "2027-02-24",
+   "series_key": "ROTTEN",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.08,
+     "foc": "2027-01-18",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "Rotten #1"
+  },
+  "pw_805d8d2fab51": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Titan",
+   "release_date": "2027-02-10",
+   "series_key": "LENORETHESECRETSWEWALKUPON",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.69,
+     "foc": "2027-01-18",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "LENORE THE SECRETS WE WALK UPON #1"
+  },
+  "pw_851557e9b0f3": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Vault",
+   "release_date": "2027-02-03",
+   "series_key": "AGENTSARCANA",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.84,
+     "foc": "2027-01-04",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "AGENTS ARCANA #1"
+  },
+  "pw_8a87041eda69": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-02-24",
+   "series_key": "SWAMPTHINGHALLOWEDGROUND",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.07,
+     "foc": "2027-02-01",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "THE SWAMP THING: HALLOWED GROUND #1"
+  },
+  "pw_8de16d524324": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Dark Horse",
+   "release_date": "2027-03-17",
+   "series_key": "FURIOUSREDBROWANOTHERTALEFROMLANDSUNKNOWN",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.82,
+     "foc": "2027-02-08",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "Furious Redbrow: Another Tale from Lands Unknown #1"
+  },
+  "pw_a5bdaa71da9e": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-04-07",
+   "series_key": "ABSOLUTEJUSTICE",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.82,
+     "foc": "2027-01-11",
+     "hype": 8,
+     "invest": 7,
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "title": "ABSOLUTE JUSTICE #1"
+  },
+  "pw_a9ad3c2a4328": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Oni Press",
+   "release_date": "2027-01-27",
+   "series_key": "DRSYN",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.77,
+     "foc": "2026-12-14",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "Dr Syn #1"
+  },
+  "pw_ab1be8ff522f": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-02-03",
+   "series_key": "MAGNETOENDOFDAYS",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.88,
+     "foc": "2026-12-07",
+     "hype": 8,
+     "invest": 7,
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "title": "MAGNETO: END OF DAYS #1"
+  },
+  "pw_ae23c1961cc3": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-02-03",
+   "series_key": "HULKWARINFERNALRAGE",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.7,
+     "foc": "2026-12-07",
+     "hype": 7,
+     "invest": 6,
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "title": "HULK WAR: INFERNAL RAGE #1"
+  },
+  "pw_c04574ecf13a": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-02-10",
+   "series_key": "JUSTICELEAGUEVSGODZILLAVSKONGIII",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.9,
+     "foc": "2027-01-18",
+     "hype": 6,
+     "invest": 5,
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "title": "JUSTICE LEAGUE VS. GODZILLA VS. KONG III #1"
+  },
+  "pw_c9a3513ba5e5": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Dark Horse",
+   "release_date": "2027-02-03",
+   "series_key": "BLUEEYESAMURAICRYOFTHEYUREI",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.26,
+     "foc": "2026-12-14",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "Blue Eye Samurai: Cry of the Yurei #1"
+  },
+  "pw_c9e9e4a0d32b": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Oni Press",
+   "release_date": "2027-02-17",
+   "series_key": "FATHERTHESONANDTHEHOLYGHOSTMINE",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.73,
+     "foc": "2027-01-11",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "Father, the Son, and the Holy Ghost Mine #1"
+  },
+  "pw_cc45205c102d": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-02-10",
+   "series_key": "ANGELA",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.27,
+     "foc": "2027-01-11",
+     "hype": 7,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "ANGELA #1"
+  },
+  "pw_d9cd874fb1c3": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-01-27",
+   "series_key": "TRANSFORMERSBUMBLEBEELOSTPLANET",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.86,
+     "foc": "2027-01-04",
+     "hype": 7,
+     "invest": 6,
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "title": "TRANSFORMERS BUMBLEBEE LOST PLANET #1"
+  },
+  "pw_e2a46dc54cec": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-01-20",
+   "series_key": "STARWARSAHSOKAESCAPEFROMTHRAWN",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.84,
+     "foc": "2026-12-14",
+     "hype": 7,
+     "invest": 6,
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "title": "STAR WARS: AHSOKA — ESCAPE FROM THRAWN #1"
+  },
+  "pw_f74a9f4d637f": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-02-10",
+   "series_key": "SPIDERMANNOIR",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 2.34,
+     "foc": "2027-01-11",
+     "hype": 7,
+     "invest": 6,
+     "model": "gemini-3.5-flash-lite"
+    }
+   ],
+   "title": "SPIDER-MAN NOIR #1"
+  },
+  "pw_ff3733e0e37b": {
+   "first_seen": "2026-12-03",
+   "outcome": null,
+   "publisher": "Dark Horse",
+   "release_date": "2027-03-24",
+   "series_key": "USAGIYOJIMBOHONOROFTHEARROW",
+   "snapshots": [
+    {
+     "d": "2026-12-03",
+     "demand": 1.76,
+     "foc": "2027-01-18",
+     "hype": 6,
+     "invest": 6,
+     "model": ""
+    }
+   ],
+   "title": "Usagi Yojimbo: Honor of the Arrow #1"
+  }
+ },
+ "schema": 1
+}

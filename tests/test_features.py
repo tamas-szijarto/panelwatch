@@ -1,0 +1,219 @@
+import json
+import sys
+from datetime import date
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+import collect  # noqa: E402
+import foc_sources  # noqa: E402
+import health  # noqa: E402
+import history  # noqa: E402
+import triage  # noqa: E402
+import watchlist  # noqa: E402
+from deterministic_extractor import ExtractedDebut  # noqa: E402
+
+
+def _debut(title="SPIDER-PUNK #1", **kw):
+    base = dict(title=title, publisher="Marvel", release_date="2027-01-20", writer="CODY ZIGLAR",
+                artist="JUSTIN MASON", covers="TAURIN CLARKE", ratio="1:25")
+    base.update(kw)
+    return ExtractedDebut(**base)
+
+
+def _reset_models(monkeypatch, models):
+    monkeypatch.setattr(collect, "FRONTIER_MODELS", models)
+    monkeypatch.setattr(collect, "_DISABLED_MODELS", set())
+    monkeypatch.setattr(collect, "_MODEL_CALLS", {})
+    monkeypatch.setattr(collect, "_MODEL_LAST_CALL", {})
+    monkeypatch.setattr(collect.time, "sleep", lambda s: None)
+
+
+# ---- 1. Batch analysis -------------------------------------------------------
+
+def test_batch_evaluates_several_issues_in_one_request(monkeypatch):
+    _reset_models(monkeypatch, ["gemini-4-hydrogen", "gemini-3.5-flash-lite"])
+    calls = []
+
+    def item(key, hype):
+        return {"issue_key": key, "hype_score": hype, "invest_score": 5, "confidence": "medium",
+                "first_appearance_verified": "-", "analyst_notes_hu": "ok"}
+
+    class Models:
+        def generate_content(self, model, contents, config):
+            calls.append((model, contents, config.response_json_schema["title"]))
+            # answers out of order, one unknown key, one issue missing
+            return NS(text=json.dumps({"items": [item("I2", 8), item("I1", 6), item("I9", 1)]}), candidates=None)
+
+    batch = [("a", _debut("A #1"), None), ("b", _debut("B #1"), {"new_series": 0.9, "key_issue": 0.2, "demand": 3.0}),
+             ("c", _debut("C #1"), None)]
+    out = collect.evaluate_batch(NS(models=Models()), batch, calibration_note="Calibration: x.")
+    assert len(calls) == 1 and calls[0][2] == "BatchEvaluation"
+    assert "### Issue I3" in calls[0][1] and "collector demand 3.0/4" in calls[0][1] and "Calibration: x." in calls[0][1]
+    assert {k: v.hype_score for k, v in out.items()} == {"a": 6, "b": 8}
+    assert out["a"]._model == "gemini-4-hydrogen"
+
+
+def test_batch_invalid_json_returns_empty(monkeypatch):
+    _reset_models(monkeypatch, ["gemini-3.5-flash-lite"])
+
+    class Models:
+        def generate_content(self, model, contents, config):
+            return NS(text="not json", candidates=None)
+
+    assert collect.evaluate_batch(NS(models=Models()), [("a", _debut(), None)]) == {}
+    assert collect.evaluate_batch(None, [("a", _debut(), None)]) == {}
+
+
+# ---- 2. Decision 1 triage ------------------------------------------------------
+
+class FakeDecisions:
+    def __init__(self, fail=None):
+        self.calls, self.fail = [], fail
+
+    def create(self, model, input, questions):
+        self.calls.append((model, input, sorted(questions)))
+        if self.fail:
+            raise RuntimeError(self.fail)
+        return NS(answers={"new_series": NS(noul=0.96), "key_issue": NS(noul=0.55), "demand": NS(score=3.2)})
+
+
+def _reset_triage(monkeypatch):
+    monkeypatch.setattr(triage, "_disabled", False)
+    monkeypatch.setattr(triage, "_calls", 0)
+    monkeypatch.setattr(triage, "_last_call", 0.0)
+    monkeypatch.setattr(triage.time, "sleep", lambda s: None)
+
+
+def test_triage_calls_decision_api_and_caches(monkeypatch):
+    _reset_triage(monkeypatch)
+    dec = FakeDecisions()
+    client = NS(decisions=dec)
+    d = _debut()
+    t = triage.triage_debut(client, d)
+    assert t["new_series"] == 0.96 and t["key_issue"] == 0.55 and t["demand"] == 3.2 and t["model"] == "gemini-decision-1"
+    assert dec.calls[0][0] == "gemini-decision-1" and dec.calls[0][2] == ["demand", "key_issue", "new_series"]
+    assert triage.triage_debut(client, d, cached=t) is t and len(dec.calls) == 1  # unchanged input -> cached
+    d2 = _debut(blurb_summary="changed text")
+    triage.triage_debut(client, d2, cached=t)
+    assert len(dec.calls) == 2
+
+
+def test_triage_quota_error_disables_and_never_raises(monkeypatch):
+    _reset_triage(monkeypatch)
+    dec = FakeDecisions(fail="429 RESOURCE_EXHAUSTED")
+    assert triage.triage_debut(NS(decisions=dec), _debut()) is None
+    assert triage.triage_debut(NS(decisions=dec), _debut("X #1")) is None
+    assert len(dec.calls) == 1  # disabled after the quota error
+    assert triage.triage_debut(None, _debut()) is None
+
+
+def test_triage_signals():
+    t = {"new_series": 0.1, "key_issue": 1.0, "demand": 4.0}
+    assert triage.is_probably_not_new_series(t)
+    assert not triage.is_probably_not_new_series({"new_series": 0.5}) and not triage.is_probably_not_new_series(None)
+    assert triage.priority_bonus(t) == 8.0 and triage.priority_bonus(None) == 0
+    assert triage.baseline_scores(None, 6, 6) == (6, 6)
+    assert triage.baseline_scores({"demand": 4.0, "key_issue": 1.0}, 6, 6) == (8, 8)
+    assert triage.baseline_scores({"demand": 0.0, "key_issue": 0.0}, 6, 6) == (4, 4)
+    ev = collect._heuristic_evaluation(_debut(), {"demand": 4.0, "key_issue": 1.0, "new_series": 0.9})
+    assert "DecisionTriage" in ev.skills_triggered and ev.confidence == "low"
+
+
+# ---- 5. & 6. History, validation, accuracy -----------------------------------
+
+def test_history_snapshots_deltas_and_trend(tmp_path):
+    h = history.load_history(tmp_path / "missing.json")
+    c = {"id": "x", "title": "X #1", "release_date": "2027-02-01", "series_key": "X", "hype": 6, "invest": 5}
+    history.record_snapshots(h, [c], date(2026, 12, 2))
+    history.record_snapshots(h, [{**c, "hype": 8}], date(2026, 12, 9))
+    history.record_snapshots(h, [{**c, "hype": 9}], date(2026, 12, 9))  # same-day re-run replaces
+    assert [s["hype"] for s in h["issues"]["x"]["snapshots"]] == [6, 9]
+    assert history.previous_snapshot(h, "x", date(2026, 12, 9))["hype"] == 6
+    assert [t["hype"] for t in history.trend(h, "x")] == [6, 9]
+    history.save_history(tmp_path / "h.json", h)
+    assert history.load_history(tmp_path / "h.json")["issues"]["x"]["title"] == "X #1"
+
+
+def test_validation_and_accuracy_report():
+    h = {"schema": 1, "issues": {}}
+    for i, hype in enumerate([9, 8, 8, 6, 4]):
+        h["issues"][f"id{i}"] = {
+            "title": f"T{i} #1", "series_key": f"T{i}", "release_date": "2026-09-01", "outcome": None,
+            "snapshots": [{"d": "2026-08-20", "hype": hype, "model": "gemini-4-hydrogen"}],
+        }
+    idx = {"T0": {"printings": [{"label": "2ND PTG", "source": "PRH"}]},
+           "T1": {"printings": [{"label": "2ND PTG", "source": "Lunar"}]},
+           "T4": {"printings": []}}
+    found = history.validate_outcomes(h, idx, date(2026, 12, 3))
+    assert {f["id"] for f in found} == {"id0", "id1"} and not found[0]["pre_release"]
+    assert history.validate_outcomes(h, idx, date(2026, 12, 10)) == []  # recorded once
+    rep = history.accuracy_report(h, date(2026, 12, 3))
+    assert rep["evaluated"] == 5
+    assert rep["buckets"]["high"] == {"issues": 3, "sold_out": 2, "rate": 0.67}
+    assert rep["buckets"]["low"]["sold_out"] == 0 and "2/3 got a later printing" in rep["calibration_note"]
+    # too recent releases are not evaluated
+    assert history.accuracy_report(h, date(2026, 10, 1))["evaluated"] == 0
+
+
+def test_history_prune():
+    h = {"issues": {"old": {"release_date": "2026-01-01"}, "new": {"release_date": "2027-01-01"}}}
+    assert history.prune(h, date(2026, 12, 3)) == 1 and list(h["issues"]) == ["new"]
+
+
+def test_distributor_later_printings_are_separated():
+    page = (
+        '<div class="imageitem productdetail" data-title="DUNGEON CRAWLER CARL #1 CVR A NATHAN GOODEN" data-foc="12/14/2026" data-instore="01/20/2027"></div>'
+        '<div class="imageitem productdetail" data-title="DUNGEON CRAWLER CARL #1 2ND PTG CVR A" data-foc="01/18/2027" data-instore="02/17/2027"></div>'
+        '<div class="imageitem productdetail" data-title="OLD BOOK #1 3RD PTG" data-foc="12/21/2026" data-instore="01/13/2027"></div>'
+    )
+    idx = foc_sources.build_foc_index(foc_sources.parse_lunar_products(page))
+    dcc = idx["DUNGEONCRAWLERCARL"]
+    assert (dcc["foc"], dcc["instore"]) == ("2026-12-14", "2027-01-20")  # original dates, not the reprint's
+    assert dcc["printings"][0]["label"] == "2ND PTG" and not dcc["only_later_printings"]
+    assert idx["OLDBOOK"]["only_later_printings"] and idx["OLDBOOK"]["printings"][0]["label"] == "3RD PTG"
+
+
+# ---- 3. Watchlist ---------------------------------------------------------------
+
+def test_watchlist_load_and_match(tmp_path):
+    p = tmp_path / "w.json"
+    p.write_text(json.dumps({"creators": ["Jerome Opena", 5, ""], "characters": ["Spider-Man"], "issues": ["pw_1"]}))
+    wl = watchlist.load_watchlist(p)
+    assert wl == {"creators": ["Jerome Opena"], "characters": ["Spider-Man"], "issues": ["pw_1"]}
+    assert watchlist.load_watchlist(tmp_path / "nope.json")["creators"] == []
+    c = {"id": "pw_1", "title": "SPIDER-MAN NOIR #1", "writer": "A", "artist": "B", "covers": "JEROME OPEÑA (1:25)"}
+    m = watchlist.match(c, wl)
+    assert m["creators"] == ["Jerome Opena"] and m["characters"] == ["Spider-Man"] and m["followed"]
+    assert not watchlist.contains_name("SPIDER-MANIA", "Spider-Man")
+
+
+def test_watchlist_alerts():
+    wl = {"creators": ["Al Ewing"], "characters": [], "issues": ["old"]}
+    comics = [
+        {"id": "new", "title": "N #1", "publisher": "Marvel", "release_date": "2027-02-01", "writer": "AL EWING", "foc_days_left": 20, "foc_date": "x"},
+        {"id": "old", "title": "O #1", "publisher": "DC", "release_date": "2027-01-01", "writer": "Z", "foc_days_left": 3, "foc_date": "2026-12-07"},
+    ]
+    a = watchlist.watch_alerts(comics, wl, previous_ids={"old"}, warn_days=7)
+    assert [c["id"] for c in a["new_favorites"]] == ["new"] and [c["id"] for c in a["foc_due"]] == ["old"]
+    text = "\n".join(watchlist.alert_lines(a))
+    assert "N #1" in text and "AL EWING".title() in text.title() and "FOC 2026-12-07" in text
+    assert watchlist.alert_lines({"new_favorites": [], "foc_due": []}) == []
+
+
+# ---- 8. Source health -------------------------------------------------------------
+
+def test_source_health():
+    prev = {"stats": {"prh_products": 1200, "lunar_products": 4000, "debuts_extracted": 150}}
+    stats = {"solicitation_posts": 30, "pages_fetched": 30, "debuts_extracted": 140,
+             "prh_products": 0, "lunar_products": 900, "disabled": None}
+    probs = health.evaluate(stats, prev)
+    assert {(p["metric"], p["level"]) for p in probs} == {("prh_products", "fail"), ("lunar_products", "warn")}
+    assert health.evaluate({"prh_products": None}, prev) == []
+    assert health.alert_lines(probs)[0].startswith("⚠️") and health.alert_lines([]) == []
+
+
+def test_alert_text_includes_extra_sections():
+    text = collect.build_alert_text([], [], ["⚠️ x"])
+    assert text == "⚠️ x"

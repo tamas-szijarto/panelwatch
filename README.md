@@ -23,6 +23,13 @@ Magyar nyelvű, több-ügynökös (Multi-Agent) `#1` képregény-megjelenés és
 
 7. **Kedvenc alkotók és karakterek:** a felületen alkotókat (író, rajzoló, borítóművész) és karaktereket jelölhetsz kedvencnek; a kártyán az író / rajzoló neve melletti ☆ csillaggal is. Az ezekhez illő füzeteket rózsaszín kerettel és „ÚJ” jelöléssel kiemeli, külön listában és szűrővel mutatja (ékezetfüggetlen, teljes szavas egyezés). A kedvencek csak az adott böngészőben tárolódnak.
 
+8. **Decision 1 előszűrés (`gemini-decision-1`, ingyenes 200 RPM / 10 000 RPD):** minden jelöltre kalibrált valószínűséget ad: valódi új sorozat-e, key issue-e, mekkora a gyűjtői kereslet (0–4). Ezzel kiszűri a nem-sorozat `#1`-eket, rangsorolja az AI-sort, és jobb alappontszámot ad, ha generatív modell nem érhető el.
+9. **Kötegelt AI elemzés:** egy kérés `PANELWATCH_AI_BATCH` (alap: 5) füzetet elemez, így az ingyenes napi keret (Hydrogen: 20 kérés) kb. 5× több füzetre elég.
+10. **Előzmények és trend (`data/history.json`):** futásonként pillanatkép füzetenként (hype, invest, modell, FOC, kereslet); a heti Δ az előző futási naphoz mér, a kártyán mini trendgrafikon látszik.
+11. **Utólagos ellenőrzés és pontosság:** ha a PRH vagy a Lunar 2nd/3rd printinget listáz egy `#1`-hez, az első nyomás elfogyott (🔥 Elfogyott jelvény, értesítés). A megjelenés után ≥ 60 nappal a PanelWatch összeveti ezt a korábbi hype-pal (pontossági riport hype-sávonként), és a kalibrációt visszaadja az AI promptnak.
+12. **Személyes értesítések (`data/watchlist.json`):** a felületen a kedvencek panel „⬇ watchlist.json” gombjával letöltött fájlt a repóba téve a szerdai futás külön jelzi az új `#1`-eket a kedvenc alkotóidtól / karaktereidtől és a feliratkozott füzetek közeli FOC-ját. A felület a repóbeli listát automatikusan beolvassa.
+13. **Forrás-ellenőrzés:** minden futás rögzíti, hány posztot, oldalt, `#1` jelöltet és PRH/Lunar terméket talált; ha egy forrás 0-t ad vagy 30% alá esik, a felület és az értesítés figyelmeztet. Valódi, mentett oldalakon futó regressziós tesztek (`tests/fixtures/`) jelzik a parser-töréseket.
+
 ## Fejlesztés
 
 ```bash

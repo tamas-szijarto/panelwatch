@@ -39,6 +39,10 @@ _RATIO_RE = re.compile(r"\b(?:INC\s+)?1\s*:\s*(\d{2,4})\b")
 # Retailer-only products, signed/graded exclusives and multi-issue packs are not covers.
 _ONE_SHOT_RE = re.compile(r"\bONE[\s-]?SHOT\b")
 _REPRINT_RE = re.compile(r"\b(?:FACSIMILE|REPRINT|\d+(?:ND|RD|TH)\s+PTG|PRINTING)\b")
+# Later printings (2nd/3rd printing) signal a sell-out of the original #1.
+_PRINTING_RE = re.compile(r"\b(?:\d+(?:ST|ND|RD|TH)\s+(?:PTG|PRINTING)|(?:SECOND|THIRD|FOURTH|FIFTH)\s+PRINTING|NEW\s+PTG)\b")
+# Per-source fetch statistics for the source-health check.
+STATS: dict[str, dict[str, int]] = {}
 _SKIP_RE = re.compile(r"\b(?:BUNDLE|PACK|SIGNED|CGC|REMARK|DF\s|BLIND\s+BAG|SET)\b")
 
 
@@ -163,7 +167,11 @@ def build_foc_index(products: list[dict[str, str]], source: str = LUNAR_SOURCE) 
             grouped.setdefault(key, []).append({**p, "title": title_u})
 
     index: dict[str, dict] = {}
-    for key, items in grouped.items():
+    for key, all_items in grouped.items():
+        printings = [i for i in all_items if _PRINTING_RE.search(i["title"])]
+        originals = [i for i in all_items if not _PRINTING_RE.search(i["title"])]
+        # Dates and covers come from the original printing; later printings are tracked apart.
+        items = originals or all_items
         main = next((i for i in items if re.search(r"\b(?:CVR|COVER)\s+A\b", i["title"])), None)
 
         def _mode(field: str) -> str:
@@ -189,6 +197,14 @@ def build_foc_index(products: list[dict[str, str]], source: str = LUNAR_SOURCE) 
             "one_shot": any(_ONE_SHOT_RE.search(t) for t in titles)
             or any(_ONE_SHOT_RE.search(i.get("frequency", "").upper()) for i in items),
             "reprint": all(_REPRINT_RE.search(t) for t in titles),
+            "only_later_printings": not originals,
+            "printings": [
+                {"label": label, "foc": foc_p, "instore": instore_p, "source": source}
+                for label, foc_p, instore_p in sorted(
+                    {(_PRINTING_RE.search(i["title"]).group(0), i["foc"], i["instore"]) for i in printings},
+                    key=lambda t: (t[1], t[0]),
+                )
+            ],
             "foc": foc,
             "instore": instore,
             "title": (main or items[0])["title"],
@@ -225,6 +241,7 @@ def fetch_lunar_foc_index(
             print(f"[FOC] Lunar {monday.isoformat()} skipped: {exc}")
         time.sleep(pause_s)
     index = build_foc_index(list(products.values()))
+    STATS["lunar"] = {"pages": ok_pages, "products": len(products), "series": len(index)}
     print(f"[FOC] Lunar Distribution: {ok_pages} weeks read, {len(products)} products, {len(index)} #1 series")
     return index
 
@@ -303,8 +320,10 @@ def fetch_prh_foc_index(
             start = int(data.get("next_start_limit") or start + rows)
             time.sleep(pause_s)
         index = build_foc_index(list(products.values()), source=PRH_SOURCE)
+        STATS["prh"] = {"products": len(products), "series": len(index)}
         print(f"[FOC] PRH Comics: {len(products)} products ({start_d} -> {end_d}), {len(index)} #1 series")
         return index
     except Exception as exc:
+        STATS["prh"] = {"products": 0, "series": 0}
         print(f"[FOC] PRH Comics FOC list skipped: {exc}")
         return {}

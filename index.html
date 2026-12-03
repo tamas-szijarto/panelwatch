@@ -100,6 +100,10 @@
         </form>
         <div id="fav-chips" class="flex flex-wrap gap-1.5"></div>
         <div id="fav-matches" class="hidden"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+          <span class="text-[11px] text-slate-500">Szerdai értesítéshez (Discord / Telegram): töltsd le a listát, és cseréld le vele a repóban a <code class="text-slate-400">data/watchlist.json</code> fájlt.</span>
+          <button id="btn-watchlist-export" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-950 text-slate-300 hover:text-pink-200 hover:border-pink-500/50 transition">⬇ watchlist.json</button>
+        </div>
       </section>
 
       <!-- Release Month Pill Tabs & View Toggle -->
@@ -166,6 +170,7 @@
 
       <!-- Notice / Toast -->
       <div id="foc-box" role="alert" class="hidden p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-sm"></div>
+      <div id="health-box" role="status" class="hidden p-3 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs"></div>
       <div id="alert-box" class="hidden p-4 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-200 text-sm"></div>
       <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-2xl"></div>
 
@@ -350,6 +355,84 @@
         ${isNew ? `<span class="px-1.5 rounded bg-pink-500 text-white text-[10px] font-black">ÚJ</span>` : ""}❤ ${names}</div>`;
     }
 
+    // Hype trend across weekly runs (data/history.json), as a tiny inline bar chart.
+    function trendHtml(item) {
+      const t = (item.trend || []).filter(p => Number.isFinite(p.hype));
+      if (t.length < 2) return "";
+      const bars = t.map(p => `<span title="${p.d}: hype ${p.hype}, invest ${p.invest}" class="inline-block w-1.5 rounded-sm bg-emerald-400/70" style="height:${Math.max(2, p.hype * 1.6)}px"></span>`).join("");
+      return `<div class="flex items-end gap-0.5 mt-1.5 h-4" aria-label="Hype trend: ${t.map(p => p.hype).join(", ")}">${bars}<span class="ml-1 text-[10px] text-slate-500">${t.length} hét</span></div>`;
+    }
+
+    function soldOutBadge(item) {
+      const p = (item.later_printings || [])[0];
+      if (!p) return "";
+      return `<span title="A terjesztő (${p.source}) már újranyomást listáz: az első nyomás elfogyott. FOC: ${p.foc || "?"}" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/40">🔥 Elfogyott – ${p.label}</span>`;
+    }
+
+    // Decision 1 pre-screen: calibrated probabilities, shown as small chips.
+    function triageHtml(item) {
+      const t = item.triage;
+      if (!t) return "";
+      const pct = v => `${Math.round((v || 0) * 100)}%`;
+      const demandLabel = ["nagyon alacsony", "alacsony", "közepes", "magas", "nagyon magas"][Math.round(Math.min(4, Math.max(0, t.demand || 0)))];
+      return `<div class="flex flex-wrap items-center gap-1 text-[10px] text-slate-400" title="gemini-decision-1 előszűrés (kalibrált valószínűségek)">
+        <span class="px-1.5 py-0.5 rounded bg-slate-800/80 border border-slate-700">Új sorozat: ${pct(t.new_series)}</span>
+        <span class="px-1.5 py-0.5 rounded bg-slate-800/80 border border-slate-700 ${t.key_issue >= 0.6 ? "text-amber-300 border-amber-500/40" : ""}">Key issue: ${pct(t.key_issue)}</span>
+        <span class="px-1.5 py-0.5 rounded bg-slate-800/80 border border-slate-700">Gyűjtői kereslet: ${demandLabel}</span>
+      </div>`;
+    }
+
+    function renderHealth(data) {
+      const box = document.getElementById("health-box");
+      const problems = (data.sourceHealth && data.sourceHealth.problems) || [];
+      const lines = problems.map(p => `<li>${p.level === "fail" ? "❌" : "⚠️"} ${escapeHtml(plain(p.message))}</li>`);
+      if (!lines.length) { box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="font-bold mb-1">Forrás-ellenőrzés (${escapeHtml(String(data.sourceHealth.checkedAt || ""))}):</div><ul class="space-y-0.5">${lines.join("")}</ul>`;
+    }
+
+    function accuracyText(data) {
+      const b = (data.accuracy || {}).buckets;
+      if (!b || !(data.accuracy.evaluated >= 5)) return "";
+      const r = k => b[k] && b[k].issues ? `${b[k].sold_out}/${b[k].issues}` : "–";
+      return ` • Pontosság (újranyomás): magas hype ${r("high")}, közepes ${r("mid")}, alacsony ${r("low")}`;
+    }
+
+    // Repo watchlist (data/watchlist.json) merged with this browser's favorites.
+    async function loadRepoWatchlist() {
+      try {
+        const res = await fetch("data/watchlist.json?ts=" + Date.now());
+        if (!res.ok) return;
+        const wl = await res.json();
+        let added = 0;
+        for (const type of ["creators", "characters"]) {
+          for (const n of (Array.isArray(wl[type]) ? wl[type] : [])) {
+            if (typeof n !== "string" || plain(n).trim().length < 2) continue;
+            if (!favorites[type].some(x => foldText(x) === foldText(n))) { favorites[type].push(plain(n).trim().slice(0, 60)); added++; }
+          }
+        }
+        for (const id of (Array.isArray(wl.issues) ? wl.issues : [])) {
+          if (typeof id === "string" && /^pw_[a-f0-9]{6,32}$/.test(id) && !(userOverrides[id] && userOverrides[id].subscribed)) {
+            userOverrides[id] = { ...(userOverrides[id] || {}), subscribed: true };
+            added++;
+          }
+        }
+        if (added) { saveFavorites(); saveOverrides(); }
+      } catch { /* optional file */ }
+    }
+
+    function exportWatchlist() {
+      const issues = Object.entries(userOverrides).filter(([, v]) => v && v.subscribed).map(([id]) => id).sort();
+      const wl = { creators: [...favorites.creators].sort(), characters: [...favorites.characters].sort(), issues };
+      const blob = new Blob([JSON.stringify(wl, null, 2) + "\n"], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "watchlist.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      showToast(`watchlist.json letöltve (${wl.creators.length} alkotó, ${wl.characters.length} karakter, ${issues.length} feliratkozás).`);
+    }
+
     function renderFavorites(items) {
       const chips = document.getElementById("fav-chips");
       const all = [
@@ -487,6 +570,8 @@
       el.classList.add("ring-2", "ring-amber-400");
       setTimeout(() => el.classList.remove("ring-2", "ring-amber-400"), 2000);
     }
+
+    document.getElementById("btn-watchlist-export").addEventListener("click", exportWatchlist);
 
     document.getElementById("fav-form").addEventListener("submit", e => {
       e.preventDefault();
@@ -922,11 +1007,14 @@
                     </span>
                     ${item.ratio ? `<span class="px-2 py-0.5 rounded-lg text-[11px] bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
                     ${exactFocBadge(item)}
+                    ${soldOutBadge(item)}
                   </div>
+                  ${trendHtml(item)}
                 </div>
               </div>
 
               ${favBadgesHtml(item, fm)}
+              ${triageHtml(item)}
 
               <div class="flex flex-wrap items-center gap-1">
                 ${item.scarcity_tier ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-200 border border-amber-500/25">${item.scarcity_tier}</span>` : ""}
@@ -1052,10 +1140,12 @@
         const data = await res.json();
         baseComics = sanitizeData(data.comics || []);
         if (Number.isInteger(data.focWarnDays)) focWarnDays = data.focWarnDays;
+        await loadRepoWatchlist();
+        renderHealth(data);
 
         const sub = document.getElementById("meta-subtitle");
         sub.textContent = data.updatedAt
-          ? `Frissítve: ${data.updatedAt} • Ablak: ${data.windowStart} → ${data.windowEnd} • Deep-dive: ${data.deepDivedCount || 0} db`
+          ? `Frissítve: ${data.updatedAt} • Ablak: ${data.windowStart} → ${data.windowEnd} • Deep-dive: ${data.deepDivedCount || 0} db${accuracyText(data)}`
           : data.note || "Még nincs futtatott adatgyűjtés.";
 
         if (baseComics.length === 0) {
