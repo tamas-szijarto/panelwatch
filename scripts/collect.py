@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """
-PanelWatch v3.3 — UPC/ISBN + Multi-CDN Cover & Variant Harvester + Frontier AI
--------------------------------------------------------------------------------
-1. 17-Digit UPC/ISBN & Variant Harvester: Extracts all 17-digit UPC codes printed
-   under each #1 solicitation on comicreleases.com (e.g., 84428401389501011,
-   84428401389501021...) and resolves every Cover A + Variant B/C/D/E image
-   directly from Penguin Random House Cover CDN (`images1.penguinrandomhouse.com/cover/{upc}`)
-   and League of Comic Geeks S3 CDN (`s3.amazonaws.com/comicgeeks/comics/covers/large-{id}.jpg`).
-2. Exact-Only FOC Date Extraction (`foc_date`): Extracts Final Order Cutoff dates
-   ONLY when explicitly stated in the solicitation text (never estimated).
-3. Frontier Skilled Market & Key Analyst (`gemini-4-hydrogen` -> `gemini-3-flash`
-   -> `gemini-3.1-flash-lite`) adding Print-Run Scarcity Tiers, Comparable Past
-   Sales, and ranked `suggested_variants`.
+PanelWatch v3.4 — Log-Hardened Multi-Publisher Scout, Resilient Frontier AI & Smart Variant Resolver
+---------------------------------------------------------------------------------------------------
+Upgrades based on GitHub Actions log diagnostics:
+1. Multi-Source Solicitation Scout: Combines comicreleases.com RSS feed + pages 1-5 of
+   /category/solicitations/ matching target release month names (December 2026 - February 2027),
+   fixing the issue where only 2 BOOM! posts were discovered.
+2. Resilient Model Pool & Exponential Backoff: Adds valid stable fallbacks
+   (`gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`) alongside
+   `gemini-4-hydrogen` / `gemini-3-flash-preview` with 4s -> 10s -> 20s backoff on 503 spikes.
+3. Unblocked Reddit RSS + Comics RSS Intel: Replaces blocked Reddit `.json` endpoints (403 on Azure IPs)
+   with Reddit `.rss` feeds so live community buzz works inside GitHub Actions.
+4. Enhanced Variant Cover Harvesting: Always checks League of Comic Geeks for variant covers
+   when PRH only returns Cover A, ensuring Cover B/C/ratio covers populate the smart variant strip.
 """
 
 from __future__ import annotations
@@ -46,6 +47,7 @@ POST_CACHE_PATH = ROOT / "data" / "post_cache.json"
 
 BASE_URL = "https://www.comicreleases.com"
 SOLICITATIONS_INDEX = "https://www.comicreleases.com/category/solicitations/"
+SOLICITATIONS_FEED = "https://www.comicreleases.com/category/solicitations/feed/"
 
 HEADERS = {
     "User-Agent": (
@@ -56,24 +58,26 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
-REDDIT_HEADERS = {
-    "User-Agent": "linux:panelwatch-comic-tracker:v3.3 (by /u/panelwatch_bot)",
-    "Accept": "application/json",
+REDDIT_RSS_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (compatible; PanelWatchFeedReader/3.4; +https://github.com/tamas-szijarto/panelwatch)",
+    "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
 }
 
 LITE_MODELS = [
     os.getenv("GEMINI_EXTRACTOR_MODEL", "gemini-3.5-flash-lite"),
-    "gemini-3.1-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
 ]
 _lite_cycle = itertools.cycle(LITE_MODELS)
 
 FRONTIER_MODELS = [
     os.getenv("GEMINI_ANALYST_MODEL", "gemini-4-hydrogen"),
-    "gemini-3-flash",
-    "gemini-3.1-flash-lite",
+    "gemini-3-flash-preview",
+    "gemini-2.5-pro",
+    "gemini-2.5-flash",
 ]
 
-MAX_LATEST_POSTS = int(os.getenv("PANELWATCH_MAX_POSTS", "12"))
+MAX_LATEST_POSTS = int(os.getenv("PANELWATCH_MAX_POSTS", "18"))
 DEEP_DIVE_THRESHOLD = int(os.getenv("PANELWATCH_DEEP_DIVE_THRESHOLD", "6"))
 MAX_DEEP_DIVE_CANDIDATES = int(os.getenv("PANELWATCH_MAX_DEEP_DIVES", "24"))
 
@@ -86,16 +90,19 @@ def next_lite_model() -> str:
 
 
 def upgrade_wp_image_url(url: str) -> str:
-    """Strips WordPress resized thumbnail suffixes (e.g. -300x450.jpg -> .jpg) and Photon resize params."""
     if not url:
         return ""
     cleaned = re.sub(r"[?&](?:resize|w|h|fit)=[^&]+", "", url)
     cleaned = cleaned.rstrip("?&")
-    return re.sub(r"-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp)(?:[?#].*)?$)", "", cleaned, flags=re.IGNORECASE)
+    return re.sub(
+        r"-\d{2,4}x\d{2,4}(?=\.(?:jpe?g|png|webp)(?:[?#].*)?$)",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
 
 
 def proxy_image_url(url: str) -> str:
-    """Returns a hotlink-safe, fast cached thumbnail URL via images.weserv.nl."""
     if not url or not url.startswith("http"):
         return ""
     stripped = re.sub(r"^https?://", "", url)
@@ -103,10 +110,6 @@ def proxy_image_url(url: str) -> str:
 
 
 def verify_image_url_live(url: str, timeout: int = 8, min_bytes: int = 4500) -> bool:
-    """
-    Verifies that a candidate cover URL returns HTTP 200, an image MIME type,
-    and is larger than tiny 'Image Not Available' placeholders (>4.5 KB).
-    """
     if not url or not url.startswith("http"):
         return False
     try:
@@ -131,7 +134,6 @@ def verify_image_url_live(url: str, timeout: int = 8, min_bytes: int = 4500) -> 
 
 
 def sanitize_exact_foc_date(raw_foc: str) -> str:
-    """Allows ONLY strict YYYY-MM-DD dates; strips any estimated or non-ISO strings."""
     if not raw_foc:
         return ""
     val = raw_foc.strip()
@@ -147,12 +149,17 @@ def sanitize_exact_foc_date(raw_foc: str) -> str:
 def call_gemini_resilient(
     client: genai.Client,
     model_candidates: list[str],
-    min_pace_sec: float = 2.5,
-    max_retries: int = 2,
+    min_pace_sec: float = 2.0,
+    max_retries: int = 3,
     **kwargs,
 ):
     last_exc: Optional[Exception] = None
-    for model_name in model_candidates:
+    seen_models: list[str] = []
+    for m in model_candidates:
+        if m and m not in seen_models:
+            seen_models.append(m)
+
+    for model_name in seen_models:
         for attempt in range(max_retries):
             try:
                 time.sleep(min_pace_sec)
@@ -160,6 +167,9 @@ def call_gemini_resilient(
             except Exception as exc:
                 last_exc = exc
                 err = str(exc)
+                if "404" in err or "NOT_FOUND" in err or "400" in err or "INVALID_ARGUMENT" in err:
+                    print(f"  [Fallback] {model_name} unavailable ({err[:70]}), switching model...")
+                    break
                 if any(
                     code in err
                     for code in (
@@ -176,15 +186,12 @@ def call_gemini_resilient(
                         "timeout",
                     )
                 ):
-                    wait_sec = 4 * (attempt + 1)
+                    wait_sec = 4 * (2 ** attempt)
                     print(
-                        f"  [Busy {model_name}] Attempt {attempt + 1}/{max_retries} ({err[:85]}); retrying in {wait_sec}s..."
+                        f"  [Busy {model_name}] Attempt {attempt + 1}/{max_retries} ({err[:75]}); retrying in {wait_sec}s..."
                     )
                     time.sleep(wait_sec)
                     continue
-                if "404" in err or "NOT_FOUND" in err or "400" in err:
-                    print(f"  [Fallback] {model_name} unavailable, switching model...")
-                    break
                 raise
         print(f"  [Rotate] Switching past {model_name} -> next model...")
     if last_exc:
@@ -193,8 +200,6 @@ def call_gemini_resilient(
 
 
 class PageParser(HTMLParser):
-    """Extracts links, any static images, and clean text (preserving 17-digit UPC codes)."""
-
     def __init__(self, base_url: str = BASE_URL) -> None:
         super().__init__()
         self.base_url = base_url
@@ -327,7 +332,7 @@ def window_end_date(today: date, months_ahead: int = 2) -> date:
 
 
 # ==============================================================================
-# Concurrent Free Web Intelligence Harvester
+# Concurrent Free Web Intelligence Harvester (RSS + Unblocked Reddit RSS)
 # ==============================================================================
 
 
@@ -354,25 +359,24 @@ def harvest_free_comic_buzz(titles: list[str]) -> dict[str, str]:
                 out.append(f"{source_name}: {elem.text.strip()}")
         return out
 
-    def _fetch_reddit(sub: str) -> list[str]:
+    def _fetch_reddit_rss(sub: str) -> list[str]:
         out: list[str] = []
-        raw = fetch_url(
-            f"https://old.reddit.com/r/{sub}/hot.json?limit=50",
+        xml_text = fetch_url(
+            f"https://www.reddit.com/r/{sub}/hot/.rss?limit=40",
             timeout=12,
-            custom_headers=REDDIT_HEADERS,
+            custom_headers=REDDIT_RSS_HEADERS,
         )
-        data = json.loads(raw)
-        for child in data.get("data", {}).get("children", []):
-            pdata = child.get("data", {})
-            title = pdata.get("title", "")
-            score = pdata.get("score", 0)
-            if title:
-                out.append(f"[r/{sub} ↑{score}] {title}")
+        root = ET.fromstring(xml_text)
+        ns = {"atom": "http://www.w3.org/2005/Atom"}
+        for entry in root.findall(".//atom:entry", ns)[:40]:
+            t_el = entry.find("atom:title", ns)
+            if t_el is not None and t_el.text:
+                out.append(f"[r/{sub}] {t_el.text.strip()}")
         return out
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         rss_futures = {pool.submit(_fetch_rss, f): f[0] for f in rss_feeds}
-        red_futures = {pool.submit(_fetch_reddit, s): s for s in reddit_subs}
+        red_futures = {pool.submit(_fetch_reddit_rss, s): s for s in reddit_subs}
 
         for fut in as_completed(rss_futures):
             name = rss_futures[fut]
@@ -386,10 +390,10 @@ def harvest_free_comic_buzz(titles: list[str]) -> dict[str, str]:
             try:
                 reddit_posts.extend(fut.result())
             except Exception as exc:
-                print(f"[Web Intel] Reddit r/{sub} skipped: {exc}")
+                print(f"[Web Intel] Reddit r/{sub} RSS skipped: {exc}")
 
     print(
-        f"[Web Intel] Harvested {len(rss_headlines)} RSS headlines & {len(reddit_posts)} Reddit posts."
+        f"[Web Intel] Harvested {len(rss_headlines)} RSS headlines & {len(reddit_posts)} Reddit RSS posts."
     )
 
     for full_title in titles:
@@ -436,15 +440,15 @@ class ExtractedDebut(BaseModel):
     covers: str = Field(description="Main cover artist and notable variant artists")
     upc_codes: List[str] = Field(
         default_factory=list,
-        description="ALL 17-digit UPC/ISBN numbers listed inside or directly below this comic's solicitation block in exact order (e.g., ['84428401389501011', '84428401389501041', '84428401389501021'])",
+        description="ALL 17-digit UPC/ISBN numbers listed inside or directly below this comic's solicitation block in exact order",
     )
     variant_upc_pairs: List[str] = Field(
         default_factory=list,
-        description="Explicit 'Cover Label => 17-digit UPC' pairs when listed together in the solicitation (e.g. ['Cover A (Main) => 84428401389501011', 'Cover B (Chris Mooneyham) => 84428401389501021', '1:25 Jenny Frison => 84428401389501031'])",
+        description="Explicit 'Cover Label => 17-digit UPC' pairs when listed together in the solicitation",
     )
     suggested_variants: List[str] = Field(
         default_factory=list,
-        description="Specific standout variants to hunt (e.g., ['Cover B (Chris Mooneyham)', '1:25 Jenny Frison B&W Virgin', 'Glow in the Dark Variant'])",
+        description="Specific standout variants to hunt (e.g., ['Cover B (Chris Mooneyham)', '1:25 Jenny Frison B&W Virgin'])",
     )
     cover_image: str = Field(
         default="",
@@ -485,9 +489,7 @@ class BatchTriageItem(BaseModel):
     variant_ratio_points: int = Field(ge=0, le=2)
     baseline_hype: int = Field(ge=1, le=10)
     baseline_invest: int = Field(ge=1, le=10)
-    scarcity_tier: Literal["Alacsony példányszám", "Közepes példányszám", "Magas példányszám"] = Field(
-        description="Estimated initial print-run scarcity tier based on publisher & title type"
-    )
+    scarcity_tier: Literal["Alacsony példányszám", "Közepes példányszám", "Magas példányszám"]
     requires_deep_dive: bool
     triage_reason_hu: str = Field(
         description="Concise 1-2 sentence Hungarian summary citing the specific catalysts."
@@ -504,23 +506,12 @@ class SkilledAnalystItem(BaseModel):
     invest_score: int = Field(ge=1, le=10)
     confidence: Literal["low", "medium", "high"]
     scarcity_tier: Literal["Alacsony példányszám", "Közepes példányszám", "Magas példányszám"]
-    comp_title_hu: str = Field(
-        description="1-line Hungarian market comparable (e.g., 'Hasonló pálya: Something is Killing the Children #1 — indie horror alacsony első nyomással')"
-    )
+    comp_title_hu: str
     skills_triggered: List[str]
-    first_appearance_verified: str = Field(
-        description="Confirmed character debut/key status in Hungarian"
-    )
-    suggested_variants_ranked: List[str] = Field(
-        default_factory=list,
-        description="Top 1-3 specific cover/variant recommendations (e.g. ['Cover A (Main)', '1:25 Peach Momoko Variant'])",
-    )
-    variant_arbitrage_hu: str = Field(
-        description="Short Hungarian tip on which cover/ratio variant to watch"
-    )
-    analyst_notes_hu: str = Field(
-        description="Concise 2-3 sentence Hungarian market & creative analysis explaining why it earned these exact scores."
-    )
+    first_appearance_verified: str
+    suggested_variants_ranked: List[str] = Field(default_factory=list)
+    variant_arbitrage_hu: str
+    analyst_notes_hu: str
 
 
 class BatchSkilledAnalystResponse(BaseModel):
@@ -556,19 +547,60 @@ def save_post_cache(cache: dict[str, dict]) -> None:
         print(f"[Cache Warning] Could not save post_cache.json: {exc}")
 
 
-def scout_solicitation_posts(today: date, max_latest_posts: int = 12) -> list[dict[str, str]]:
-    """Scrapes pages 1-3 of comicreleases.com/category/solicitations/ for current-cycle posts."""
+def scout_solicitation_posts(today: date, max_latest_posts: int = 18) -> list[dict[str, str]]:
+    """
+    Discovers all publisher solicitation posts for the active 3-month release window
+    using both the WordPress RSS feed and category pages 1-5 on comicreleases.com.
+    """
     discovered: dict[str, dict[str, str]] = {}
-    valid_ym: set[str] = set()
+
+    # Target release months (e.g., 'december 2026', 'january 2027', 'february 2027')
+    target_month_tokens: set[str] = set()
     y, m = today.year, today.month
     for _ in range(3):
-        valid_ym.add(f"/{y}/{m:02d}/")
-        m -= 1
-        if m < 1:
-            m = 12
-            y -= 1
+        dt = date(y, m, 1)
+        m_name = dt.strftime("%B").lower()
+        target_month_tokens.add(f"{m_name} {y}")
+        target_month_tokens.add(f"{m_name}-{y}")
+        m += 1
+        if m > 12:
+            m = 1
+            y += 1
 
-    for page_num in range(1, 4):
+    def _consider_candidate(href: str, title: str) -> None:
+        clean_href = urljoin(BASE_URL, href).split("#")[0].rstrip("/") + "/"
+        clean_title = " ".join((title or "").split())
+        if not clean_href.startswith(BASE_URL):
+            return
+        if any(
+            seg in clean_href
+            for seg in ("/category/", "/tag/", "/author/", "/page/", "/wp-", "/feed/")
+        ):
+            return
+        combined = f"{clean_href.lower()} {clean_title.lower()}"
+        if "solicitation" not in combined and "dc connect" not in combined:
+            return
+        if not any(tok in combined for tok in target_month_tokens):
+            return
+        if clean_href not in discovered or len(clean_title) > len(discovered[clean_href]["title"]):
+            discovered[clean_href] = {"url": clean_href, "title": clean_title or clean_href}
+
+    # 1. Fast RSS feed pass
+    try:
+        feed_xml = fetch_url(SOLICITATIONS_FEED, timeout=15)
+        root = ET.fromstring(feed_xml)
+        for item in root.findall(".//item"):
+            link_el = item.find("link")
+            title_el = item.find("title")
+            if link_el is not None and link_el.text:
+                _consider_candidate(link_el.text.strip(), (title_el.text if title_el is not None else "") or "")
+    except Exception as exc:
+        print(f"[Scout] Solicitations RSS skipped: {exc}")
+
+    # 2. Category archive pages 1-5
+    for page_num in range(1, 6):
+        if len(discovered) >= max_latest_posts:
+            break
         idx_url = (
             SOLICITATIONS_INDEX
             if page_num == 1
@@ -579,31 +611,16 @@ def scout_solicitation_posts(today: date, max_latest_posts: int = 12) -> list[di
             parser = PageParser(idx_url)
             parser.feed(html)
             for link in parser.links:
-                href = urljoin(BASE_URL, link["href"]).split("#")[0]
-                text = " ".join(link["text"].split())
-                if not href.startswith(BASE_URL):
-                    continue
-                if any(
-                    seg in href
-                    for seg in ("/category/", "/tag/", "/author/", "/page/", "/wp-")
-                ):
-                    continue
-                if "solicitation" not in href.lower() and "solicitation" not in text.lower():
-                    continue
-                if not any(ym in href for ym in valid_ym):
-                    continue
-                if href not in discovered or len(text) > len(discovered[href]["title"]):
-                    discovered[href] = {"url": href, "title": text or href}
+                _consider_candidate(link["href"], link["text"])
                 if len(discovered) >= max_latest_posts:
-                    return list(discovered.values())
+                    break
         except Exception as exc:
             print(f"[Scout] Page {page_num} skipped: {exc}")
 
-    return list(discovered.values())
+    return list(discovered.values())[:max_latest_posts]
 
 
 def _extract_upcs_near_title(title: str, clean_text: str) -> list[str]:
-    """Extracts all 17-digit UPCs inside a comic's solicitation block before the next issue block."""
     if not clean_text:
         return []
     base_title = re.sub(r"#\s*1\b", "", title).strip()
@@ -630,7 +647,6 @@ def _extract_upcs_near_title(title: str, clean_text: str) -> list[str]:
 
 
 def _extract_variant_labels_near_title(title: str, clean_text: str) -> list[str]:
-    """Parses explicit 'Variant Covers:' lines from comicreleases.com block to name Cover B, C, 1:25, etc."""
     if not clean_text:
         return []
     base_title = re.sub(r"#\s*1\b", "", title).strip()
@@ -649,12 +665,19 @@ def _extract_variant_labels_near_title(title: str, clean_text: str) -> list[str]
     if not vm:
         return []
     raw_block = " ".join(vm.group(1).split())
-    parts = [p.strip(" ;,•-") for p in re.split(r"\s*;\s*|\s*\|\s*|(?=\bCover\s+[B-Z]\b)|(?=\b1:\d+\b)", raw_block) if p.strip()]
+    parts = [
+        p.strip(" ;,•-")
+        for p in re.split(
+            r"\s*;\s*|\s*\|\s*|(?=\bCover\s+[B-Z]\b)|(?=\b1:\d+\b)", raw_block
+        )
+        if p.strip()
+    ]
     return [p[:64] for p in parts if len(p) >= 3][:10]
 
 
-def _upc_cover_label(upc: str, idx: int, explicit_map: dict[str, str], parsed_variants: list[str]) -> str:
-    """Decodes Cover A / Variant B, C, D... using explicit pairs, parsed variant list, or 17-digit UPC suffix."""
+def _upc_cover_label(
+    upc: str, idx: int, explicit_map: dict[str, str], parsed_variants: list[str]
+) -> str:
     if upc in explicit_map:
         return explicit_map[upc]
     if len(upc) == 17 and upc[14:16].isdigit():
@@ -666,7 +689,11 @@ def _upc_cover_label(upc: str, idx: int, explicit_map: dict[str, str], parsed_va
             var_idx = cov_num - 2
             if 0 <= var_idx < len(parsed_variants):
                 v_txt = parsed_variants[var_idx]
-                return v_txt if v_txt.lower().startswith("cover") else f"Cover {letter} — {v_txt}"
+                return (
+                    v_txt
+                    if v_txt.lower().startswith("cover")
+                    else f"Cover {letter} — {v_txt}"
+                )
             return f"Cover {letter} (UPC ...{upc[-4:]})"
     if idx == 1:
         return "Cover A (Main)"
@@ -676,7 +703,6 @@ def _upc_cover_label(upc: str, idx: int, explicit_map: dict[str, str], parsed_va
 
 
 def _variant_match_score(label: str, suggested_variants: list[str]) -> tuple[bool, str]:
-    """Checks if a resolved cover image matches one of the AI-recommended variants."""
     if not label or not suggested_variants:
         return False, ""
     lbl_low = label.lower()
@@ -684,14 +710,17 @@ def _variant_match_score(label: str, suggested_variants: list[str]) -> tuple[boo
         return False, ""
     for sv in suggested_variants:
         sv_low = sv.lower()
-        # Match by ratio (1:25, 1:50), cover letter (Cover B, Cover C), or artist surname (len >= 5)
         ratios = re.findall(r"1:\d+", sv_low)
         if any(r in lbl_low for r in ratios):
             return True, sv
         cov_letters = re.findall(r"\bcover\s+[b-z]\b", sv_low)
         if any(cl in lbl_low for cl in cov_letters):
             return True, sv
-        tokens = [t for t in re.findall(r"[a-z]{5,}", sv_low) if t not in ("cover", "variant", "virgin", "ratio", "incentive", "black", "white")]
+        tokens = [
+            t
+            for t in re.findall(r"[a-z]{5,}", sv_low)
+            if t not in ("cover", "variant", "virgin", "ratio", "incentive", "black", "white")
+        ]
         if any(t in lbl_low for t in tokens):
             return True, sv
     return False, ""
@@ -705,13 +734,6 @@ def resolve_covers_from_upcs_and_locg(
     parsed_variants: Optional[list[str]] = None,
     suggested_variants: Optional[list[str]] = None,
 ) -> list[dict]:
-    """
-    Resolves exact Cover A + Variant B/C/D/E images using:
-    1. Penguin Random House Cover CDN (`https://images1.penguinrandomhouse.com/cover/{upc}`)
-       for EVERY 17-digit UPC code in the solicitation (Cover A + all variants).
-    2. League of Comic Geeks S3 Cover CDN (`https://s3.amazonaws.com/comicgeeks/comics/covers/large-{id}.jpg`)
-       including variant sub-links & cover labels when PRH lacks an image.
-    """
     explicit_map = explicit_upc_map or {}
     p_vars = parsed_variants or []
     s_vars = suggested_variants or []
@@ -773,14 +795,14 @@ def resolve_covers_from_upcs_and_locg(
                         }
                     )
 
-    # Also query League of Comic Geeks to harvest variant covers + variant titles
-    if len(gallery) <= 1:
+    # Always enrich with League of Comic Geeks when fewer than 3 covers resolved
+    if len(gallery) < 3:
         queries = []
-        if sorted_upcs:
-            queries.append(sorted_upcs[0])
         clean_title = re.sub(r"\s+", " ", title).strip()
         if clean_title:
             queries.append(clean_title)
+        if sorted_upcs:
+            queries.append(sorted_upcs[0])
 
         comic_page_urls: list[str] = []
         for q in queries:
@@ -809,11 +831,10 @@ def resolve_covers_from_upcs_and_locg(
                 locg_entries.append((m_id.group(1), "Cover A (Main)"))
             try:
                 c_html = fetch_url(page_url, timeout=12)
-                for m_var in re.finditer(r'/comic/(\d+)/([a-z0-9-]+)', c_html, re.IGNORECASE):
+                for m_var in re.finditer(r"/comic/(\d+)/([a-z0-9-]+)", c_html, re.IGNORECASE):
                     vid, slug = m_var.group(1), m_var.group(2)
                     if vid not in seen_ids:
                         seen_ids.add(vid)
-                        # Extract human-readable variant suffix from slug
                         nice_lbl = slug.replace("-", " ").title()
                         locg_entries.append((vid, nice_lbl[:48]))
                 for m_s3 in re.finditer(
@@ -824,12 +845,18 @@ def resolve_covers_from_upcs_and_locg(
                     if sid not in seen_ids:
                         seen_ids.add(sid)
                         v_idx = len(locg_entries) - 1
-                        lbl = p_vars[v_idx] if 0 <= v_idx < len(p_vars) else f"Variant Cover #{len(locg_entries) + 1}"
+                        lbl = (
+                            p_vars[v_idx]
+                            if 0 <= v_idx < len(p_vars)
+                            else f"Variant Cover #{len(locg_entries) + 1}"
+                        )
                         locg_entries.append((sid, lbl))
             except Exception:
                 pass
 
         for idx, (cid_num, raw_lbl) in enumerate(locg_entries[:10], start=1):
+            if len(gallery) >= 8:
+                break
             s3_large = f"https://s3.amazonaws.com/comicgeeks/comics/covers/large-{cid_num}.jpg"
             s3_med = f"https://s3.amazonaws.com/comicgeeks/comics/covers/medium-{cid_num}.jpg"
             lbl = "Cover A (Main)" if len(gallery) == 0 else raw_lbl
@@ -843,11 +870,6 @@ def match_cover_gallery(
     parser: PageParser,
     clean_text: str = "",
 ) -> tuple[str, str, list[dict]]:
-    """
-    Returns (primary_cover_url, fallback_cover_url, gallery_list) combining:
-    1. All 17-digit UPC/ISBN codes & Variant labels from the solicitation -> PRH & LoCG Cover CDNs
-    2. Explicit image_indices / cover_images on comicreleases.com
-    """
     gallery: list[dict] = []
     seen_urls: set[str] = set()
 
@@ -862,7 +884,11 @@ def match_cover_gallery(
     parsed_variants = _extract_variant_labels_near_title(debut.title, clean_text)
 
     combined_upcs: list[str] = []
-    for u in (debut.upc_codes or []) + list(explicit_upc_map.keys()) + _extract_upcs_near_title(debut.title, clean_text):
+    for u in (
+        (debut.upc_codes or [])
+        + list(explicit_upc_map.keys())
+        + _extract_upcs_near_title(debut.title, clean_text)
+    ):
         u_clean = re.sub(r"\D", "", u)
         if len(u_clean) == 17 and u_clean not in combined_upcs:
             combined_upcs.append(u_clean)
@@ -957,7 +983,8 @@ SOLICITATION TEXT:
     response = call_gemini_resilient(
         client,
         model_candidates=ordered,
-        min_pace_sec=2.5,
+        min_pace_sec=2.0,
+        max_retries=3,
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
@@ -972,11 +999,6 @@ SOLICITATION TEXT:
             d.foc_date = sanitize_exact_foc_date(d.foc_date)
             valid.append(d)
     return valid
-
-
-# ==============================================================================
-# Tier 1: Batch Additive Triage (Dual Flash-Lite Pool)
-# ==============================================================================
 
 
 def batch_triage_debuts(
@@ -1019,7 +1041,8 @@ CANDIDATES:
         resp = call_gemini_resilient(
             client,
             model_candidates=ordered,
-            min_pace_sec=2.5,
+            min_pace_sec=2.0,
+            max_retries=3,
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
@@ -1036,11 +1059,6 @@ CANDIDATES:
         )
 
     return results
-
-
-# ==============================================================================
-# Tier 2: Frontier Skilled Analyst
-# ==============================================================================
 
 
 def batch_skilled_market_analyst(
@@ -1107,8 +1125,8 @@ For EACH comic ID, return:
             resp = call_gemini_resilient(
                 client,
                 model_candidates=FRONTIER_MODELS,
-                min_pace_sec=4.0,
-                max_retries=1,
+                min_pace_sec=3.0,
+                max_retries=3,
                 contents=analyst_prompt,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
@@ -1127,11 +1145,6 @@ For EACH comic ID, return:
     return evaluations
 
 
-# ==============================================================================
-# Breakout Alerting (Discord / Telegram)
-# ==============================================================================
-
-
 def send_breakout_alerts(comics: list[dict]) -> None:
     breakouts = [
         c
@@ -1143,7 +1156,7 @@ def send_breakout_alerts(comics: list[dict]) -> None:
     if not breakouts:
         return
 
-    lines = ["🔥 **PanelWatch AI v3.3 — Kiemelt #1 Megjelenések & Trending Riadó** 🔥\n"]
+    lines = ["🔥 **PanelWatch AI v3.4 — Kiemelt #1 Megjelenések & Trending Riadó** 🔥\n"]
     for c in breakouts[:8]:
         delta_str = f" (📈 +{c['hype_delta']} Hype)" if c.get("hype_delta", 0) > 0 else ""
         foc_str = f" | ⏰ FOC: {c['foc_date']}" if c.get("foc_date") else ""
@@ -1208,7 +1221,7 @@ def main() -> None:
     previous_state = load_previous_state()
     post_cache = load_post_cache()
 
-    print(f"[PanelWatch v3.3 Agent] Window: {today.isoformat()} -> {win_end.isoformat()}")
+    print(f"[PanelWatch v3.4 Agent] Window: {today.isoformat()} -> {win_end.isoformat()}")
     print(f"[Memory] Loaded {len(previous_state)} comics & {len(post_cache)} cached posts.")
 
     posts = scout_solicitation_posts(today, MAX_LATEST_POSTS)
@@ -1242,7 +1255,7 @@ def main() -> None:
         content_hash = hashlib.sha256(clean_text.encode("utf-8")).hexdigest()
 
         cached_entry = post_cache.get(post_url)
-        if cached_entry and cached_entry.get("sha256") == content_hash and cached_entry.get("schema") == 36:
+        if cached_entry and cached_entry.get("sha256") == content_hash and cached_entry.get("debuts"):
             cache_hits += 1
             cached_debuts = [ExtractedDebut.model_validate(d) for d in cached_entry.get("debuts", [])]
             print(f"[Extractor {idx}/{len(posts)}] CACHE HIT ({len(cached_debuts)} #1s): {post_title}")
@@ -1273,7 +1286,7 @@ def main() -> None:
             )
 
             post_cache[post_url] = {
-                "schema": 36,
+                "schema": 37,
                 "sha256": content_hash,
                 "updated_at": today.isoformat(),
                 "debuts": [d.model_dump() for d in debuts],
@@ -1390,9 +1403,10 @@ def main() -> None:
             suggested_variants = (
                 deep_eval.suggested_variants_ranked or debut.suggested_variants
             )
-            # Re-tag gallery items with Frontier Analyst's final ranked variant picks
             for g_item in gallery:
-                is_rec, rec_reason = _variant_match_score(g_item.get("label", ""), suggested_variants)
+                is_rec, rec_reason = _variant_match_score(
+                    g_item.get("label", ""), suggested_variants
+                )
                 if is_rec:
                     g_item["is_recommended"] = True
                     g_item["rec_tag"] = rec_reason
@@ -1477,7 +1491,7 @@ def main() -> None:
             "notes": notes_hu,
             "source": source_url,
             "source_url": source_url,
-            "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.3",
+            "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.4",
             "checked_at": today.isoformat(),
             "first_appearance": first_app,
             "actual_sales": prev.get("actual_sales", []) if prev else [],
@@ -1501,14 +1515,14 @@ def main() -> None:
         .strftime("%Y-%m-%dT%H:%M:%S%z"),
         "windowStart": today.isoformat(),
         "windowEnd": win_end.isoformat(),
-        "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.3",
+        "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.4",
         "candidateCount": len(ranked_comics),
         "deepDivedCount": len(analyst_map),
         "reusedFromMemoryCount": reused_count,
         "postCacheHits": cache_hits,
         "errors": errors,
         "comics": ranked_comics,
-        "note": "PanelWatch v3.3 — 17-jegyű UPC/ISBN alapú fő- és variáns borító galéria (PRH & LoCG CDN), exact FOC dátumok és piaci elemzések.",
+        "note": "PanelWatch v3.4 — Többkiadós RSS + archív kereső, exponenciális Gemini backoff és variáns borító galéria.",
     }
 
     OUT.parent.mkdir(exist_ok=True)
