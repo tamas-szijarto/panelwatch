@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-PanelWatch v3.1 — Multi-Cover Gallery, Resilient Cover Resolution & Frontier AI
--------------------------------------------------------------------------------
-1. Multi-Cover & Variant Image Extraction (`cover_images`): Captures main + variant
-   covers from WordPress galleries (`a[href]`, `img`, `data-orig-file`, `srcset`),
-   preserving both HD and original fallback URLs so covers never disappear.
+PanelWatch v3.2 — Positional Multi-Cover & Variant Extractor + Frontier AI
+--------------------------------------------------------------------------
+1. Indexed Positional Multi-Cover & Variant Extraction (`[IMG_XXX]`): Captures
+   both main and variant covers from WordPress galleries, lazy-loaded attributes,
+   and distributor-coded filenames (e.g., `DEC260123.jpg`), preserving HD and
+   original fallback URLs.
 2. Short-Token & Proximity Cover Matching: Matches 2+ char title tokens (e.g.,
    "O.Z.", "The Carvers") and solicitation block proximity.
 3. Exact-Only FOC Date Extraction (`foc_date`): Extracts Final Order Cutoff dates
@@ -57,7 +58,7 @@ HEADERS = {
 }
 
 REDDIT_HEADERS = {
-    "User-Agent": "linux:panelwatch-comic-tracker:v3.1 (by /u/panelwatch_bot)",
+    "User-Agent": "linux:panelwatch-comic-tracker:v3.2 (by /u/panelwatch_bot)",
     "Accept": "application/json",
 }
 
@@ -152,27 +153,61 @@ def call_gemini_resilient(
 
 
 class PageParser(HTMLParser):
-    """Extracts links, all main+variant cover images, and clean readable text."""
+    """Extracts links, all main+variant cover images (including lazy-loaded & distributor-coded), and indexed text."""
 
     def __init__(self, base_url: str = BASE_URL) -> None:
         super().__init__()
         self.base_url = base_url
         self.links: list[dict[str, str]] = []
         self.images: list[dict[str, str]] = []
+        self.images_by_idx: dict[int, dict[str, str]] = {}
         self._seen_img_keys: set[str] = set()
         self._cur_link: Optional[dict[str, str]] = None
         self._text_chunks: list[str] = []
         self._skip_depth = 0
-        self._in_main_content = False
         self._order_counter = 0
 
+    def _pick_best_src_from_attrs(self, attr_dict: dict[str, str]) -> str:
+        for key in (
+            "data-orig-file",
+            "data-large-file",
+            "data-full-url",
+            "data-lazy-src",
+            "data-src",
+            "src",
+        ):
+            val = attr_dict.get(key, "").strip()
+            if val and not val.startswith("data:image"):
+                return val
+        for s_key in ("data-lazy-srcset", "data-srcset", "srcset"):
+            srcset = attr_dict.get(s_key, "").strip()
+            if srcset:
+                candidates = [s.strip().split(" ")[0] for s in srcset.split(",") if s.strip()]
+                if candidates:
+                    return candidates[-1]
+        return ""
+
     def _record_image(self, raw_src: str, alt: str = "") -> None:
-        if not raw_src:
+        if not raw_src or raw_src.startswith("data:image"):
             return
         lower = raw_src.lower()
         if any(
             skip in lower
-            for skip in ("logo", "avatar", "icon", "gravatar", "pixel", "emoji", ".svg", "banner", "ads")
+            for skip in (
+                "logo",
+                "avatar",
+                "icon",
+                "gravatar",
+                "pixel",
+                "emoji",
+                ".svg",
+                "banner",
+                "ads",
+                "header",
+                "footer",
+                "share",
+                "button",
+            )
         ):
             return
         orig_url = urljoin(self.base_url, raw_src.strip())
@@ -185,13 +220,17 @@ class PageParser(HTMLParser):
         self._seen_img_keys.add(dedupe_key)
         self._order_counter += 1
         entry = {
+            "idx": self._order_counter,
             "src": orig_url,
             "hd_src": hd_url,
             "alt": alt.strip(),
             "order": self._order_counter,
         }
         self.images.append(entry)
-        self._text_chunks.append(f"\n[COVER_IMAGE_URL: {orig_url} | ALT: {alt.strip()}]\n")
+        self.images_by_idx[self._order_counter] = entry
+        self._text_chunks.append(
+            f"\n[IMG_{self._order_counter:03d}: {orig_url} | ALT: {alt.strip()}]\n"
+        )
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]) -> None:
         attr_dict = {k: (v or "") for k, v in attrs}
@@ -199,39 +238,18 @@ class PageParser(HTMLParser):
             self._skip_depth += 1
             return
 
-        classes = attr_dict.get("class", "")
-        if (
-            tag in ("article", "main")
-            or "entry-content" in classes
-            or "post-content" in classes
-        ):
-            self._in_main_content = True
-
         if tag == "a" and self._skip_depth == 0:
             href = attr_dict.get("href", "")
             self._cur_link = {"href": href, "text": ""}
             self.links.append(self._cur_link)
-            if self._in_main_content and href and IMAGE_EXT_RE.search(href):
-                self._record_image(href, attr_dict.get("title", ""))
+            if href and IMAGE_EXT_RE.search(href):
+                self._record_image(href, attr_dict.get("title", "") or attr_dict.get("aria-label", ""))
 
-        if tag == "img" and self._skip_depth == 0 and self._in_main_content:
-            src = (
-                attr_dict.get("data-orig-file")
-                or attr_dict.get("data-large-file")
-                or attr_dict.get("data-src")
-                or attr_dict.get("data-lazy-src")
-                or attr_dict.get("src")
-                or ""
-            )
-            if not src or src.startswith("data:image"):
-                srcset = attr_dict.get("data-srcset") or attr_dict.get("srcset") or ""
-                if srcset:
-                    candidates = [s.strip().split(" ")[0] for s in srcset.split(",") if s.strip()]
-                    if candidates:
-                        src = candidates[-1]
-            self._record_image(src, attr_dict.get("alt", ""))
+        if tag in ("img", "source") and self._skip_depth == 0:
+            src = self._pick_best_src_from_attrs(attr_dict)
+            self._record_image(src, attr_dict.get("alt", "") or attr_dict.get("title", ""))
 
-        if tag in ("p", "div", "br", "li", "h1", "h2", "h3", "h4", "tr"):
+        if tag in ("p", "div", "br", "li", "h1", "h2", "h3", "h4", "tr", "figure", "figcaption"):
             self._text_chunks.append("\n")
 
     def handle_data(self, data: str) -> None:
@@ -239,8 +257,7 @@ class PageParser(HTMLParser):
             return
         if self._cur_link is not None:
             self._cur_link["text"] += data
-        if self._in_main_content or not self._text_chunks:
-            self._text_chunks.append(data)
+        self._text_chunks.append(data)
 
     def handle_endtag(self, tag: str) -> None:
         if tag in ("script", "style", "nav", "footer", "aside") and self._skip_depth > 0:
@@ -383,11 +400,15 @@ class ExtractedDebut(BaseModel):
     )
     cover_image: str = Field(
         default="",
-        description="Primary [COVER_IMAGE_URL: ...] matching this comic #1 if present in text, otherwise empty string",
+        description="Primary [IMG_XXX: URL] matching this comic #1 (Cover A), or empty string",
     )
     cover_images: List[str] = Field(
         default_factory=list,
-        description="All [COVER_IMAGE_URL: ...] URLs belonging to this comic #1 (main cover + variant covers) if present in text",
+        description="ALL [IMG_XXX: URL] URLs belonging to this comic #1 (Cover A + ALL variant covers shown before or after its solicitation text)",
+    )
+    image_indices: List[int] = Field(
+        default_factory=list,
+        description="Integer indices XXX from every [IMG_XXX: ...] tag belonging to this comic #1 (main + all variants)",
     )
     ratio: str = Field(
         description="Incentive ratio variants mentioned (e.g., '1:25, 1:50, 1:100'), or empty string if none"
@@ -555,16 +576,33 @@ def _series_tokens(title: str) -> list[str]:
 
 
 def match_cover_gallery(
-    debut: ExtractedDebut, images: list[dict[str, str]]
+    debut: ExtractedDebut, parser: PageParser, clean_text: str = ""
 ) -> tuple[str, str, list[dict[str, str]]]:
     """
-    Returns (primary_cover_url, fallback_cover_url, gallery_list).
-    Each gallery item has {'url': hd_or_orig, 'fallback': orig, 'label': str}.
+    Returns (primary_cover_url, fallback_cover_url, gallery_list) combining:
+    1. Explicit image_indices & cover_images returned by the Extractor Agent
+    2. Text-proximity [IMG_XXX] tags immediately surrounding the comic's title in clean_text
+       (catches distributor-coded filenames like DEC260123.jpg or BOOM_CVR_B.jpg!)
+    3. Title-token matching across image alt/src
     """
     gallery: list[dict[str, str]] = []
     seen_urls: set[str] = set()
 
-    def _add_gallery_item(raw_url: str, label: str) -> None:
+    def _label_from_url_or_alt(url: str, alt: str, fallback_idx: int) -> str:
+        clean_alt = (alt or "").strip()
+        if clean_alt and len(clean_alt) <= 36 and not clean_alt.lower().startswith("img_"):
+            return clean_alt
+        m = re.search(
+            r"(?:cvr|cover|var|variant)[-_ ]?([a-z0-9]{1,6}|1[-_:]\d{2,3}|virgin|foil)",
+            url,
+            re.IGNORECASE,
+        )
+        if m:
+            tag = m.group(1).upper().replace("_", ":")
+            return f"Cover {tag}" if len(tag) <= 2 else f"Variant ({tag})"
+        return "Cover A (Main)" if fallback_idx == 1 else f"Cover {chr(64 + fallback_idx)}" if fallback_idx <= 8 else f"Variant #{fallback_idx}"
+
+    def _add_gallery_item(raw_url: str, alt: str = "") -> None:
         if not raw_url or not raw_url.startswith("http"):
             return
         orig = raw_url.strip()
@@ -573,36 +611,55 @@ def match_cover_gallery(
         if key in seen_urls:
             return
         seen_urls.add(key)
-        gallery.append({"url": hd, "fallback": orig, "label": label})
+        lbl = _label_from_url_or_alt(orig, alt, len(gallery) + 1)
+        gallery.append({"url": hd, "fallback": orig, "label": lbl})
 
-    # 1. Start with any URLs the Extractor Agent already found right next to the blurb
+    # 1. Exact image indices captured by Extractor Agent
+    for img_idx in sorted(set(debut.image_indices or [])):
+        entry = parser.images_by_idx.get(img_idx)
+        if entry:
+            _add_gallery_item(entry["src"], entry.get("alt", ""))
+
+    # 2. Direct URLs captured by Extractor Agent
     if debut.cover_image:
-        _add_gallery_item(debut.cover_image, "Cover A")
-    for idx, u in enumerate(debut.cover_images or [], start=1):
-        lbl = f"Cover {chr(64 + idx)}" if idx <= 6 else f"Variant {idx}"
-        _add_gallery_item(u, lbl)
+        _add_gallery_item(debut.cover_image)
+    for u in debut.cover_images or []:
+        _add_gallery_item(u)
 
-    # 2. Match additional cover & variant images from the page by title tokens (supports short names like "O.Z." & "Carvers")
+    # 3. Title-token matching across image alt/src (works when filenames contain series words)
     tokens = _series_tokens(debut.title)
     if tokens:
         matched_imgs: list[dict[str, str]] = []
-        for img in images:
+        for img in parser.images:
             hay_raw = f"{img.get('alt', '')} {img.get('src', '')}".lower()
             hay = re.sub(r"\.(?=[a-z0-9])", "", hay_raw)
-            # Require all significant tokens (or at least 2 if 3+ tokens) to avoid false matches
-            hits = sum(1 for tok in tokens if re.search(rf"(?<![a-z0-9]){re.escape(tok)}(?![a-z0-9])", hay))
+            hits = sum(
+                1
+                for tok in tokens
+                if re.search(rf"(?<![a-z0-9]){re.escape(tok)}(?![a-z0-9])", hay)
+            )
             needed = len(tokens) if len(tokens) <= 2 else max(2, len(tokens) - 1)
             if hits >= needed:
                 matched_imgs.append(img)
 
-        # Sort matched images by page appearance order so Cover A comes first, followed by Cover B/C/incentives
         matched_imgs.sort(key=lambda x: int(x.get("order", 0)))
-        for idx, img in enumerate(matched_imgs, start=1):
-            alt = img.get("alt", "").strip()
-            lbl = alt if (alt and len(alt) <= 32) else (f"Cover {chr(64 + idx)}" if idx <= 6 else f"Variant {idx}")
-            _add_gallery_item(img["src"], lbl)
+        for img in matched_imgs:
+            _add_gallery_item(img["src"], img.get("alt", ""))
 
-    gallery = gallery[:8]
+    # 4. Proximity fallback in clean_text for distributor-coded images (e.g. DEC260123.jpg)
+    if len(gallery) <= 1 and clean_text:
+        base_title = re.sub(r"#\s*1\b", "", debut.title).strip()
+        if len(base_title) >= 2:
+            m_title = re.search(re.escape(base_title), clean_text, re.IGNORECASE)
+            if m_title:
+                pos = m_title.start()
+                window_slice = clean_text[max(0, pos - 900) : min(len(clean_text), pos + 1400)]
+                nearby_tags = re.findall(r"\[IMG_(\d{3}):\s*(https?://[^\s|\]]+)", window_slice)
+                for idx_str, url_str in nearby_tags[:8]:
+                    entry = parser.images_by_idx.get(int(idx_str))
+                    _add_gallery_item(url_str, entry.get("alt", "") if entry else "")
+
+    gallery = gallery[:10]
     if gallery:
         return gallery[0]["url"], gallery[0]["fallback"], gallery
     return "", "", []
@@ -630,16 +687,17 @@ STRICT EXCLUSIONS (set is_true_series_launch=false or omit):
 - Trade Paperbacks (TPB), Hardcovers (HC), Omnibuses, Compendiums, Manga volumes
 
 Normalize every series title to end with ' #1'.
-Extract:
-- writer, interior artist, cover artists, ratio variants (e.g., 1:25, 1:50), cover price
-- foc_date: ONLY IF an exact Final Order Cutoff (FOC) date is explicitly printed in the solicitation text (e.g., 'FOC: 11/16/2026' or 'Final Order Cutoff: November 16, 2026'), convert it to YYYY-MM-DD. DO NOT ESTIMATE OR CALCULATE IT; leave as '' if not explicitly printed!
-- suggested_variants: list specific standout variants worth tracking (e.g., ['Cover B (Peach Momoko)', '1:25 Incentive', 'Foil Variant'])
-- cover_image: primary [COVER_IMAGE_URL: ...] tag matching this comic #1
-- cover_images: ALL [COVER_IMAGE_URL: ...] tags appearing directly before or after this comic #1's solicitation block (including main + variant covers!)
-- any first appearance clues or publisher codewords ('introduces a terrifying new foe', 'origin revealed', etc.)
+CRITICAL COVER & VARIANT IMAGE INSTRUCTIONS:
+In the text below, every image on the page is tagged as `[IMG_001: https://... | ALT: ...]`.
+Publishers often place a gallery of Cover A, Cover B, Cover C, and ratio variants immediately BEFORE or AFTER the comic's solicitation block, and filenames often use distributor codes (like `DEC260123.jpg`) without the series title!
+For EACH #1 comic you extract:
+- Put ALL matching `[IMG_XXX]` integer numbers (main cover + every variant cover for that #1) into `image_indices` (e.g. `[14, 15, 16, 17]`).
+- Put the primary Cover A URL in `cover_image` and ALL cover + variant URLs in `cover_images`.
+- Put specific standout variants worth tracking in `suggested_variants` (e.g. `['Cover B (Peach Momoko)', '1:25 Incentive', 'Foil Variant']`).
+- Extract `foc_date` ONLY IF an exact Final Order Cutoff (FOC) date is explicitly printed in the solicitation text (YYYY-MM-DD); otherwise ''.
 
 SOLICITATION TEXT:
-{clean_text[:55000]}
+{clean_text[:65000]}
 """
     primary = next_lite_model()
     ordered = [primary] + [m for m in LITE_MODELS if m != primary]
@@ -832,7 +890,7 @@ def send_breakout_alerts(comics: list[dict]) -> None:
     if not breakouts:
         return
 
-    lines = ["🔥 **PanelWatch AI v3.1 — Kiemelt #1 Megjelenések & Trending Riadó** 🔥\n"]
+    lines = ["🔥 **PanelWatch AI v3.2 — Kiemelt #1 Megjelenések & Trending Riadó** 🔥\n"]
     for c in breakouts[:8]:
         delta_str = f" (📈 +{c['hype_delta']} Hype)" if c.get("hype_delta", 0) > 0 else ""
         foc_str = f" | ⏰ FOC: {c['foc_date']}" if c.get("foc_date") else ""
@@ -897,7 +955,7 @@ def main() -> None:
     previous_state = load_previous_state()
     post_cache = load_post_cache()
 
-    print(f"[PanelWatch v3.1 Agent] Window: {today.isoformat()} -> {win_end.isoformat()}")
+    print(f"[PanelWatch v3.2 Agent] Window: {today.isoformat()} -> {win_end.isoformat()}")
     print(f"[Memory] Loaded {len(previous_state)} comics & {len(post_cache)} cached posts.")
 
     posts = scout_solicitation_posts(today, MAX_LATEST_POSTS)
@@ -931,12 +989,12 @@ def main() -> None:
         content_hash = hashlib.sha256(clean_text.encode("utf-8")).hexdigest()
 
         cached_entry = post_cache.get(post_url)
-        if cached_entry and cached_entry.get("sha256") == content_hash and cached_entry.get("schema") == 31:
+        if cached_entry and cached_entry.get("sha256") == content_hash and cached_entry.get("schema") == 32:
             cache_hits += 1
             cached_debuts = [ExtractedDebut.model_validate(d) for d in cached_entry.get("debuts", [])]
             print(f"[Extractor {idx}/{len(posts)}] CACHE HIT ({len(cached_debuts)} #1s): {post_title}")
             for d in cached_debuts:
-                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser.images)
+                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser, clean_text)
                 d.foc_date = sanitize_exact_foc_date(d.foc_date)
                 extracted_items.append((d, post_url, primary_cov, fallback_cov, gallery))
             continue
@@ -955,11 +1013,11 @@ def main() -> None:
                 f"  -> Found {len(debuts)} #1 candidates ({len(parser.images)} cover images detected)"
             )
             for d in debuts:
-                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser.images)
+                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser, clean_text)
                 extracted_items.append((d, post_url, primary_cov, fallback_cov, gallery))
 
             post_cache[post_url] = {
-                "schema": 31,
+                "schema": 32,
                 "sha256": content_hash,
                 "updated_at": today.isoformat(),
                 "debuts": [d.model_dump() for d in debuts],
@@ -1156,7 +1214,7 @@ def main() -> None:
             "notes": notes_hu,
             "source": source_url,
             "source_url": source_url,
-            "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.1",
+            "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.2",
             "checked_at": today.isoformat(),
             "first_appearance": first_app,
             "actual_sales": prev.get("actual_sales", []) if prev else [],
@@ -1180,14 +1238,14 @@ def main() -> None:
         .strftime("%Y-%m-%dT%H:%M:%S%z"),
         "windowStart": today.isoformat(),
         "windowEnd": win_end.isoformat(),
-        "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.1",
+        "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.2",
         "candidateCount": len(ranked_comics),
         "deepDivedCount": len(analyst_map),
         "reusedFromMemoryCount": reused_count,
         "postCacheHits": cache_hits,
         "errors": errors,
         "comics": ranked_comics,
-        "note": "PanelWatch v3.1 — Multi-cover & variáns borító galéria, exact FOC dátumok, ritkasági szint és piaci comp elemzések.",
+        "note": "PanelWatch v3.2 — Indexelt multi-cover & variáns borító galéria, exact FOC dátumok, ritkasági szint és piaci comp elemzések.",
     }
 
     OUT.parent.mkdir(exist_ok=True)

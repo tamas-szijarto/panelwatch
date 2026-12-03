@@ -27,7 +27,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install google-genai pydantic
 
-      - name: Run PanelWatch v3.0 Frontier Skilled Agents
+      - name: Run PanelWatch v3.2 Frontier Skilled Agents
         env:
           PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -49,6 +49,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to data files"
           else
-            git commit -m "chore(agent): update PanelWatch v3.0 #1 releases & cache ($(date -u +'%Y-%m-%d'))"
+            git commit -m "chore(agent): update PanelWatch v3.2 #1 releases & cache ($(date -u +'%Y-%m-%d'))"
             git push
           fi
