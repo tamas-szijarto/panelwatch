@@ -30,7 +30,8 @@ jobs:
       - name: Run PanelWatch AI Agents
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: "gemini-3.5-flash-lite"
+          GEMINI_EXTRACTOR_MODEL: "gemini-3.5-flash-lite"
+          GEMINI_ANALYST_MODEL: "gemini-3-flash"
         run: python scripts/collect.py
 
       - name: Commit and push updated releases.json
