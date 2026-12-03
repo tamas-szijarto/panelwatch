@@ -116,7 +116,8 @@
         if (st && c.status !== st) return false;
         if (conv === "deep" && c.verification_status !== "skilled_agent_analyzed") return false;
         if (conv === "hot" && (c.hype || 0) < 8 && (c.invest || 0) < 8) return false;
-        if q) {
+        if (conv === "trending" && (c.hype_delta || 0) <= 0 && (c.invest_delta || 0) <= 0) return false;
+        if (q) {
           const hay = [
             c.title, c.publisher, c.writer, c.artist, c.notes,
             c.first_appearance, c.ratio, c.variant_tip, c.covers,

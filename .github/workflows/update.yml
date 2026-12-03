@@ -12,6 +12,7 @@ permissions:
 jobs:
   collect-and-analyze:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -28,15 +29,17 @@ jobs:
 
       - name: Run PanelWatch Frontier Skilled Agents
         env:
+          PYTHONUNBUFFERED: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_EXTRACTOR_MODEL: "gemini-3.5-flash-lite"
           GEMINI_ANALYST_MODEL: "gemini-4-hydrogen"
+          PANELWATCH_MAX_POSTS: "12"
           PANELWATCH_DEEP_DIVE_THRESHOLD: "6"
-          PANELWATCH_MAX_DEEP_DIVES: "30"
+          PANELWATCH_MAX_DEEP_DIVES: "24"
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python scripts/collect.py
+        run: python -u scripts/collect.py
 
       - name: Commit and push updated releases.json
         run: |
@@ -46,6 +49,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to data/releases.json"
           else
-            git commit -m "chore(agent): update Gemini 4 Hydrogen #1 analysis & hype scores ($(date -u +'%Y-%m-%d'))"
+            git commit -m "chore(agent): update Gemini #1 analysis, covers & variants ($(date -u +'%Y-%m-%d'))"
             git push
           fi
