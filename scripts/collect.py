@@ -41,7 +41,7 @@ HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
 }
 
-MODEL_ID = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL_ID = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 
 class PageParser(HTMLParser):
@@ -231,39 +231,47 @@ def scout_solicitation_posts(today: date) -> list[dict[str, str]]:
     return list(discovered.values())
 
 
-def extract_debuts_with_agent(
-    client: genai.Client, post_url: str, post_title: str, clean_text: str, win_start: date, win_end: date
+def autonomous_search_scout_debuts(
+    client: genai.Client, today: date, win_end: date
 ) -> list[ExtractedDebut]:
-    """Parses raw solicitation text and isolates true #1 series launches."""
-    prompt = f"""
-You are a comic book solicitation parser for PanelWatch.
-Analyze the following solicitation post from comicreleases.com:
-Post Title: {post_title}
-Post URL: {post_url}
-Target Release Window: {win_start.isoformat()} to {win_end.isoformat()}
+    """
+    Fallback Agent: Uses Gemini + Google Search grounding to find upcoming #1 comic debuts
+    on comicreleases.com and major publishers if direct HTTP scraping is blocked or empty.
+    """
+    months = target_months(today, months_ahead=2)
+    month_str = ", ".join(label for _, _, label in months)
+    print(f"[Autonomous Scout] Searching web & comicreleases.com for #1 debuts in: {month_str}")
 
-Extract ONLY brand-new #1 comic book series launches (ongoing or mini-series).
-STRICT EXCLUSIONS (set is_true_series_launch=false or omit):
-- One-shots, Annuals, Specials, Giant-Size issues
-- Facsimile Editions, Reprints, Second/Third Printings, Director's Cuts
-- Trade Paperbacks (TPB), Hardcovers (HC), Omnibuses, Compendiums, Manga volumes
+    search_prompt = f"""
+Use Google Search to find upcoming brand-new #1 comic book series launches (ongoing or mini-series)
+from Marvel, DC, Image, BOOM!, IDW, Dark Horse, Dynamite, Oni Press, DSTLRY, Mad Cave, and Vault
+releasing in {month_str} (between {today.isoformat()} and {win_end.isoformat()}).
+Prioritize results from comicreleases.com solicitations and official publisher solicitation announcements.
 
-Normalize every series title to end with ' #1'.
-Extract writer, interior artist, cover artists, the matching [COVER_IMG: ...] URL for each #1 issue, ratio variants (e.g., 1:25, 1:50), cover price, and any first appearance clues.
-
-SOLICITATION TEXT:
-{clean_text[:45000]}
+Exclude one-shots, annuals, facsimiles, reprints, and trade paperbacks.
+List at least 15-25 real upcoming #1 series launches with their exact title (ending in ' #1'),
+publisher, release date (YYYY-MM-DD), cover price, writer, artist, cover artists, ratio variants,
+and any first appearance clues.
 """
-    response = client.models.generate_content(
+    grounded = client.models.generate_content(
         model=MODEL_ID,
-        contents=prompt,
+        contents=search_prompt,
+        config=types.GenerateContentConfig(
+            tools=[{"google_search": {}}],
+            temperature=0.2,
+        ),
+    )
+
+    struct = client.models.generate_content(
+        model=MODEL_ID,
+        contents=f"Extract the upcoming #1 comic series launches from this research into the structured JSON schema:\n\n{grounded.text}",
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
             response_schema=PublisherSolicitationBatch,
             temperature=0.1,
         ),
     )
-    batch = PublisherSolicitationBatch.model_validate_json(response.text)
+    batch = PublisherSolicitationBatch.model_validate_json(struct.text)
     return [d for d in batch.debuts if d.is_true_series_launch]
 
 
@@ -338,6 +346,8 @@ def main() -> None:
     all_comics: dict[str, dict] = {}
     errors: list[dict] = []
 
+    work_items: list[tuple[str, str, list[ExtractedDebut]]] = []
+
     for post in posts:
         post_url = post["url"]
         post_title = post["title"]
@@ -355,59 +365,70 @@ def main() -> None:
                 win_end=win_end,
             )
             print(f"  -> Found {len(debuts)} #1 candidates")
-
-            for debut in debuts:
-                try:
-                    rel_dt = date.fromisoformat(debut.release_date)
-                    # Allow up to 14 days before today so current-month #1s aren't dropped
-                    if rel_dt < date.fromordinal(today.toordinal() - 14) or rel_dt > win_end:
-                        print(f"  -> Skipping {debut.title} (date {debut.release_date} outside window)")
-                        continue
-                except ValueError:
-                    debut.release_date = today.isoformat()
-
-                cid = stable_id(debut.publisher, debut.title, debut.release_date)
-                if cid in all_comics:
-                    continue
-
-                print(f"  [Analyst] Researching hype for {debut.title} ({debut.publisher})...")
-                eval_result = analyze_hype_with_search_agent(client, debut)
-
-                all_comics[cid] = {
-                    "id": cid,
-                    "title": debut.title,
-                    "publisher": debut.publisher,
-                    "date": debut.release_date,
-                    "release_date": debut.release_date,
-                    "price": debut.price,
-                    "writer": debut.writer,
-                    "artist": debut.artist,
-                    "covers": debut.covers,
-                    "cover_image": debut.cover_image,
-                    "ratio": debut.ratio,
-                    "hype": eval_result.hype_score,
-                    "invest": eval_result.invest_score,
-                    "hype_score": eval_result.hype_score,
-                    "investment_score": eval_result.invest_score,
-                    "scores_confidence": eval_result.confidence,
-                    "status": "review",
-                    "verification_status": "agent_analyzed",
-                    "paid": "",
-                    "notes": eval_result.analyst_notes_hu,
-                    "source": post_url,
-                    "source_url": post_url,
-                    "sourceType": "ComicReleases Solicitations + AI Market Agent",
-                    "checked_at": today.isoformat(),
-                    "first_appearance": eval_result.first_appearance_verified,
-                    "actual_sales": [],
-                    "reviewRequired": True,
-                    "demo": False,
-                }
-                time.sleep(0.5)
-
+            work_items.append((post_url, post_title, debuts))
         except Exception as exc:
             print(f"  [Error] {post_title}: {exc}")
             errors.append({"publisher": post_title, "url": post_url, "error": str(exc)[:240]})
+
+    # If direct scraping yielded 0 debuts (e.g. Cloudflare 403 on GitHub Actions IP), use Search Scout Agent
+    if not any(debuts for _, _, debuts in work_items):
+        try:
+            fallback_debuts = autonomous_search_scout_debuts(client, today, win_end)
+            print(f"[Autonomous Scout] Found {len(fallback_debuts)} #1 candidates via Search Grounding")
+            work_items.append((SOLICITATIONS_INDEX, "ComicReleases / Search-Grounded Solicitations", fallback_debuts))
+        except Exception as exc:
+            print(f"[Autonomous Scout Error] {exc}")
+            errors.append({"publisher": "Autonomous Search Scout", "url": SOLICITATIONS_INDEX, "error": str(exc)[:240]})
+
+    for post_url, post_title, debuts in work_items:
+        for debut in debuts:
+            try:
+                rel_dt = date.fromisoformat(debut.release_date)
+                # Allow a 30-day buffer around the window so valid solicitations aren't dropped
+                if rel_dt < date.fromordinal(today.toordinal() - 30) or rel_dt > date.fromordinal(win_end.toordinal() + 31):
+                    print(f"  -> Skipping {debut.title} (date {debut.release_date} outside window)")
+                    continue
+            except ValueError:
+                debut.release_date = today.isoformat()
+
+            cid = stable_id(debut.publisher, debut.title, debut.release_date)
+            if cid in all_comics:
+                continue
+
+            print(f"  [Analyst] Researching hype for {debut.title} ({debut.publisher})...")
+            eval_result = analyze_hype_with_search_agent(client, debut)
+
+            all_comics[cid] = {
+                "id": cid,
+                "title": debut.title,
+                "publisher": debut.publisher,
+                "date": debut.release_date,
+                "release_date": debut.release_date,
+                "price": debut.price,
+                "writer": debut.writer,
+                "artist": debut.artist,
+                "covers": debut.covers,
+                "cover_image": debut.cover_image,
+                "ratio": debut.ratio,
+                "hype": eval_result.hype_score,
+                "invest": eval_result.invest_score,
+                "hype_score": eval_result.hype_score,
+                "investment_score": eval_result.invest_score,
+                "scores_confidence": eval_result.confidence,
+                "status": "review",
+                "verification_status": "agent_analyzed",
+                "paid": "",
+                "notes": eval_result.analyst_notes_hu,
+                "source": post_url,
+                "source_url": post_url,
+                "sourceType": "ComicReleases Solicitations + AI Market Agent",
+                "checked_at": today.isoformat(),
+                "first_appearance": eval_result.first_appearance_verified,
+                "actual_sales": [],
+                "reviewRequired": True,
+                "demo": False,
+            }
+            time.sleep(0.5)
 
     ranked_comics = sorted(
         all_comics.values(),
