@@ -1,12 +1,12 @@
 {
   "https://www.comicreleases.com/2026/11/boom-february-2027-solicitations/": {
-    "schema": 31,
-    "sha256": "be586844952eca1b9885768de74a925eaa9241f034e7c03bc3f2aced030cc47d",
+    "schema": 32,
+    "sha256": "5bac65f311e6e06ab5b3bd163d2da4fdf18c6db352f7e5f8487c27da63f5e0a7",
     "updated_at": "2026-12-03",
     "debuts": [
       {
         "title": "The Carvers #1",
-        "publisher": "BOOM!",
+        "publisher": "Boom!",
         "release_date": "2027-02-10",
         "foc_date": "",
         "price": 4.99,
@@ -15,23 +15,22 @@
         "covers": "Nathan Wells",
         "suggested_variants": [
           "Cover B (Dressed)",
-          "Andrade Variant",
+          "Cover C (Andrade)",
           "Design Variant",
-          "Glow in the Dark Variant",
-          "Full Art Variant",
-          "Wells Variant",
-          "Horvath Variant"
+          "Glow in the Dark",
+          "Full Art"
         ],
         "cover_image": "",
         "cover_images": [],
+        "image_indices": [],
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
-        "blurb_summary": "Max enters a foster system and is adopted by the seemingly charming Carvers, only to discover their dark and murderous family secrets."
+        "blurb_summary": "Max enters a foster system and finds a seemingly perfect new family with a dark, murderous secret."
       },
       {
         "title": "The O.Z. #1",
-        "publisher": "BOOM!",
+        "publisher": "Boom!",
         "release_date": "2027-02-03",
         "foc_date": "",
         "price": 7.99,
@@ -39,18 +38,17 @@
         "artist": "Ruben Rojas",
         "covers": "Jenny Frison",
         "suggested_variants": [
-          "Cover B (Dressed)",
-          "Mooneyham Variant",
-          "Full Art Variant",
-          "House Variant",
-          "Frison Variant"
+          "Cover B (Mooneyham)",
+          "Full Art (House)",
+          "Full Art (Frison)"
         ],
         "cover_image": "",
         "cover_images": [],
+        "image_indices": [],
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
-        "blurb_summary": "An Iraq war veteran struggling with PTSD finds herself stranded by a tornado in a war-torn magical land of Oz, echoing her grandmother's past adventures."
+        "blurb_summary": "An Iraq war veteran struggling with PTSD is stranded in the magical and war-torn land of Oz, echoing her grandmother Dorothy's journey."
       }
     ]
   },
