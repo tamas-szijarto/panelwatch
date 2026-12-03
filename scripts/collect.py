@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 """
-PanelWatch v3.2 — Positional Multi-Cover & Variant Extractor + Frontier AI
---------------------------------------------------------------------------
-1. Indexed Positional Multi-Cover & Variant Extraction (`[IMG_XXX]`): Captures
-   both main and variant covers from WordPress galleries, lazy-loaded attributes,
-   and distributor-coded filenames (e.g., `DEC260123.jpg`), preserving HD and
-   original fallback URLs.
-2. Short-Token & Proximity Cover Matching: Matches 2+ char title tokens (e.g.,
-   "O.Z.", "The Carvers") and solicitation block proximity.
-3. Exact-Only FOC Date Extraction (`foc_date`): Extracts Final Order Cutoff dates
+PanelWatch v3.3 — UPC/ISBN + Multi-CDN Cover & Variant Harvester + Frontier AI
+-------------------------------------------------------------------------------
+1. 17-Digit UPC/ISBN & Variant Harvester: Extracts all 17-digit UPC codes printed
+   under each #1 solicitation on comicreleases.com (e.g., 84428401389501011,
+   84428401389501021...) and resolves every Cover A + Variant B/C/D/E image
+   directly from Penguin Random House Cover CDN (`images1.penguinrandomhouse.com/cover/{upc}`)
+   and League of Comic Geeks S3 CDN (`s3.amazonaws.com/comicgeeks/comics/covers/large-{id}.jpg`).
+2. Exact-Only FOC Date Extraction (`foc_date`): Extracts Final Order Cutoff dates
    ONLY when explicitly stated in the solicitation text (never estimated).
-4. Frontier Skilled Market & Key Analyst (`gemini-4-hydrogen` -> `gemini-3-flash`
+3. Frontier Skilled Market & Key Analyst (`gemini-4-hydrogen` -> `gemini-3-flash`
    -> `gemini-3.1-flash-lite`) adding Print-Run Scarcity Tiers, Comparable Past
    Sales, and ranked `suggested_variants`.
 """
@@ -58,7 +57,7 @@ HEADERS = {
 }
 
 REDDIT_HEADERS = {
-    "User-Agent": "linux:panelwatch-comic-tracker:v3.2 (by /u/panelwatch_bot)",
+    "User-Agent": "linux:panelwatch-comic-tracker:v3.3 (by /u/panelwatch_bot)",
     "Accept": "application/json",
 }
 
@@ -79,21 +78,7 @@ DEEP_DIVE_THRESHOLD = int(os.getenv("PANELWATCH_DEEP_DIVE_THRESHOLD", "6"))
 MAX_DEEP_DIVE_CANDIDATES = int(os.getenv("PANELWATCH_MAX_DEEP_DIVES", "24"))
 
 IMAGE_EXT_RE = re.compile(r"\.(?:jpe?g|png|webp)(?:[?#].*)?$", re.IGNORECASE)
-
-PUBLISHER_DOMAINS = {
-    "image": "imagecomics.com",
-    "boom!": "boom-studios.com",
-    "boom": "boom-studios.com",
-    "dc": "dc.com",
-    "marvel": "marvel.com",
-    "dark horse": "darkhorse.com",
-    "idw": "idwpublishing.com",
-    "dynamite": "dynamite.com",
-    "oni press": "onipress.com",
-    "vault": "vaultcomics.com",
-    "mad cave": "madcavestudios.com",
-    "dstlry": "dstlry.co",
-}
+UPC17_RE = re.compile(r"\b\d{17}\b")
 
 
 def next_lite_model() -> str:
@@ -117,23 +102,32 @@ def proxy_image_url(url: str) -> str:
     return f"https://wsrv.nl/?url={quote_plus(stripped)}&w=480&output=webp"
 
 
-def verify_image_url_live(url: str, timeout: int = 8) -> bool:
-    """Verifies that a candidate cover URL actually returns HTTP 200 and an image content-type."""
+def verify_image_url_live(url: str, timeout: int = 8, min_bytes: int = 4500) -> bool:
+    """
+    Verifies that a candidate cover URL returns HTTP 200, an image MIME type,
+    and is larger than tiny 'Image Not Available' placeholders (>4.5 KB).
+    """
     if not url or not url.startswith("http"):
         return False
     try:
         req = urllib.request.Request(url, headers=HEADERS, method="HEAD")
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             ctype = (resp.headers.get("Content-Type") or "").lower()
-            return resp.status == 200 and ("image/" in ctype or IMAGE_EXT_RE.search(url) is not None)
+            clen = int(resp.headers.get("Content-Length") or 0)
+            if resp.status == 200 and "image/" in ctype:
+                if clen == 0 or clen >= min_bytes:
+                    return True
+                return False
     except Exception:
-        try:
-            req = urllib.request.Request(url, headers={**HEADERS, "Range": "bytes=0-1024"})
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                ctype = (resp.headers.get("Content-Type") or "").lower()
-                return resp.status in (200, 206) and "image/" in ctype
-        except Exception:
-            return False
+        pass
+    try:
+        req = urllib.request.Request(url, headers={**HEADERS, "Range": "bytes=0-8192"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            body = resp.read()
+            return resp.status in (200, 206) and "image/" in ctype and len(body) >= min_bytes
+    except Exception:
+        return False
 
 
 def sanitize_exact_foc_date(raw_foc: str) -> str:
@@ -199,7 +193,7 @@ def call_gemini_resilient(
 
 
 class PageParser(HTMLParser):
-    """Extracts links, all main+variant cover images (including lazy-loaded & distributor-coded), and indexed text."""
+    """Extracts links, any static images, and clean text (preserving 17-digit UPC codes)."""
 
     def __init__(self, base_url: str = BASE_URL) -> None:
         super().__init__()
@@ -440,9 +434,13 @@ class ExtractedDebut(BaseModel):
     writer: str = Field(description="Writer name(s), comma-separated")
     artist: str = Field(description="Interior artist / penciler name(s), comma-separated")
     covers: str = Field(description="Main cover artist and notable variant artists")
+    upc_codes: List[str] = Field(
+        default_factory=list,
+        description="ALL 17-digit UPC/ISBN numbers listed inside or directly below this comic's solicitation block (e.g., ['84428401389501011', '84428401389501041', '84428401389501021'])",
+    )
     suggested_variants: List[str] = Field(
         default_factory=list,
-        description="Specific standout variants to hunt (e.g., ['Cover B (Peach Momoko)', '1:25 Incentive Variant', '1:50 Virgin Foil'])",
+        description="Specific standout variants to hunt (e.g., ['Cover B (Chris Mooneyham)', '1:25 Jenny Frison B&W Virgin', 'Glow in the Dark Variant'])",
     )
     cover_image: str = Field(
         default="",
@@ -450,11 +448,11 @@ class ExtractedDebut(BaseModel):
     )
     cover_images: List[str] = Field(
         default_factory=list,
-        description="ALL [IMG_XXX: URL] URLs belonging to this comic #1 (Cover A + ALL variant covers shown before or after its solicitation text)",
+        description="ALL [IMG_XXX: URL] URLs belonging to this comic #1",
     )
     image_indices: List[int] = Field(
         default_factory=list,
-        description="Integer indices XXX from every [IMG_XXX: ...] tag belonging to this comic #1 (main + all variants)",
+        description="Integer indices XXX from every [IMG_XXX: ...] tag belonging to this comic #1",
     )
     ratio: str = Field(
         description="Incentive ratio variants mentioned (e.g., '1:25, 1:50, 1:100'), or empty string if none"
@@ -600,245 +598,221 @@ def scout_solicitation_posts(today: date, max_latest_posts: int = 12) -> list[di
     return list(discovered.values())
 
 
-def _series_tokens(title: str) -> list[str]:
-    clean = re.sub(r"#\s*\d+.*$", "", title.lower())
-    clean = re.sub(r"[^a-z0-9\s]", " ", clean)
-    stop = {"the", "and", "of", "in", "on", "at", "to", "for", "a", "an", "vol", "part"}
-    return [w for w in clean.split() if len(w) >= 2 and w not in stop]
+def _extract_upcs_near_title(title: str, clean_text: str) -> list[str]:
+    """Extracts all 17-digit UPCs inside a comic's solicitation block before the next issue block."""
+    if not clean_text:
+        return []
+    base_title = re.sub(r"#\s*1\b", "", title).strip()
+    if len(base_title) < 2:
+        return []
+    m = re.search(re.escape(base_title) + r"\s*#\s*1\b", clean_text, re.IGNORECASE)
+    if not m:
+        m = re.search(re.escape(base_title), clean_text, re.IGNORECASE)
+    if not m:
+        return []
+    start = m.start()
+    after = clean_text[start : min(len(clean_text), start + 4500)]
+    writer_matches = list(re.finditer(r"\bWriter\(s\):", after))
+    if len(writer_matches) >= 2:
+        cut_pos = max(0, writer_matches[1].start() - 120)
+        after = after[:cut_pos]
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for code in UPC17_RE.findall(after):
+        if code not in seen:
+            seen.add(code)
+            ordered.append(code)
+    return ordered
 
 
-def fetch_external_cover_gallery(
-    title: str, publisher: str, client: Optional[genai.Client] = None
+def _upc_cover_label(upc: str, idx: int) -> str:
+    """Decodes the 2-digit cover code in 17-digit comic UPCs (e.g. ...01011 -> Cover A, ...01041 -> Cover D)."""
+    if len(upc) == 17 and upc[14:16].isdigit():
+        cov_num = int(upc[14:16])
+        if 1 <= cov_num <= 26:
+            letter = chr(64 + cov_num)
+            return "Cover A (Main)" if cov_num == 1 else f"Cover {letter} (UPC ...{upc[-4:]})"
+    return "Cover A (Main)" if idx == 1 else f"Variant #{idx}"
+
+
+def resolve_covers_from_upcs_and_locg(
+    title: str,
+    publisher: str,
+    upc_codes: list[str],
 ) -> list[dict[str, str]]:
     """
-    Multi-source cover & variant cover harvester:
-    1. Publisher official website search (Image, BOOM!, DC, Marvel, Dark Horse, IDW, Dynamite, etc.)
-    2. League of Comic Geeks & Previewsworld cover CDNs
-    3. Gemini Google Search grounding fallback for newly solicited #1 covers/variants
-    Every candidate image URL is verified live before being added.
+    Resolves exact Cover A + Variant B/C/D/E images using:
+    1. Penguin Random House Cover CDN (`https://images1.penguinrandomhouse.com/cover/{upc}`
+       and `https://images.randomhouse.com/cover/{upc}`) for every 17-digit UPC code!
+    2. League of Comic Geeks S3 Cover CDN (`https://s3.amazonaws.com/comicgeeks/comics/covers/large-{id}.jpg`)
+       which covers DC, Image, BOOM!, Marvel, DSTLRY, Mad Cave, Vault, etc.
     """
-    clean_query = re.sub(r"\s+", " ", title).strip()
-    series_only = re.sub(r"#\s*1\b", "", clean_query).strip()
-    tokens = _series_tokens(title)
-    found: list[dict[str, str]] = []
-    seen: set[str] = set()
+    gallery: list[dict[str, str]] = []
+    seen_urls: set[str] = set()
 
-    def _try_add(raw_url: str, label_hint: str = "") -> None:
-        if not raw_url or not raw_url.startswith("http") or len(found) >= 8:
-            return
-        lower = raw_url.lower()
-        if any(
-            bad in lower
-            for bad in ("logo", "avatar", "icon", "banner", "favicon", "sprite", "placeholder", "default-cover", "no-image")
-        ):
-            return
-        hi = upgrade_wp_image_url(re.sub(r"-(?:small|medium)\.", "-large.", raw_url.strip()))
-        if hi.lower() in seen:
-            return
-        if not verify_image_url_live(hi):
-            if hi != raw_url and verify_image_url_live(raw_url):
-                hi = raw_url
-            else:
-                return
-        seen.add(hi.lower())
-        idx = len(found) + 1
-        label = (
-            label_hint
-            or ("Cover A (Main)" if idx == 1 else f"Cover {chr(64 + idx)}" if idx <= 8 else f"Variant #{idx}")
-        )
-        found.append(
+    def _add_verified(url: str, label: str, fallback: str = "") -> bool:
+        if not url or url.lower() in seen_urls:
+            return False
+        if not verify_image_url_live(url):
+            return False
+        seen_urls.add(url.lower())
+        gallery.append(
             {
-                "url": hi,
-                "fallback": proxy_image_url(hi),
-                "proxy": proxy_image_url(hi),
+                "url": url,
+                "fallback": fallback or proxy_image_url(url),
+                "proxy": proxy_image_url(url),
                 "label": label,
             }
         )
+        return True
 
-    # Source 1: Publisher official site WordPress / site search
-    pub_key = (publisher or "").strip().lower()
-    pub_domain = next((dom for k, dom in PUBLISHER_DOMAINS.items() if k in pub_key), "")
-    if pub_domain and len(series_only) >= 2:
-        try:
-            pub_search_url = f"https://{pub_domain}/?s={quote_plus(series_only)}"
-            pub_html = fetch_url(pub_search_url, timeout=12)
-            pub_parser = PageParser(pub_search_url)
-            pub_parser.feed(pub_html)
-            # Follow first matching comic/news article link on publisher site if found
-            article_urls = []
-            for lnk in pub_parser.links:
-                href = urljoin(pub_search_url, lnk["href"])
-                ltext = (lnk["text"] + " " + href).lower()
-                if pub_domain in href and any(t in ltext for t in tokens):
-                    if href not in article_urls and href != pub_search_url:
-                        article_urls.append(href)
-            for art_url in article_urls[:2]:
-                try:
-                    art_html = fetch_url(art_url, timeout=12)
-                    art_parser = PageParser(art_url)
-                    art_parser.feed(art_html)
-                    for img in art_parser.images:
-                        hay = (img["src"] + " " + img.get("alt", "")).lower()
-                        if any(t in hay for t in tokens) or "cover" in hay or "cvr" in hay:
-                            _try_add(img["src"], img.get("alt", "")[:32])
-                except Exception:
-                    pass
-        except Exception:
-            pass
+    sorted_upcs = sorted(
+        upc_codes[:8],
+        key=lambda u: int(u[14:16]) if len(u) == 17 and u[14:16].isdigit() else 99,
+    )
 
-    # Source 2: League of Comic Geeks & Previewsworld search
-    if len(found) < 4:
-        db_searches = [
-            (
-                f"https://leagueofcomicgeeks.com/search?keyword={quote_plus(clean_query)}",
-                r"https://[^\s\"'<>]+comicgeeks/comics/covers/[^\s\"'<>]+\.(?:jpe?g|png|webp)",
-            ),
-            (
-                f"https://www.previewsworld.com/Search?mode=A&q={quote_plus(clean_query)}",
-                r"https://[^\s\"'<>]+previewsworld\.com/SiteImage/MainImage/[^\s\"'<>]+",
-            ),
-        ]
-        for s_url, img_regex in db_searches:
-            if len(found) >= 6:
+    if sorted_upcs:
+        def _probe_upc(pair: tuple[int, str]) -> Optional[tuple[int, str, str, str]]:
+            idx, upc = pair
+            label = _upc_cover_label(upc, idx)
+            u1 = f"https://images1.penguinrandomhouse.com/cover/{upc}"
+            u2 = f"https://images.randomhouse.com/cover/{upc}"
+            if verify_image_url_live(u1):
+                return (idx, u1, u2, label)
+            if verify_image_url_live(u2):
+                return (idx, u2, u1, label)
+            return None
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            results = list(pool.map(_probe_upc, list(enumerate(sorted_upcs, start=1))))
+        for res in results:
+            if res:
+                _, primary_u, fb_u, lbl = res
+                if primary_u.lower() not in seen_urls:
+                    seen_urls.add(primary_u.lower())
+                    gallery.append(
+                        {
+                            "url": primary_u,
+                            "fallback": fb_u,
+                            "proxy": proxy_image_url(primary_u),
+                            "label": lbl,
+                        }
+                    )
+
+    if len(gallery) <= 1:
+        queries = []
+        if sorted_upcs:
+            queries.append(sorted_upcs[0])
+        clean_title = re.sub(r"\s+", " ", title).strip()
+        if clean_title:
+            queries.append(clean_title)
+
+        comic_page_urls: list[str] = []
+        for q in queries:
+            if comic_page_urls:
                 break
             try:
-                html = fetch_url(s_url, timeout=12)
-                for m_url in re.findall(img_regex, html, re.IGNORECASE):
-                    _try_add(m_url)
+                search_url = f"https://leagueofcomicgeeks.com/search?keyword={quote_plus(q)}"
+                s_html = fetch_url(search_url, timeout=12)
+                for m in re.finditer(
+                    r'href=["\'](https?://leagueofcomicgeeks\.com/comic/(\d+)/[^"\']+|/comic/(\d+)/[^"\']+)["\']',
+                    s_html,
+                ):
+                    rel = m.group(1)
+                    full = urljoin("https://leagueofcomicgeeks.com", rel)
+                    if full not in comic_page_urls:
+                        comic_page_urls.append(full)
             except Exception:
                 pass
 
-    # Source 3: Gemini Google Search Grounding for official cover & variant URLs
-    if len(found) < 2 and client is not None:
-        try:
-            search_prompt = (
-                f"Find direct image URLs (.jpg, .png, or .webp) for the comic book cover and variant covers of "
-                f"'{clean_query}' published by {publisher} (check {pub_domain or 'the publisher website'}, "
-                f"League of Comic Geeks, Previewsworld, or Bleeding Cool solicitation galleries). "
-                f"Return ONLY a JSON list of direct image URLs, e.g. [\"https://...jpg\"]."
-            )
-            resp = call_gemini_resilient(
-                client,
-                model_candidates=[LITE_MODELS[0]],
-                min_pace_sec=1.5,
-                max_retries=1,
-                contents=search_prompt,
-                config=types.GenerateContentConfig(
-                    tools=[{"google_search": {}}],
-                    temperature=0.0,
-                ),
-            )
-            candidate_urls = re.findall(
-                r"https://[^\s\"'<>\]\)]+\.(?:jpe?g|png|webp)(?:\?[^\s\"'<>\]\)]*)?",
-                resp.text or "",
-                re.IGNORECASE,
-            )
-            for cu in candidate_urls[:10]:
-                _try_add(cu)
-        except Exception:
-            pass
+        locg_ids: list[str] = []
+        for page_url in comic_page_urls[:2]:
+            m_id = re.search(r"/comic/(\d+)/", page_url)
+            if m_id and m_id.group(1) not in locg_ids:
+                locg_ids.append(m_id.group(1))
+            try:
+                c_html = fetch_url(page_url, timeout=12)
+                for m_var in re.finditer(r"/comic/(\d+)/", c_html):
+                    vid = m_var.group(1)
+                    if vid not in locg_ids:
+                        locg_ids.append(vid)
+                for m_s3 in re.finditer(
+                    r"https://s3\.amazonaws\.com/comicgeeks/comics/covers/(?:large|medium)-(\d+)\.jpg",
+                    c_html,
+                ):
+                    sid = m_s3.group(1)
+                    if sid not in locg_ids:
+                        locg_ids.append(sid)
+            except Exception:
+                pass
 
-    return found
+        for idx, cid_num in enumerate(locg_ids[:8], start=1):
+            s3_large = f"https://s3.amazonaws.com/comicgeeks/comics/covers/large-{cid_num}.jpg"
+            s3_med = f"https://s3.amazonaws.com/comicgeeks/comics/covers/medium-{cid_num}.jpg"
+            lbl = "Cover A (Main)" if len(gallery) == 0 else f"Variant Cover #{len(gallery) + 1}"
+            _add_verified(s3_large, lbl, fallback=s3_med)
+
+    return gallery[:8]
 
 
 def match_cover_gallery(
     debut: ExtractedDebut,
     parser: PageParser,
     clean_text: str = "",
-    client: Optional[genai.Client] = None,
 ) -> tuple[str, str, list[dict[str, str]]]:
     """
     Returns (primary_cover_url, fallback_cover_url, gallery_list) combining:
-    1. Explicit image_indices & cover_images returned by the Extractor Agent
-    2. Text-proximity [IMG_XXX] tags immediately surrounding the comic's title in clean_text
-    3. Title-token matching across image alt/src
-    4. Multi-source publisher website + League of Comic Geeks + Google Search cover resolver
+    1. All 17-digit UPC/ISBN codes from the comic's solicitation block -> PRH & LoCG Cover CDNs
+    2. Explicit image_indices / cover_images / proximity [IMG_XXX] tags on comicreleases.com
     """
     gallery: list[dict[str, str]] = []
     seen_urls: set[str] = set()
 
-    def _label_from_url_or_alt(url: str, alt: str, fallback_idx: int) -> str:
-        clean_alt = (alt or "").strip()
-        if clean_alt and len(clean_alt) <= 36 and not clean_alt.lower().startswith("img_"):
-            return clean_alt
-        m = re.search(
-            r"(?:cvr|cover|var|variant)[-_ ]?([a-z0-9]{1,6}|1[-_:]\d{2,3}|virgin|foil)",
-            url,
-            re.IGNORECASE,
-        )
-        if m:
-            tag = m.group(1).upper().replace("_", ":")
-            return f"Cover {tag}" if len(tag) <= 2 else f"Variant ({tag})"
-        return "Cover A (Main)" if fallback_idx == 1 else f"Cover {chr(64 + fallback_idx)}" if fallback_idx <= 8 else f"Variant #{fallback_idx}"
+    combined_upcs: list[str] = []
+    for u in (debut.upc_codes or []) + _extract_upcs_near_title(debut.title, clean_text):
+        u_clean = re.sub(r"\D", "", u)
+        if len(u_clean) == 17 and u_clean not in combined_upcs:
+            combined_upcs.append(u_clean)
 
-    def _add_gallery_item(raw_url: str, alt: str = "") -> None:
-        if not raw_url or not raw_url.startswith("http"):
-            return
-        orig = raw_url.strip()
-        hd = upgrade_wp_image_url(orig)
-        key = hd.lower()
-        if key in seen_urls:
-            return
-        seen_urls.add(key)
-        lbl = _label_from_url_or_alt(orig, alt, len(gallery) + 1)
-        gallery.append(
-            {
-                "url": hd,
-                "fallback": orig if orig != hd else proxy_image_url(hd),
-                "proxy": proxy_image_url(hd),
-                "label": lbl,
-            }
-        )
+    resolved = resolve_covers_from_upcs_and_locg(debut.title, debut.publisher, combined_upcs)
+    for item in resolved:
+        if item["url"].lower() not in seen_urls:
+            seen_urls.add(item["url"].lower())
+            gallery.append(item)
 
-    # 1. Explicit image_indices returned by the Extractor Agent
-    for img_idx in debut.image_indices or []:
-        entry = parser.images_by_idx.get(int(img_idx))
-        if entry:
-            _add_gallery_item(entry["src"], entry.get("alt", ""))
-
-    # 2. Explicit cover_image & cover_images URLs returned by the Extractor Agent
-    if debut.cover_image:
-        _add_gallery_item(debut.cover_image, "Cover A (Main)")
-    for raw_u in debut.cover_images or []:
-        _add_gallery_item(raw_u)
-
-    # 3. Title-token matching across image alt/src
-    tokens = _series_tokens(debut.title)
-    if tokens:
-        matched_imgs = []
-        for img in parser.images:
-            hay = f"{img.get('alt', '')} {img.get('src', '')}".lower()
-            hits = sum(1 for t in tokens if t in hay)
-            needed = len(tokens) if len(tokens) <= 2 else max(2, len(tokens) - 1)
-            if hits >= needed:
-                matched_imgs.append(img)
-
-        matched_imgs.sort(key=lambda x: int(x.get("order", 0)))
-        for img in matched_imgs:
-            _add_gallery_item(img["src"], img.get("alt", ""))
-
-    # 4. Proximity fallback in clean_text for distributor-coded images (e.g. DEC260123.jpg)
-    if len(gallery) <= 1 and clean_text:
-        base_title = re.sub(r"#\s*1\b", "", debut.title).strip()
-        if len(base_title) >= 2:
-            m_title = re.search(re.escape(base_title), clean_text, re.IGNORECASE)
-            if m_title:
-                pos = m_title.start()
-                window_slice = clean_text[max(0, pos - 900) : min(len(clean_text), pos + 1400)]
-                nearby_tags = re.findall(r"\[IMG_(\d{3}):\s*(https?://[^\s|\]]+)", window_slice)
-                for idx_str, url_str in nearby_tags[:8]:
-                    entry = parser.images_by_idx.get(int(idx_str))
-                    _add_gallery_item(url_str, entry.get("alt", "") if entry else "")
-
-    # 5. External publisher site + League of Comic Geeks + Google Search fallback
     if len(gallery) <= 1:
-        ext_gallery = fetch_external_cover_gallery(debut.title, debut.publisher, client=client)
-        for item in ext_gallery:
-            if item["url"].lower() not in seen_urls:
-                seen_urls.add(item["url"].lower())
-                gallery.append(item)
+        def _add_page_img(raw_url: str, alt: str = "") -> None:
+            if not raw_url or not raw_url.startswith("http"):
+                return
+            orig = raw_url.strip()
+            hd = upgrade_wp_image_url(orig)
+            if hd.lower() in seen_urls:
+                return
+            seen_urls.add(hd.lower())
+            lbl = (
+                alt.strip()[:36]
+                if alt.strip()
+                else ("Cover A (Main)" if len(gallery) == 0 else f"Variant #{len(gallery) + 1}")
+            )
+            gallery.append(
+                {
+                    "url": hd,
+                    "fallback": orig if orig != hd else proxy_image_url(hd),
+                    "proxy": proxy_image_url(hd),
+                    "label": lbl,
+                }
+            )
 
-    gallery = gallery[:10]
+        for img_idx in debut.image_indices or []:
+            entry = parser.images_by_idx.get(int(img_idx))
+            if entry:
+                _add_page_img(entry["src"], entry.get("alt", ""))
+        if debut.cover_image:
+            _add_page_img(debut.cover_image, "Cover A (Main)")
+        for raw_u in debut.cover_images or []:
+            _add_page_img(raw_u)
+
+    gallery = gallery[:8]
     if gallery:
         return gallery[0]["url"], gallery[0].get("fallback", gallery[0]["url"]), gallery
     return "", "", []
@@ -866,13 +840,10 @@ STRICT EXCLUSIONS (set is_true_series_launch=false or omit):
 - Trade Paperbacks (TPB), Hardcovers (HC), Omnibuses, Compendiums, Manga volumes
 
 Normalize every series title to end with ' #1'.
-CRITICAL COVER & VARIANT IMAGE INSTRUCTIONS:
-In the text below, every image on the page is tagged as `[IMG_001: https://... | ALT: ...]`.
-Publishers often place a gallery of Cover A, Cover B, Cover C, and ratio variants immediately BEFORE or AFTER the comic's solicitation block, and filenames often use distributor codes (like `DEC260123.jpg`) without the series title!
-For EACH #1 comic you extract:
-- Put ALL matching `[IMG_XXX]` integer numbers (main cover + every variant cover for that #1) into `image_indices` (e.g. `[14, 15, 16, 17]`).
-- Put the primary Cover A URL in `cover_image` and ALL cover + variant URLs in `cover_images`.
-- Put specific standout variants worth tracking in `suggested_variants` (e.g. `['Cover B (Peach Momoko)', '1:25 Incentive', 'Foil Variant']`).
+CRITICAL UPC & VARIANT INSTRUCTIONS:
+- Below each comic's blurb on comicreleases.com, there is a list of 17-digit UPC/ISBN numbers (one for Cover A and one for each Variant Cover, e.g. `84428401389501011`, `84428401389501041`, `84428401389501021`).
+- Extract ALL 17-digit UPC/ISBN numbers belonging to that #1 comic into `upc_codes`!
+- Extract specific standout variants from `Variant Covers:` into `suggested_variants` (e.g. `['Cover B (Chris Mooneyham)', '1:25 Jenny Frison B&W Virgin']`).
 - Extract `foc_date` ONLY IF an exact Final Order Cutoff (FOC) date is explicitly printed in the solicitation text (YYYY-MM-DD); otherwise ''.
 
 SOLICITATION TEXT:
@@ -1001,7 +972,7 @@ Evaluate each of the {len(chunk)} #1 comic debuts below across four specialized 
 
 1. [KeyIssueForensics]: Decode solicitation codewords ('new foe', 'origin revealed', 'changes everything') and verify cameo/full 1st appearance significance.
 2. [CreatorPedigree]: Evaluate secondary-market track record of the writer/artist (boost indie #1s by hitmakers due to lower print runs and faster sellouts).
-3. [VariantArbitrage]: Assess ratio incentives (1:25, 1:50, 1:100+) and sought-after cover artists (Peach Momoko, Jeehyung Lee, J. Scott Campbell, Artgerm, etc.), and pick the best `suggested_variants_ranked` covers to target.
+3. [VariantArbitrage]: Assess ratio incentives (1:25, 1:50, 1:100+) and sought-after cover artists (Peach Momoko, Jeehyung Lee, J. Scott Campbell, Artgerm, Jenny Frison, etc.), and pick the best `suggested_variants_ranked` covers to target.
 4. [FOCVelocity]: Incorporate LiveWebIntel (Bleeding Cool / ComicsBeat / Reddit signals), print-run scarcity (`scarcity_tier`), and provide a 1-line Hungarian market comp (`comp_title_hu`).
 
 SCORING CALIBRATION (STRICT — NEVER DEFAULT TO 5/10; SPREAD ACROSS 2-10):
@@ -1069,7 +1040,7 @@ def send_breakout_alerts(comics: list[dict]) -> None:
     if not breakouts:
         return
 
-    lines = ["🔥 **PanelWatch AI v3.2 — Kiemelt #1 Megjelenések & Trending Riadó** 🔥\n"]
+    lines = ["🔥 **PanelWatch AI v3.3 — Kiemelt #1 Megjelenések & Trending Riadó** 🔥\n"]
     for c in breakouts[:8]:
         delta_str = f" (📈 +{c['hype_delta']} Hype)" if c.get("hype_delta", 0) > 0 else ""
         foc_str = f" | ⏰ FOC: {c['foc_date']}" if c.get("foc_date") else ""
@@ -1134,7 +1105,7 @@ def main() -> None:
     previous_state = load_previous_state()
     post_cache = load_post_cache()
 
-    print(f"[PanelWatch v3.2 Agent] Window: {today.isoformat()} -> {win_end.isoformat()}")
+    print(f"[PanelWatch v3.3 Agent] Window: {today.isoformat()} -> {win_end.isoformat()}")
     print(f"[Memory] Loaded {len(previous_state)} comics & {len(post_cache)} cached posts.")
 
     posts = scout_solicitation_posts(today, MAX_LATEST_POSTS)
@@ -1168,12 +1139,12 @@ def main() -> None:
         content_hash = hashlib.sha256(clean_text.encode("utf-8")).hexdigest()
 
         cached_entry = post_cache.get(post_url)
-        if cached_entry and cached_entry.get("sha256") == content_hash and cached_entry.get("schema") == 34:
+        if cached_entry and cached_entry.get("sha256") == content_hash and cached_entry.get("schema") == 35:
             cache_hits += 1
             cached_debuts = [ExtractedDebut.model_validate(d) for d in cached_entry.get("debuts", [])]
             print(f"[Extractor {idx}/{len(posts)}] CACHE HIT ({len(cached_debuts)} #1s): {post_title}")
             for d in cached_debuts:
-                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser, clean_text, client=client)
+                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser, clean_text)
                 d.foc_date = sanitize_exact_foc_date(d.foc_date)
                 extracted_items.append((d, post_url, primary_cov, fallback_cov, gallery))
             continue
@@ -1188,15 +1159,18 @@ def main() -> None:
                 win_start=today,
                 win_end=win_end,
             )
-            print(
-                f"  -> Found {len(debuts)} #1 candidates ({len(parser.images)} cover images detected)"
-            )
+            cov_total = 0
             for d in debuts:
-                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser, clean_text, client=client)
+                primary_cov, fallback_cov, gallery = match_cover_gallery(d, parser, clean_text)
+                cov_total += len(gallery)
                 extracted_items.append((d, post_url, primary_cov, fallback_cov, gallery))
 
+            print(
+                f"  -> Found {len(debuts)} #1 candidates ({cov_total} cover & variant images resolved)"
+            )
+
             post_cache[post_url] = {
-                "schema": 34,
+                "schema": 35,
                 "sha256": content_hash,
                 "updated_at": today.isoformat(),
                 "debuts": [d.model_dump() for d in debuts],
@@ -1245,12 +1219,6 @@ def main() -> None:
         if recently_analyzed and prev:
             reused_count += 1
             existing_gallery = prev.get("cover_gallery") or []
-            if len(existing_gallery) <= 1 and len(gallery) <= 1:
-                ext_gal = fetch_external_cover_gallery(debut.title, debut.publisher, client=client)
-                if ext_gal:
-                    primary_cov = ext_gal[0]["url"]
-                    fallback_cov = ext_gal[0].get("fallback", primary_cov)
-                    existing_gallery = ext_gal
             all_comics[cid] = {
                 **prev,
                 "foc_date": debut.foc_date or sanitize_exact_foc_date(prev.get("foc_date", "")),
@@ -1400,7 +1368,7 @@ def main() -> None:
             "notes": notes_hu,
             "source": source_url,
             "source_url": source_url,
-            "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.2",
+            "sourceType": "ComicReleases Solicitations + Frontier Skilled Agent v3.3",
             "checked_at": today.isoformat(),
             "first_appearance": first_app,
             "actual_sales": prev.get("actual_sales", []) if prev else [],
@@ -1424,14 +1392,14 @@ def main() -> None:
         .strftime("%Y-%m-%dT%H:%M:%S%z"),
         "windowStart": today.isoformat(),
         "windowEnd": win_end.isoformat(),
-        "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.2",
+        "source": "ComicReleases.com Solicitations + Gemini Frontier Skilled Agent v3.3",
         "candidateCount": len(ranked_comics),
         "deepDivedCount": len(analyst_map),
         "reusedFromMemoryCount": reused_count,
         "postCacheHits": cache_hits,
         "errors": errors,
         "comics": ranked_comics,
-        "note": "PanelWatch v3.2 — Indexelt multi-cover & variáns borító galéria, exact FOC dátumok, ritkasági szint és piaci comp elemzések.",
+        "note": "PanelWatch v3.3 — 17-jegyű UPC/ISBN alapú fő- és variáns borító galéria (PRH & LoCG CDN), exact FOC dátumok és piaci elemzések.",
     }
 
     OUT.parent.mkdir(exist_ok=True)
