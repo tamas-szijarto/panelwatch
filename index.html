@@ -116,11 +116,11 @@
         if (st && c.status !== st) return false;
         if (conv === "deep" && c.verification_status !== "skilled_agent_analyzed") return false;
         if (conv === "hot" && (c.hype || 0) < 8 && (c.invest || 0) < 8) return false;
-        if (conv === "trending" && (c.hype_delta || 0) <= 0 && (c.invest_delta || 0) <= 0) return false;
-        if (q) {
+        if q) {
           const hay = [
             c.title, c.publisher, c.writer, c.artist, c.notes,
-            c.first_appearance, c.ratio, c.variant_tip, c.covers
+            c.first_appearance, c.ratio, c.variant_tip, c.covers,
+            ...(c.suggested_variants || [])
           ].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
@@ -149,46 +149,70 @@
         const skillsHtml = (item.skills_triggered || [])
           .map(s => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${s}</span>`)
           .join(" ");
+        const variantsHtml = (item.suggested_variants || [])
+          .map(v => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-200 border border-purple-500/35 font-medium">★ ${v}</span>`)
+          .join(" ");
+        const coverHtml = item.cover_image
+          ? `<a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="shrink-0 w-24 sm:w-28 aspect-[2/3] rounded-lg overflow-hidden border border-slate-700/80 bg-slate-950 block group">
+               <img src="${item.cover_image}" alt="${item.title}" loading="lazy"
+                    onerror="this.parentElement.style.display='none'"
+                    class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+             </a>`
+          : `<div class="shrink-0 w-24 sm:w-28 aspect-[2/3] rounded-lg border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950/30 p-2 flex flex-col justify-between text-left">
+               <span class="text-[9px] font-bold uppercase tracking-wider text-amber-400/90">${item.publisher}</span>
+               <span class="text-[11px] font-extrabold text-slate-200 leading-tight line-clamp-4">${item.title}</span>
+               <span class="text-[9px] text-slate-500">#1 DEBUT</span>
+             </div>`;
 
         card.className = "bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-4 hover:border-slate-700 transition";
         card.innerHTML = `
           <div class="space-y-3">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs text-slate-400">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-semibold text-amber-400">${item.publisher}</span>
-                  <span>•</span>
-                  <span>${item.date || "TBD"}</span>
-                  <span>•</span>
-                  <span>$${Number(item.price || 0).toFixed(2)}</span>
+            <div class="flex items-start gap-3.5">
+              ${coverHtml}
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-slate-400">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-semibold text-amber-400">${item.publisher}</span>
+                    <span>•</span>
+                    <span>${item.date || "TBD"}</span>
+                    <span>•</span>
+                    <span>$${Number(item.price || 0).toFixed(2)}</span>
+                  </div>
+                  ${isTrending ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-500/40">📈 TRENDING</span>` : ""}
                 </div>
-                ${isTrending ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-500/40">📈 TRENDING</span>` : ""}
-              </div>
 
-              <h2 class="text-lg font-bold text-white mt-1 leading-snug">
-                <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="hover:text-amber-300 transition">
-                  ${item.title}
-                </a>
-              </h2>
+                <h2 class="text-base sm:text-lg font-bold text-white mt-1 leading-snug">
+                  <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="hover:text-amber-300 transition">
+                    ${item.title}
+                  </a>
+                </h2>
 
-              <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
-                <span class="px-2.5 py-1 rounded-md text-xs font-bold border ${scoreBadgeColor(item.hype)}">
-                  Hype: ${item.hype}/10${deltaBadge(item.hype_delta)}
-                </span>
-                <span class="px-2.5 py-1 rounded-md text-xs font-bold border ${scoreBadgeColor(item.invest)}">
-                  Invest: ${item.invest}/10${deltaBadge(item.invest_delta)}
-                </span>
-                ${item.ratio ? `<span class="px-2 py-1 rounded-md text-xs bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span class="px-2 py-0.5 rounded-md text-xs font-bold border ${scoreBadgeColor(item.hype)}">
+                    Hype: ${item.hype}/10${deltaBadge(item.hype_delta)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md text-xs font-bold border ${scoreBadgeColor(item.invest)}">
+                    Invest: ${item.invest}/10${deltaBadge(item.invest_delta)}
+                  </span>
+                  ${item.ratio ? `<span class="px-2 py-0.5 rounded-md text-xs bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
+                </div>
               </div>
             </div>
 
             ${skillsHtml ? `<div class="flex flex-wrap gap-1">${skillsHtml}</div>` : ""}
 
+            ${variantsHtml ? `
+              <div class="bg-purple-950/20 border border-purple-500/25 rounded-lg p-2 space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-purple-300">Ajánlott variánsok / borítók</div>
+                <div class="flex flex-wrap gap-1">${variantsHtml}</div>
+              </div>
+            ` : ""}
+
             <div class="text-xs text-slate-300 space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
               <div><span class="text-slate-500">Író:</span> ${item.writer || "—"}</div>
               <div><span class="text-slate-500">Rajzoló:</span> ${item.artist || "—"}</div>
               ${item.covers ? `<div><span class="text-slate-500">Borítók:</span> ${item.covers}</div>` : ""}
-              ${item.variant_tip ? `<div class="text-purple-300/90 pt-0.5"><span class="text-slate-500">Variáns tipp:</span> ${item.variant_tip}</div>` : ""}
+              ${item.variant_tip ? `<div class="text-purple-300/90 pt-0.5"><span class="text-slate-500">Variáns elemzés:</span> ${item.variant_tip}</div>` : ""}
               ${item.first_appearance ? `<div class="text-amber-300/90 pt-0.5"><span class="text-slate-500">Key / 1st App:</span> ${item.first_appearance}</div>` : ""}
             </div>
 
