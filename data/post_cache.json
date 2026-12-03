@@ -101,7 +101,7 @@
     ]
   },
   "https://www.comicreleases.com/2026/11/dstlry-february-2027-solicitations/": {
-    "schema": 37,
+    "schema": 38,
     "sha256": "67a5eb00cc8f692fb52e29da1ee1884be87d9dd473f50e371b990b2e615eaa2e",
     "updated_at": "2026-12-03",
     "debuts": []
@@ -197,7 +197,7 @@
     ]
   },
   "https://www.comicreleases.com/2026/11/rebellion-february-2027-solicitations/": {
-    "schema": 37,
+    "schema": 38,
     "sha256": "5de981c5957a91de3c95559c6922e70729fbfca64681a9edc5b861616e828680",
     "updated_at": "2026-12-03",
     "debuts": []
@@ -262,13 +262,13 @@
     ]
   },
   "https://www.comicreleases.com/2026/11/fantagraphics-february-2027-solicitations/": {
-    "schema": 37,
+    "schema": 38,
     "sha256": "eb38cc1f44628d0b60b45c5223773440c933222d16744c5a06527f4b5826f575",
     "updated_at": "2026-12-03",
     "debuts": []
   },
   "https://www.comicreleases.com/2026/11/dynamite-february-2027-solicitations/": {
-    "schema": 37,
+    "schema": 38,
     "sha256": "803759fc8190e9d9bf293974ee39e3f33c56ec912c05c6e99642bf362d93a00c",
     "updated_at": "2026-12-03",
     "debuts": []
