@@ -335,6 +335,8 @@ def test_overloaded_model_is_disabled_for_the_rest_of_the_run(monkeypatch):
 
     monkeypatch.setattr(collect, "FRONTIER_MODELS", ["busy-model", "good-model"])
     monkeypatch.setattr(collect, "_DISABLED_MODELS", set())
+    monkeypatch.setattr(collect, "_MODEL_CALLS", {})
+    monkeypatch.setattr(collect, "_MODEL_LAST_CALL", {})
     monkeypatch.setattr(collect.time, "sleep", lambda s: None)
     d = ExtractedDebut(title="X #1", publisher="Image", release_date="2027-02-03", writer="a", artist="b", covers="c")
 
@@ -343,3 +345,125 @@ def test_overloaded_model_is_disabled_for_the_rest_of_the_run(monkeypatch):
     assert ai1 and ai2 and ev2.hype_score == 7
     # busy model tried 3x for the first issue only, then skipped
     assert calls == ["busy-model"] * 3 + ["good-model", "good-model"]
+
+
+def test_only_free_tier_models_and_thinking_levels(monkeypatch):
+    import collect
+
+    monkeypatch.setenv("GEMINI_ANALYST_MODEL", "gemini-4-carbon")  # paid tier -> rejected
+    chain = collect._free_tier_model_chain()
+    assert chain[0] == "gemini-4-hydrogen" and chain == list(collect.FREE_TIER_LIMITS)
+    assert "gemini-4-carbon" not in chain and "gemini-4-neon" not in chain
+    monkeypatch.setenv("GEMINI_ANALYST_MODEL", "gemini-3.8-flash")
+    assert collect._free_tier_model_chain()[0] == "gemini-3.8-flash"
+    assert set(collect._free_tier_model_chain()) <= set(collect.FREE_TIER_MODELS)
+
+    assert collect._thinking_level_for("gemini-4-hydrogen") == collect.ANALYST_THINKING_LEVEL
+    assert collect._thinking_level_for("gemini-3.5-flash-lite") == "low"
+    assert collect._thinking_level_for("gemini-3.8-flash") is None
+    cfg = collect._analyst_config("gemini-4-hydrogen", with_search=False)
+    assert cfg.tools is None and cfg.response_json_schema["title"] == "HypeEvaluation"
+    assert collect.USE_SEARCH_GROUNDING is False  # not available on the free tier
+
+
+def test_grounding_sources_only_from_metadata():
+    import collect
+    from types import SimpleNamespace as NS
+
+    resp = NS(candidates=[NS(grounding_metadata=NS(grounding_chunks=[
+        NS(web=NS(uri="https://bleedingcool.com/x", title="Bleeding Cool")),
+        NS(web=NS(uri="javascript:alert(1)", title="bad")),
+        NS(web=NS(uri="https://bleedingcool.com/x", title="dupe")),
+    ]))])
+    assert collect._grounding_sources(resp) == [{"uri": "https://bleedingcool.com/x", "title": "Bleeding Cool"}]
+    assert collect._grounding_sources(NS(candidates=None)) == []
+
+
+def test_quota_error_classification():
+    import collect
+
+    daily = ("429 RESOURCE_EXHAUSTED. Quota exceeded for metric: generate_content_free_tier_requests, limit: 20, "
+             "model: gemini-4-hydrogen, description: Generate content requests per day limit exceeded on Free Tier. "
+             "Please retry in 15h12m57.35s.")
+    minute = "429 RESOURCE_EXHAUSTED. requests per minute limit exceeded. Please retry in 31.2s."
+    assert collect._is_daily_quota_error(daily) and not collect._is_daily_quota_error(minute)
+    assert round(collect._retry_after_seconds(daily)) == 15 * 3600 + 12 * 60 + 57
+    assert collect._retry_after_seconds(minute) == 31.2
+    assert collect._retry_after_seconds("503 UNAVAILABLE") is None
+
+
+def test_daily_quota_disables_model_without_retries(monkeypatch):
+    import collect
+    from deterministic_extractor import ExtractedDebut
+
+    calls = []
+
+    class FakeModels:
+        def generate_content(self, model, contents, config):
+            calls.append(model)
+            if model == "gemini-4-hydrogen":
+                raise RuntimeError("429 RESOURCE_EXHAUSTED. Generate content requests per day limit exceeded on Free Tier.")
+
+            class R:
+                text = '{"hype_score": 5, "invest_score": 5, "confidence": "low", "first_appearance_verified": "-", "analyst_notes_hu": "-"}'
+                candidates = None
+            return R()
+
+    class FakeClient:
+        models = FakeModels()
+
+    monkeypatch.setattr(collect, "FRONTIER_MODELS", ["gemini-4-hydrogen", "gemini-3.5-flash-lite"])
+    monkeypatch.setattr(collect, "_DISABLED_MODELS", set())
+    monkeypatch.setattr(collect, "_MODEL_CALLS", {})
+    monkeypatch.setattr(collect, "_MODEL_LAST_CALL", {})
+    monkeypatch.setattr(collect.time, "sleep", lambda s: None)
+    d = ExtractedDebut(title="X #1", publisher="Image", release_date="2027-02-03", writer="a", artist="b", covers="c")
+    ev, used = collect.evaluate_debut_with_frontier(FakeClient(), d)
+    assert used and ev._model == "gemini-3.5-flash-lite"
+    assert calls == ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]  # no retries on a daily quota
+
+
+def test_free_tier_pacing_and_run_budget(monkeypatch):
+    import collect
+
+    clock = {"t": 1000.0}
+    sleeps = []
+    monkeypatch.setattr(collect.time, "monotonic", lambda: clock["t"])
+    monkeypatch.setattr(collect.time, "sleep", lambda s: (sleeps.append(round(s, 1)), clock.__setitem__("t", clock["t"] + s)))
+    monkeypatch.setattr(collect, "_DISABLED_MODELS", set())
+    monkeypatch.setattr(collect, "_MODEL_CALLS", {})
+    monkeypatch.setattr(collect, "_MODEL_LAST_CALL", {})
+
+    # gemini-4-hydrogen: 5 RPM -> >= 12.5 s between calls; 20 RPD * 0.75 -> 15 calls per run
+    results = [collect._pace_and_count("gemini-4-hydrogen") for _ in range(16)]
+    assert results == [True] * 15 + [False]
+    assert sleeps[0] == 12.5 and len(sleeps) == 14
+    assert "gemini-4-hydrogen" in collect._DISABLED_MODELS
+    # flash-lite: 15 RPM -> 4.5 s gap
+    sleeps.clear()
+    collect._pace_and_count("gemini-3.5-flash-lite")
+    collect._pace_and_count("gemini-3.5-flash-lite")
+    assert sleeps == [4.5]
+
+
+def test_upgrade_reanalysis_uses_only_the_preferred_model(monkeypatch):
+    import collect
+    from deterministic_extractor import ExtractedDebut
+
+    calls = []
+
+    class FakeModels:
+        def generate_content(self, model, contents, config):
+            calls.append(model)
+            raise RuntimeError("429 RESOURCE_EXHAUSTED. requests per day limit exceeded on Free Tier.")
+
+    class FakeClient:
+        models = FakeModels()
+
+    monkeypatch.setattr(collect, "FRONTIER_MODELS", ["gemini-4-hydrogen", "gemini-3.5-flash-lite"])
+    monkeypatch.setattr(collect, "_DISABLED_MODELS", set())
+    monkeypatch.setattr(collect, "_MODEL_CALLS", {})
+    monkeypatch.setattr(collect, "_MODEL_LAST_CALL", {})
+    d = ExtractedDebut(title="X #1", publisher="Image", release_date="2027-02-03", writer="a", artist="b", covers="c")
+    _, used = collect.evaluate_debut_with_frontier(FakeClient(), d, only_preferred=True)
+    assert not used and calls == ["gemini-4-hydrogen"]  # no wasted Flash-Lite re-run

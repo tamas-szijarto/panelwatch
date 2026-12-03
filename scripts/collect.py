@@ -33,7 +33,7 @@ from urllib.parse import quote, urljoin
 
 from google import genai
 from google.genai import types
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PrivateAttr
 
 from foc_sources import fetch_lunar_foc_index, fetch_prh_foc_index, series_key
 from deterministic_extractor import (
@@ -58,19 +58,93 @@ HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 }
 
-FRONTIER_MODELS = [
-    os.getenv("GEMINI_ANALYST_MODEL", "gemini-4-hydrogen"),
-    "gemini-3-flash-preview",
-    "gemini-2.5-pro",
-    "gemini-2.5-flash",
-]
+# Model choice per Google AI Studio docs ("Choosing a model", Dec 2026):
+# - gemini-4-hydrogen: default general-purpose model, free + paid tier, fewest fabricated
+#   claims (flags missing context instead of guessing) -> best fit for market analysis.
+# - gemini-3.8-flash / gemini-3.6-flash: stable previous-generation Flash models on separate
+#   capacity, used when Hydrogen is overloaded (503).
+# - gemini-3.5-flash-lite: fastest/cheapest last resort for structured JSON.
+# gemini-2.5-pro / gemini-2.5-flash are deprecated (auto-routed), gemini-3-flash-preview is a preview.
+# Only FREE-TIER models are used (Pricing page: "Free of charge" on the free tier);
+# gemini-4-neon / gemini-4-carbon require the paid tier and are rejected.
+# Free-tier limits per project (AI Studio rate-limit page, Dec 2026): (requests/min, requests/day).
+FREE_TIER_LIMITS: dict[str, tuple[int, int]] = {
+    "gemini-4-hydrogen": (5, 20),
+    "gemini-3.8-flash": (5, 20),
+    "gemini-3.6-flash": (5, 20),
+    "gemini-3.5-flash-lite": (15, 500),
+    "gemini-3.1-flash-lite": (15, 500),
+}
+FREE_TIER_MODELS = tuple(FREE_TIER_LIMITS)
+# Requests per model per run, leaving headroom of the daily quota for manual re-runs.
+RUN_SHARE_OF_DAILY_QUOTA = float(os.getenv("PANELWATCH_DAILY_QUOTA_SHARE", "0.75"))
+
+
+def _free_tier_model_chain() -> list[str]:
+    preferred = os.getenv("GEMINI_ANALYST_MODEL", FREE_TIER_MODELS[0]).strip()
+    if preferred not in FREE_TIER_MODELS:
+        print(f"[Info] GEMINI_ANALYST_MODEL={preferred!r} is not a free-tier model; using {FREE_TIER_MODELS[0]}.")
+        preferred = FREE_TIER_MODELS[0]
+    return list(dict.fromkeys([preferred, *FREE_TIER_MODELS]))
+
+
+FRONTIER_MODELS = _free_tier_model_chain()
+# Thinking level per model family: the lowest level that suits structured judgement.
+# Docs: xhigh can overthink JSON extraction; 'minimal' is Flash-Lite only.
+ANALYST_THINKING_LEVEL = os.getenv("GEMINI_ANALYST_THINKING", "medium")
+# Grounding with Google Search gives the analyst real, current buzz, but it is "Not available"
+# on the free tier (paid tier: 5,000 free queries/month, then billed). Off by default.
+USE_SEARCH_GROUNDING = os.getenv("PANELWATCH_SEARCH_GROUNDING", "0") == "1"
+
+
+def _thinking_level_for(model_name: str) -> Optional[str]:
+    if model_name.startswith("gemini-4-"):
+        return ANALYST_THINKING_LEVEL
+    if model_name == "gemini-3.5-flash-lite":  # thinking levels documented for 3.5 Flash-Lite only
+        return "low"
+    return None  # older Flash models: keep their default thinking behaviour
+
+
+def _analyst_config(model_name: str, with_search: bool) -> types.GenerateContentConfig:
+    kwargs: dict[str, Any] = {
+        "response_mime_type": "application/json",
+        "response_json_schema": HypeEvaluation.model_json_schema(),
+        "temperature": 0.2,
+    }
+    level = _thinking_level_for(model_name)
+    if level:
+        kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=level)
+    if with_search:
+        kwargs["tools"] = [types.Tool(google_search=types.GoogleSearch())]
+    return types.GenerateContentConfig(**kwargs)
+
+
+def _grounding_sources(resp: Any, limit: int = 4) -> list[dict[str, str]]:
+    """Web sources the model actually used (from grounding metadata), never model-written URLs."""
+    out: list[dict[str, str]] = []
+    try:
+        for cand in resp.candidates or []:
+            meta = getattr(cand, "grounding_metadata", None)
+            for chunk in (getattr(meta, "grounding_chunks", None) or []):
+                web = getattr(chunk, "web", None)
+                uri = getattr(web, "uri", "") or ""
+                if uri.startswith("https://") and all(o["uri"] != uri for o in out):
+                    out.append({"uri": uri, "title": (getattr(web, "title", "") or "")[:80]})
+                if len(out) >= limit:
+                    return out
+    except Exception:
+        pass
+    return out
 
 LATEST_MONTHS = int(os.getenv("PANELWATCH_LATEST_MONTHS", "2"))
 # Bump whenever extraction rules change, so cached post results are re-parsed.
 EXTRACTOR_SCHEMA = 42
 MAX_LATEST_POSTS = int(os.getenv("PANELWATCH_MAX_POSTS", "30"))
 DEEP_DIVE_THRESHOLD = int(os.getenv("PANELWATCH_DEEP_DIVE_THRESHOLD", "6"))
+# Free tier: gemini-4-hydrogen allows only ~20 requests/day per project, so the most
+# promising issues are analyzed first and the rest fall back to lighter free models.
 MAX_DEEP_DIVE_CANDIDATES = int(os.getenv("PANELWATCH_MAX_DEEP_DIVES", "24"))
+
 USE_LUNAR_FOC = os.getenv("PANELWATCH_LUNAR_FOC", "1") != "0"
 USE_PRH_FOC = os.getenv("PANELWATCH_PRH_FOC", "1") != "0"
 FOC_WARN_DAYS = int(os.getenv("PANELWATCH_FOC_WARN_DAYS", "7"))
@@ -136,6 +210,9 @@ class HypeEvaluation(BaseModel):
     analyst_notes_hu: str = Field(
         description="Concise 2-3 sentence Hungarian market & creative analysis"
     )
+    # Run metadata, not part of the model's response schema.
+    _model: str = PrivateAttr(default="")
+    _sources: list = PrivateAttr(default_factory=list)
 
 
 def fetch_url(url: str, timeout: int = 25) -> str:
@@ -384,6 +461,27 @@ def _heuristic_evaluation(debut: ExtractedDebut) -> HypeEvaluation:
 # Circuit breaker: a model that is overloaded (503/429 after all retries) or unknown is not
 # retried for every remaining issue in the same run, which previously cost ~14 s per issue.
 _DISABLED_MODELS: set[str] = set()
+_MODEL_CALLS: dict[str, int] = {}
+_MODEL_LAST_CALL: dict[str, float] = {}
+
+
+def _pace_and_count(model_name: str) -> bool:
+    """
+    Enforces the free-tier limits per model: waits so requests stay under RPM, and returns
+    False (model skipped) once this run's share of the daily quota is used.
+    """
+    rpm, rpd = FREE_TIER_LIMITS.get(model_name, (5, 20))
+    budget = max(1, int(rpd * RUN_SHARE_OF_DAILY_QUOTA))
+    if _MODEL_CALLS.get(model_name, 0) >= budget:
+        _disable_model(model_name, f"run budget {budget}/{rpd} daily requests used")
+        return False
+    min_gap = 60.0 / rpm + 0.5
+    wait = _MODEL_LAST_CALL.get(model_name, 0.0) + min_gap - time.monotonic()
+    if wait > 0:
+        time.sleep(wait)
+    _MODEL_LAST_CALL[model_name] = time.monotonic()
+    _MODEL_CALLS[model_name] = _MODEL_CALLS.get(model_name, 0) + 1
+    return True
 
 
 def _disable_model(model_name: str, reason: str) -> None:
@@ -392,8 +490,24 @@ def _disable_model(model_name: str, reason: str) -> None:
         print(f"  [Model Circuit] {model_name} disabled for the rest of this run ({reason}).")
 
 
+_RETRY_IN_RE = re.compile(r"retry in (?:(\d+)h)?(?:(\d+)m)?(\d+(?:\.\d+)?)s", re.IGNORECASE)
+
+
+def _is_daily_quota_error(err: str) -> bool:
+    low = err.lower()
+    return "429" in err and ("per day" in low or "perday" in low or "requests_per_day" in low)
+
+
+def _retry_after_seconds(err: str) -> Optional[float]:
+    m = _RETRY_IN_RE.search(err)
+    if not m:
+        return None
+    h, mi, sec = m.group(1), m.group(2), m.group(3)
+    return int(h or 0) * 3600 + int(mi or 0) * 60 + float(sec)
+
+
 def evaluate_debut_with_frontier(
-    client: Optional[genai.Client], debut: ExtractedDebut
+    client: Optional[genai.Client], debut: ExtractedDebut, only_preferred: bool = False
 ) -> tuple[HypeEvaluation, bool]:
     """
     Evaluates a #1 candidate with Gemini frontier/fallback models using retry backoff,
@@ -431,37 +545,67 @@ Return a JSON object matching the schema with:
 - skills_triggered (list of skills applied, e.g. KeyIssueForensics, CreatorPedigree, VariantArbitrage)
 - first_appearance_verified (Hungarian summary of key/1st appearance status)
 - analyst_notes_hu (2-3 concise Hungarian sentences for collectors; note that human verification before purchase is recommended)
+
+If a Google Search tool is available, look up current buzz for this exact #1 (e.g. Bleeding Cool,
+ComicBook.com, ComicsBeat, GoCollect, Reddit r/comicbookcollecting, publisher announcements,
+media/adaptation news, creator track record). Base hype_score on evidence you actually find.
+If you find little or nothing, say so in analyst_notes_hu and use confidence 'low'. Never invent
+sales figures, print runs or sources.
 """
 
-    available = [m for m in dict.fromkeys(FRONTIER_MODELS) if m not in _DISABLED_MODELS]
+    chain = FRONTIER_MODELS[:1] if only_preferred else FRONTIER_MODELS
+    available = [m for m in dict.fromkeys(chain) if m not in _DISABLED_MODELS]
     if not available:
         return _heuristic_evaluation(debut), False
 
     for model_name in available:
         delays = (4, 10, 0)
-        for attempt_idx, wait_s in enumerate(delays, start=1):
+        with_search = USE_SEARCH_GROUNDING
+        attempt_idx = 0
+        while attempt_idx < len(delays):
+            wait_s = delays[attempt_idx]
+            attempt_idx += 1
+            if not _pace_and_count(model_name):
+                break
             try:
                 resp = client.models.generate_content(
                     model=model_name,
                     contents=prompt,
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json",
-                        response_schema=HypeEvaluation,
-                        temperature=0.2,
-                    ),
+                    config=_analyst_config(model_name, with_search),
                 )
                 if resp and resp.text:
                     parsed = HypeEvaluation.model_validate_json(resp.text)
-                    print(f"  [Analyst] {debut.title} -> {model_name} (hype {parsed.hype_score}, invest {parsed.invest_score})")
+                    parsed._model = model_name
+                    parsed._sources = _grounding_sources(resp)
+                    print(
+                        f"  [Analyst] {debut.title} -> {model_name} (hype {parsed.hype_score}, "
+                        f"invest {parsed.invest_score}, {len(parsed._sources)} web sources)"
+                    )
                     return parsed, True
                 print(f"  [Model Fallback] {model_name} returned an empty response, trying next...")
                 break
             except Exception as exc:
                 err_str = str(exc)
+                if _is_daily_quota_error(err_str):
+                    # Free-tier requests-per-day quota (e.g. 20/day on gemini-4-hydrogen): retrying is pointless.
+                    print(f"  [Model Fallback] {model_name}: daily free-tier quota exhausted, trying next...")
+                    _disable_model(model_name, "daily free-tier quota")
+                    break
                 is_transient = any(tok in err_str for tok in ("503", "429", "UNAVAILABLE", "overloaded"))
+                retry_s = _retry_after_seconds(err_str)
+                if is_transient and retry_s is not None and retry_s <= 65 and attempt_idx < len(delays):
+                    print(f"  [Rate limit {model_name}] per-minute quota, waiting {retry_s:.0f}s...")
+                    time.sleep(retry_s + 1)
+                    continue
                 if is_transient and attempt_idx < len(delays):
                     print(f"  [Busy {model_name}] Attempt {attempt_idx}/{len(delays)} retry in {wait_s}s...")
                     time.sleep(wait_s)
+                    continue
+                if not is_transient and with_search:
+                    # Some models/tiers reject Search grounding (+ structured output): retry without it.
+                    print(f"  [Model] {model_name} rejected Search grounding ({err_str[:60]}), retrying without it...")
+                    with_search = False
+                    attempt_idx = 0
                     continue
                 print(f"  [Model Fallback] {model_name} failed ({err_str[:90]}), trying next...")
                 _disable_model(model_name, "overloaded" if is_transient else "error")
@@ -483,6 +627,7 @@ def _post_json(url: str, payload: dict[str, Any]) -> None:
         resp.read()
 
 
+RATIO_N_ALL_RE = re.compile(r"1\s*:\s*\d{2,4}")
 _RATIO_N_RE = re.compile(r"\b1\s*:\s*(\d{2,4})\b")
 _NAME_STOPWORDS = {
     "cover", "cvr", "var", "variant", "card", "stock", "virgin", "foil", "inc", "incentive",
@@ -825,6 +970,14 @@ def main() -> None:
     analyst_map: dict[str, HypeEvaluation] = {}
     ai_calls = 0
 
+    # Spend the scarce free-tier AI quota on the most promising issues first.
+    def _priority(item: tuple) -> tuple:
+        d = item[0]
+        base = _heuristic_evaluation(d)
+        return (base.hype_score + base.invest_score, len(RATIO_N_ALL_RE.findall(d.ratio or "")))
+
+    extracted_items.sort(key=_priority, reverse=True)
+
     for debut, post_url, primary_cov, fallback_cov, gallery in extracted_items:
         # Distributor data wins over the solicitation text (dates shift after solicitation).
         lunar_hit = lunar_index.get(series_key(debut.title) or "")
@@ -873,15 +1026,21 @@ def main() -> None:
         prev_facts_changed = prev_analyzed and (
             (prev.get("ratio") or "") != (debut.ratio or "")
         )
+        # Results from a fallback model (e.g. Flash-Lite on a day Hydrogen was out of quota)
+        # are upgraded by the preferred model on a later run while it has quota left.
+        prev_by_fallback = prev_analyzed and (prev.get("analyst_model") or "") != FRONTIER_MODELS[0]
+        preferred_available = FRONTIER_MODELS[0] not in _DISABLED_MODELS
         should_call_ai = (
             client is not None
             and ai_calls < MAX_DEEP_DIVE_CANDIDATES
-            and (not prev_analyzed or prev_facts_changed)
+            and (not prev_analyzed or prev_facts_changed or (prev_by_fallback and preferred_available))
         )
 
         used_ai = False
         if should_call_ai:
-            ev, used_ai = evaluate_debut_with_frontier(client, debut)
+            # An upgrade of a fallback-model result only makes sense with the preferred model.
+            upgrade_only = prev_by_fallback and not prev_facts_changed
+            ev, used_ai = evaluate_debut_with_frontier(client, debut, only_preferred=upgrade_only)
             if used_ai:
                 ai_calls += 1
                 analyst_map[cid] = ev
@@ -962,6 +1121,8 @@ def main() -> None:
             "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
             "checked_at": today.isoformat(),
             "first_appearance": ev.first_appearance_verified,
+            "analyst_model": ev._model or (prev.get("analyst_model", "") if prev and analyzed and not used_ai else ""),
+            "buzz_sources": ev._sources or (prev.get("buzz_sources", []) if prev and analyzed and not used_ai else []),
             "actual_sales": [],
             "reviewRequired": True,
             "demo": False,

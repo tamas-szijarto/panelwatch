@@ -6,8 +6,8 @@ Magyar nyelvű, több-ügynökös (Multi-Agent) `#1` képregény-megjelenés és
 
 1. **Stateful Memory:** Betölti az előző `data/releases.json` állapotot, kiszámolja a heti `hype_delta` és `invest_delta` változásokat, és elkerüli a már frissen elemzett füzetek felesleges újrafuttatását.
 2. **Latest-Only Solicitation Scout (`comicreleases.com/category/solicitations/`):** Nincs fix hónap: minden futáskor az RSS-ből és a kategóriaoldalakról kiderítve a legfrissebb solicitation hónapot, és csak a legutóbbi `PANELWATCH_LATEST_MONTHS` (alap: 2) hónap kiadói posztjait ellenőrzi. A megjelenési ablak is ehhez igazodik. Borítóképek (`cover_image`) kinyerésével.
-3. **Dual Flash-Lite Triage (`gemini-3.5-flash-lite` + `gemini-3.1-flash-lite`):** Gyors additív pontozással előszűri az összes `#1` jelöltet.
-4. **Frontier Skilled Market & Key Analyst (`gemini-4-hydrogen` / `gemini-3-flash`):**
+3. **Determinisztikus előszűrés:** a `#1` jelölteket szabályalapú parser nyeri ki (AI-hívás nélkül), az AI-keretet a legígéretesebb füzetekre költi először.
+4. **Skilled Market & Key Analyst – csak ingyenes (free tier) Gemini modellek:** `gemini-4-hydrogen` (5 RPM / 20 RPD) → `gemini-3.8-flash` (5/20) → `gemini-3.6-flash` (5/20) → `gemini-3.5-flash-lite` (15/500) → `gemini-3.1-flash-lite` (15/500). A script modellenként tartja az RPM-et, futásonként a napi keret 75%-át használja, a napi kvóta (429) vagy túlterhelés (503) esetén azonnal a következő modellre vált. Fizetős modellt (Neon, Carbon) nem használ. Ha egy füzetet tartalék modell elemzett, egy későbbi futás a Hydrogennel újraelemzi. A Google Search grounding ingyenes szinten nem érhető el, ezért alapból ki van kapcsolva (`PANELWATCH_SEARCH_GROUNDING=1` fizetős szinten).
    - **KeyIssueForensics:** Rejtett első megjelenések és kiadói kulcsszavak azonosítása.
    - **CreatorPedigree:** Írói és rajzolói múlt értékelése (különös tekintettel az alacsonyabb példányszámú indie `#1` indításokra).
    - **VariantArbitrage:** Incentive variánsok (`1:25`, `1:50`, `1:100`) és kiemelt borítóművészek rangsorolása (`suggested_variants`).
@@ -24,7 +24,7 @@ Magyar nyelvű, több-ügynökös (Multi-Agent) `#1` képregény-megjelenés és
 ## Fejlesztés
 
 ```bash
-pip install -r requirements.txt pytest
+pip install -r requirements.txt pytest   # Python >= 3.11 (google-genai 3.x)
 python -m pytest -q tests          # egységtesztek
 GEMINI_API_KEY=... python scripts/collect.py   # kulcs nélkül heurisztikus fallback fut
 ```
