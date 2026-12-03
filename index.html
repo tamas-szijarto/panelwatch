@@ -315,30 +315,28 @@
       box.classList.remove("hidden");
       box.innerHTML = `<div class="font-bold mb-1">⏰ Közeli FOC (≤ ${focWarnDays} nap) – ${soon.length} füzet, rendeld meg előtte:</div>
         <ul class="list-disc pl-5 space-y-0.5">${soon.map(({ c, d }) =>
-          `<li><button type="button" data-open-id="${c.id}" title="Részletek, borítók és variánsok"
+          `<li><button type="button" data-open-id="${c.id}" title="Szűrés erre a füzetre (cím, kiadó, hónap)"
               class="text-left underline decoration-rose-400/50 underline-offset-2 hover:text-white hover:decoration-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 rounded">
               <strong>${c.title}</strong> <span class="text-rose-200/70">(${c.publisher})</span> – FOC ${c.foc_date}${c.foc_estimated ? " (becsült)" : ""}, ${d === 0 ? "MA" : `még ${d} nap`}</button></li>`).join("")}</ul>`;
     }
 
-    // Opens an issue from the Top 3 / FOC banners: cover lightbox (scores, variants, notes,
-    // source) when covers exist, otherwise scrolls to and highlights its card.
+    // Top 3 / near-FOC banner click: applies the matching filters (title search, publisher,
+    // release month) so the list shows that issue, then scrolls to and highlights its card.
     function openDetails(id) {
-      const item = baseComics.map(c => ({ ...c, ...sanitizeData(userOverrides[c.id] || {}) })).find(c => c.id === id);
+      const item = baseComics.find(c => c.id === id);
       if (!item) return;
-      if (getItemGallery(item).length > 0) {
-        openLightbox(item, 0);
-        return;
-      }
-      let el = document.getElementById(`card-${id}`);
-      if (!el) {
-        // The card may be hidden by the current filters: clear them and re-render.
-        selectedMonth = "";
-        ["filter-search", "filter-publisher", "filter-conviction"].forEach(f => { document.getElementById(f).value = ""; });
-        if (filterStarredOnly) document.getElementById("toggle-starred").click();
-        if (filterSubscribedOnly) document.getElementById("toggle-subscribed").click();
-        render();
-        el = document.getElementById(`card-${id}`);
-      }
+      const month = (item.date || "").slice(0, 7);
+      selectedMonth = month.length === 7 ? month : "";
+      document.getElementById("filter-search").value = plain(item.title);
+      const pubSel = document.getElementById("filter-publisher");
+      pubSel.value = item.publisher || "";
+      if (pubSel.value !== (item.publisher || "")) pubSel.value = "";
+      document.getElementById("filter-conviction").value = "";
+      if (filterStarredOnly) document.getElementById("toggle-starred").click();
+      if (filterSubscribedOnly) document.getElementById("toggle-subscribed").click();
+      render();
+      showToast(`Szűrő: ${plain(item.title)} • ${plain(item.publisher)} • ${selectedMonth || "minden hónap"}`);
+      const el = document.getElementById(`card-${id}`);
       if (!el) return;
       el.scrollIntoView({ behavior: "smooth", block: "center" });
       el.classList.add("ring-2", "ring-amber-400");
@@ -479,7 +477,7 @@
           const el = document.createElement("button");
           el.type = "button";
           el.dataset.openId = item.id;
-          el.title = "Részletek, borítók és variánsok";
+          el.title = "Szűrés erre a füzetre (cím, kiadó, hónap)";
           el.className = "w-full text-left cursor-pointer bg-gradient-to-br from-slate-900 to-amber-950/20 border border-amber-500/30 rounded-xl p-3 flex items-center gap-3 hover:border-amber-400 hover:from-slate-800 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400";
           el.innerHTML = `
             <span class="shrink-0 w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-extrabold text-xs flex items-center justify-center">#${idx + 1}</span>
