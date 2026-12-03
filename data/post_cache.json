@@ -1,6 +1,6 @@
 {
   "https://www.comicreleases.com/2026/11/boom-february-2027-solicitations/": {
-    "schema": 35,
+    "schema": 36,
     "sha256": "5bac65f311e6e06ab5b3bd163d2da4fdf18c6db352f7e5f8487c27da63f5e0a7",
     "updated_at": "2026-12-03",
     "debuts": [
@@ -16,12 +16,15 @@
         "upc_codes": [
           "84428401392501011"
         ],
+        "variant_upc_pairs": [],
         "suggested_variants": [
-          "Cover B (Dressed)",
-          "Cover C (Andrade)",
-          "Cover D (Design)",
+          "Dressed",
+          "Andrade",
+          "Design",
           "Glow in the Dark",
-          "Full Art"
+          "Full Art",
+          "Wells",
+          "Horvath"
         ],
         "cover_image": "",
         "cover_images": [],
@@ -29,7 +32,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
-        "blurb_summary": "Max is placed with the seemingly perfect Carver family, only to discover a bloody secret behind their charming exterior."
+        "blurb_summary": "Max joins a foster family called the Carvers, only to discover a bloody and murderous secret behind their charming exterior."
       },
       {
         "title": "The O.Z. #1",
@@ -43,10 +46,14 @@
         "upc_codes": [
           "84428401389501011"
         ],
+        "variant_upc_pairs": [],
         "suggested_variants": [
-          "Cover B (Dressed, Mooneyham)",
-          "Cover C (Full Art, House)",
-          "Cover D (Full Art, Frison)"
+          "Cover B (Chris Mooneyham)",
+          "Dressed",
+          "Mooneyham",
+          "Full Art",
+          "House",
+          "Frison"
         ],
         "cover_image": "",
         "cover_images": [],
@@ -54,31 +61,32 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
-        "blurb_summary": "An Iraq war veteran and granddaughter of Dorothy Gale is stranded in a war-torn magical land of Oz following a tornado."
+        "blurb_summary": "An Iraq war veteran and granddaughter of Dorothy Gale is stranded by a tornado in a war-torn magical land of Oz."
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/boom-january-2027-solicitations/": {
-    "schema": 35,
+    "schema": 36,
     "sha256": "5fa145bad85427a47b79e110ae24d4a6f436f613579cc14007cadfb6322354ba",
     "updated_at": "2026-12-03",
     "debuts": [
       {
         "title": "Hellraiser: Hellbound Hearts #1",
-        "publisher": "BOOM!",
+        "publisher": "Boom!",
         "release_date": "2027-01-06",
         "foc_date": "",
         "price": 4.99,
         "writer": "Mike Costa",
         "artist": "Jan Bazaldua",
-        "covers": "Jim Cheung, Jan Bazaldua, Wayshak, Monk, Ito",
+        "covers": "Jim Cheung",
         "upc_codes": [
           "84428401393201011"
         ],
+        "variant_upc_pairs": [],
         "suggested_variants": [
-          "Cover B (Jan Bazaldua)",
+          "Cover B (Bazaldua)",
           "Cover C (Wayshak)",
-          "Cover D (Jim Cheung)",
+          "Cover D (Cheung)",
           "Cover E (Monk)",
           "Cover F (Ito)"
         ],
@@ -88,7 +96,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
-        "blurb_summary": "Horror guru Mike Costa and artist Jan Bazaldua kick off a new ongoing Hellraiser series exploring new realms of sensation and a desperate group of friends trying to keep the Puzzle Box from ever being opened again."
+        "blurb_summary": "Horror guru Mike Costa and artist Jan Bazaldua kick off a new ongoing series in Clive Barker’s gripping Hellraiser mythos where a group of friends tries to keep the Puzzle Box from being opened again."
       }
     ]
   }
