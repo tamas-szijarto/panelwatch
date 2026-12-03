@@ -126,7 +126,8 @@
           <option value="">Minden AI jelölt</option>
           <option value="deep">Csak Deep-Dive elemzettek</option>
           <option value="hot">Top Picks (Hype/Invest ≥ 8)</option>
-          <option value="foc">Van pontos FOC dátum</option>
+          <option value="foc">Pontos (kiadói) FOC dátum</option>
+            <option value="focsoon">Közeli FOC</option>
           <option value="trending">Trending (+Δ emelkedő)</option>
         </select>
 
@@ -155,6 +156,7 @@
       </section>
 
       <!-- Notice / Toast -->
+      <div id="foc-box" role="alert" class="hidden p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-sm"></div>
       <div id="alert-box" class="hidden p-4 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-200 text-sm"></div>
       <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-2xl"></div>
 
@@ -276,17 +278,44 @@
       return `<span class="ml-1 text-[10px] font-bold text-rose-400">${delta}</span>`;
     }
 
-    function exactFocBadge(focDate) {
-      if (!focDate) return "";
+    let focWarnDays = 7;
+
+    // Days until FOC computed live in the browser, because data is refreshed weekly
+    // but a cut-off can pass mid-week.
+    function focDaysLeft(item) {
+      if (!item.foc_date) return null;
       const todayStr = new Date().toISOString().slice(0, 10);
-      const diffDays = Math.round((new Date(focDate) - new Date(todayStr)) / 86400000);
-      if (diffDays < 0) {
-        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">FOC: ${focDate} (lejárt)</span>`;
+      return Math.round((new Date(item.foc_date) - new Date(todayStr)) / 86400000);
+    }
+
+    function exactFocBadge(item) {
+      const days = focDaysLeft(item);
+      if (days === null) return "";
+      const est = item.foc_estimated ? " (becsült)" : "";
+      const tip = item.foc_estimated
+        ? "Becsült FOC: a megjelenés előtti ~4. hét hétfője. Ellenőrizd a boltodnál."
+        : "A kiadó által közölt FOC (Final Order Cutoff).";
+      if (days < 0) {
+        return `<span title="${tip}" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">FOC lejárt: ${item.foc_date}${est}</span>`;
       }
-      if (diffDays <= 7) {
-        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">⏰ FOC: ${focDate} (${diffDays} nap!)</span>`;
+      if (days <= focWarnDays) {
+        const label = days === 0 ? "MA!" : `${days} nap!`;
+        return `<span title="${tip}" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">⏰ FOC: ${item.foc_date}${est} (${label})</span>`;
       }
-      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">📅 FOC: ${focDate}</span>`;
+      return `<span title="${tip}" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">📅 FOC: ${item.foc_date}${est}</span>`;
+    }
+
+    function renderFocBanner(items) {
+      const box = document.getElementById("foc-box");
+      const soon = items
+        .map(c => ({ c, d: focDaysLeft(c) }))
+        .filter(x => x.d !== null && x.d >= 0 && x.d <= focWarnDays)
+        .sort((a, b) => a.d - b.d);
+      if (!soon.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="font-bold mb-1">⏰ Közeli FOC (≤ ${focWarnDays} nap) – ${soon.length} füzet, rendeld meg előtte:</div>
+        <ul class="list-disc pl-5 space-y-0.5">${soon.map(({ c, d }) =>
+          `<li>${c.title} <span class="text-rose-200/70">(${c.publisher})</span> – FOC ${c.foc_date}${c.foc_estimated ? " (becsült)" : ""}, ${d === 0 ? "MA" : `még ${d} nap`}</li>`).join("")}</ul>`;
     }
 
     function getItemGallery(item) {
@@ -337,11 +366,11 @@
         const slide = gallery[idx] || gallery[0];
         const lbImg = document.getElementById("lb-img");
         lbImg.onerror = () => {
-          if (slide.fallback && lbImg.src !== slide.fallback) lbImg.src = slide.fallback;
+          if (slide.fallback && lbImg.src !== plain(slide.fallback)) lbImg.src = plain(slide.fallback);
         };
-        lbImg.src = slide.url;
+        lbImg.src = plain(slide.url);
         const recPrefix = slide.is_recommended ? "★ AJÁNLOTT VARIÁNS • " : "";
-        document.getElementById("lb-active-label").textContent = `${recPrefix}${slide.label || `Borító #${idx + 1}`} (${idx + 1}/${gallery.length})`;
+        document.getElementById("lb-active-label").textContent = `${recPrefix}${plain(slide.label) || `Borító #${idx + 1}`} (${idx + 1}/${gallery.length})`;
         document.querySelectorAll(".lb-thumb-btn").forEach((b, bIdx) => {
           const isRec = gallery[bIdx]?.is_recommended;
           b.className = bIdx === idx
@@ -356,7 +385,7 @@
         gallery.forEach((g, idx) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.title = (g.is_recommended ? "★ Ajánlott: " : "") + (g.label || `Borító #${idx + 1}`);
+          btn.title = (g.is_recommended ? "★ Ajánlott: " : "") + (plain(g.label) || `Borító #${idx + 1}`);
           btn.innerHTML = `
             <img src="${g.url}" referrerpolicy="no-referrer" data-fallback="${g.fallback || ''}" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}" class="w-full h-full object-cover" />
             ${g.is_recommended ? `<span class="absolute top-0 right-0 px-1 text-[8px] font-black bg-amber-400 text-slate-950 leading-tight">★</span>` : ""}
@@ -366,19 +395,19 @@
         });
       }
 
-      document.getElementById("lb-meta").textContent = `${item.publisher} • ${item.date || "TBD"} • $${Number(item.price || 0).toFixed(2)}`;
-      document.getElementById("lb-title").textContent = item.title;
+      document.getElementById("lb-meta").textContent = `${plain(item.publisher)} • ${item.date || "TBD"} • $${Number(item.price || 0).toFixed(2)}`;
+      document.getElementById("lb-title").textContent = plain(item.title);
       document.getElementById("lb-scores").innerHTML = `
         <span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.hype)}">Hype: ${item.hype}/10</span>
         <span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.invest)}">Invest: ${item.invest}/10</span>
         ${item.scarcity_tier ? `<span class="px-2 py-0.5 rounded-lg text-xs bg-slate-800 text-slate-300 border border-slate-700">${item.scarcity_tier}</span>` : ""}
-        ${exactFocBadge(item.foc_date)}
+        ${exactFocBadge(item)}
       `;
       document.getElementById("lb-variants").innerHTML = (item.suggested_variants || [])
         .map(v => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-200 border border-purple-500/35">★ ${v}</span>`)
         .join(" ");
-      document.getElementById("lb-notes").textContent = item.notes || "";
-      document.getElementById("lb-source").href = item.source_url || item.source || "#";
+      document.getElementById("lb-notes").textContent = plain(item.notes);
+      document.getElementById("lb-source").href = plain(item.source_url || item.source) || "#";
 
       setSlide(startIdx);
       document.getElementById("lightbox-modal").classList.remove("hidden");
@@ -464,10 +493,14 @@
       const conv = document.getElementById("filter-conviction").value;
       const sort = document.getElementById("filter-sort").value;
 
-      const merged = baseComics.map(c => ({
-        ...c,
-        ...(userOverrides[c.id] || {})
-      }));
+      // Issues whose FOC passed since the last data refresh are hidden immediately.
+      const merged = baseComics
+        .filter(c => { const d = focDaysLeft(c); return d === null || d >= 0; })
+        .map(c => ({
+          ...c,
+          ...sanitizeData(userOverrides[c.id] || {})
+        }));
+      renderFocBanner(merged);
 
       updateSummaryAndTopPicks(merged);
       buildMonthTabs(merged);
@@ -479,7 +512,8 @@
         if (filterSubscribedOnly && !c.subscribed) return false;
         if (conv === "deep" && c.verification_status !== "skilled_agent_analyzed") return false;
         if (conv === "hot" && (c.hype || 0) < 8 && (c.invest || 0) < 8) return false;
-        if (conv === "foc" && !c.foc_date) return false;
+        if (conv === "foc" && (!c.foc_date || c.foc_estimated)) return false;
+        if (conv === "focsoon") { const d = focDaysLeft(c); if (d === null || d > focWarnDays) return false; }
         if (conv === "trending" && (c.hype_delta || 0) <= 0 && (c.invest_delta || 0) <= 0) return false;
         if (q) {
           const hay = [
@@ -487,7 +521,7 @@
             c.first_appearance, c.ratio, c.variant_tip, c.covers,
             c.comp_title, c.scarcity_tier, c.user_note,
             ...(c.suggested_variants || [])
-          ].join(" ").toLowerCase();
+          ].map(plain).join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -527,7 +561,7 @@
                 <span class="text-xs font-bold text-amber-400">${item.publisher}</span>
                 <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="font-bold text-sm text-white hover:text-amber-300">${item.title}</a>
                 <span class="text-xs text-slate-400">• ${item.date || "TBD"} • $${Number(item.price || 0).toFixed(2)}</span>
-                ${exactFocBadge(item.foc_date)}
+                ${exactFocBadge(item)}
               </div>
               <div class="text-xs text-slate-400 mt-0.5 truncate">${item.writer || "—"} / ${item.artist || "—"} ${item.suggested_variants?.length ? `• Variánsok: ${item.suggested_variants.join(", ")}` : ""}</div>
             </div>
@@ -654,7 +688,7 @@
                       Invest: ${item.invest}/10${deltaBadge(item.invest_delta)}
                     </span>
                     ${item.ratio ? `<span class="px-2 py-0.5 rounded-lg text-[11px] bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
-                    ${exactFocBadge(item.foc_date)}
+                    ${exactFocBadge(item)}
                   </div>
                 </div>
               </div>
@@ -796,6 +830,10 @@
     function escapeHtml(str) {
       return str.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
     }
+    // Reverses escapeHtml for DOM properties (textContent, src, href, clipboard) that are not parsed as HTML.
+    function plain(str) {
+      return String(str ?? "").replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" }[e]));
+    }
     function sanitizeData(value, key = "") {
       if (typeof value === "string") {
         if (URL_KEYS.has(key)) return /^https?:\/\//i.test(value) ? escapeHtml(value) : "";
@@ -813,6 +851,7 @@
         const res = await fetch("data/releases.json?ts=" + Date.now());
         const data = await res.json();
         baseComics = sanitizeData(data.comics || []);
+        if (Number.isInteger(data.focWarnDays)) focWarnDays = data.focWarnDays;
 
         const sub = document.getElementById("meta-subtitle");
         sub.textContent = data.updatedAt
@@ -830,7 +869,7 @@
         publishers.forEach(p => {
           const opt = document.createElement("option");
           opt.value = p;
-          opt.textContent = p;
+          opt.textContent = plain(p);
           pubSel.appendChild(opt);
         });
 
@@ -876,7 +915,7 @@
     });
 
     document.getElementById("btn-copy-pulllist").addEventListener("click", async () => {
-      const merged = baseComics.map(c => ({ ...c, ...(userOverrides[c.id] || {}) }));
+      const merged = baseComics.map(c => ({ ...c, ...sanitizeData(userOverrides[c.id] || {}) }));
       const subs = merged.filter(c => c.subscribed);
       if (subs.length === 0) {
         showToast("Még nincs 🔔 Feliratkozva jelölt képregényed!");
@@ -885,11 +924,11 @@
       const lines = ["PanelWatch #1 Pull-List:"];
       subs.sort((a, b) => (a.date || "").localeCompare(b.date || "")).forEach(c => {
         const vars = (c.suggested_variants || []).slice(0, 2).join(", ");
-        const foc = c.foc_date ? ` [FOC: ${c.foc_date}]` : "";
+        const foc = c.foc_date ? ` [FOC: ${c.foc_date}${c.foc_estimated ? " becsült" : ""}]` : "";
         const note = c.user_note ? ` — Jegyzet: ${c.user_note}` : "";
         lines.push(`- ${c.title} (${c.publisher}, ${c.date || "TBD"})${foc}${vars ? ` | Variáns: ${vars}` : ""}${note}`);
       });
-      await navigator.clipboard.writeText(lines.join("\n"));
+      await navigator.clipboard.writeText(plain(lines.join("\n")));
       showToast(`✅ ${subs.length} feliratkozott füzet kimásolva a vágólapra!`);
     });
 

@@ -12,7 +12,8 @@ Magyar nyelvű, több-ügynökös (Multi-Agent) `#1` képregény-megjelenés és
    - **CreatorPedigree:** Írói és rajzolói múlt értékelése (különös tekintettel az alacsonyabb példányszámú indie `#1` indításokra).
    - **VariantArbitrage:** Incentive variánsok (`1:25`, `1:50`, `1:100`) és kiemelt borítóművészek rangsorolása (`suggested_variants`).
    - **FOCVelocity:** Élő Bleeding Cool / ComicsBeat / Reddit RSS visszhangok beépítése.
-5. **Breakout Alerting:** Opcionális Discord (`DISCORD_WEBHOOK_URL`) vagy Telegram (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`) értesítés kiemelkedő (`>= 8/10`) vagy gyorsan erősödő (`+Δ`) megjelenésekről.
+5. **FOC Guard (Final Order Cutoff):** Minden futáskor ellenőrzi a FOC dátumot. Ha a kiadó közli (pl. Marvel menetrend), azt használja, egyébként becsüli: a megjelenés előtti ~4. hét hétfője, „becsült” jelöléssel. A `PANELWATCH_FOC_WARN_DAYS` (alap: 7) napon belüli FOC-okat jelzi (log, felület, Discord/Telegram), a lejárt FOC-ú füzeteket törli a listából. A felület élőben számol, így hét közben lejáró FOC-ok is azonnal eltűnnek.
+6. **Breakout Alerting:** Opcionális Discord (`DISCORD_WEBHOOK_URL`) vagy Telegram (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`) értesítés kiemelkedő (`>= 8/10`) vagy gyorsan erősödő (`+Δ`) megjelenésekről.
 
 ## Fejlesztés
 

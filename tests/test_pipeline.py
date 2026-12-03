@@ -143,3 +143,36 @@ def test_release_schedule_list_is_not_a_debut_but_supplies_dates():
     assert [d.title for d in out] == ["SPIDER-PUNK #1"]
     assert out[0].release_date == "2027-01-20"
     assert out[0].foc_date == "2026-12-14"
+
+
+def test_in_store_slash_dates_are_parsed():
+    text = (
+        "Image January 2027 Solicitations\nNEW BOOK #1\nWriter: A WRITER\nArtist: B ARTIST\n"
+        "In-Store Date: 1/27/2027\n$3.99\nA story long enough to pass the minimum text length check here.\n"
+        + "x" * 60
+    )
+    out = extract_debuts_deterministically("u", "Image January 2027", text, None, date(2026, 12, 1), date(2027, 2, 28))
+    assert out[0].release_date == "2027-01-27"
+
+
+def test_foc_estimate_matches_marvel_schedule():
+    import collect
+
+    assert collect.estimate_foc(date(2027, 2, 10)) == date(2027, 1, 11)  # Marvel published FOC
+    assert collect.estimate_foc(date(2027, 1, 20)).weekday() == 0  # always a Monday
+
+
+def test_foc_status_flags_and_expiry():
+    import collect
+
+    today = date(2026, 12, 3)
+    exact = collect.apply_foc_status({"title": "X #1", "publisher": "DC", "foc_date": "2026-12-07", "release_date": "2027-01-06"}, today, warn_days=7)
+    assert (exact["foc_status"], exact["foc_days_left"], exact["foc_estimated"]) == ("soon", 4, False)
+    assert collect.apply_foc_status({"foc_date": "2026-12-04"}, today)["foc_status"] == "urgent"
+    assert collect.apply_foc_status({"foc_date": "2026-12-02"}, today)["foc_status"] == "expired"
+    est = collect.apply_foc_status({"foc_date": "", "release_date": "2027-02-24"}, today)
+    assert est["foc_estimated"] is True and est["foc_date"] == "2027-01-25" and est["foc_status"] == "open"
+    assert collect.apply_foc_status({"release_date": "2026-12-23"}, today)["foc_status"] == "expired"
+    warn = collect.foc_warnings([exact, {"foc_status": "open"}])
+    assert [w["foc_date"] for w in warn] == ["2026-12-07"]
+    assert "FOC 2026-12-07" in collect.build_alert_text([], warn)

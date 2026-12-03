@@ -24,7 +24,7 @@ import urllib.request
 import urllib.error
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, List, Literal, Optional
@@ -65,10 +65,11 @@ FRONTIER_MODELS = [
 
 LATEST_MONTHS = int(os.getenv("PANELWATCH_LATEST_MONTHS", "2"))
 # Bump whenever extraction rules change, so cached post results are re-parsed.
-EXTRACTOR_SCHEMA = 41
+EXTRACTOR_SCHEMA = 42
 MAX_LATEST_POSTS = int(os.getenv("PANELWATCH_MAX_POSTS", "30"))
 DEEP_DIVE_THRESHOLD = int(os.getenv("PANELWATCH_DEEP_DIVE_THRESHOLD", "6"))
 MAX_DEEP_DIVE_CANDIDATES = int(os.getenv("PANELWATCH_MAX_DEEP_DIVES", "24"))
+FOC_WARN_DAYS = int(os.getenv("PANELWATCH_FOC_WARN_DAYS", "7"))
 ALERT_MIN_SCORE = int(os.getenv("PANELWATCH_ALERT_MIN_SCORE", "8"))
 ALERT_MIN_DELTA = int(os.getenv("PANELWATCH_ALERT_MIN_DELTA", "2"))
 
@@ -459,6 +460,57 @@ def _post_json(url: str, payload: dict[str, Any]) -> None:
         resp.read()
 
 
+def estimate_foc(release: date) -> date:
+    """
+    Industry-standard FOC estimate (Lunar / Penguin Random House distribution): the Monday
+    about four weeks before the Wednesday on-sale date, i.e. on-sale minus 28 days, moved
+    back to Monday. Matches Marvel's published dates (on sale 2027-02-10 -> FOC 2027-01-11).
+    """
+    d = release - timedelta(days=28)
+    return d - timedelta(days=d.weekday())
+
+
+def apply_foc_status(comic: dict[str, Any], today: date, warn_days: int = FOC_WARN_DAYS) -> dict[str, Any]:
+    """
+    Fills foc_date (exact or estimated), foc_estimated, foc_days_left and foc_status:
+    'expired' (FOC passed), 'urgent' (<= 2 days), 'soon' (<= warn_days) or 'open'.
+    """
+    foc_raw = str(comic.get("foc_date") or "")
+    estimated = bool(comic.get("foc_estimated")) if foc_raw else False
+    try:
+        foc = date.fromisoformat(foc_raw)
+    except ValueError:
+        foc = None
+    if foc is None:
+        try:
+            foc = estimate_foc(date.fromisoformat(str(comic.get("release_date") or "")))
+            estimated = True
+        except ValueError:
+            foc = None
+    if foc is None:
+        comic.update(foc_date="", foc_estimated=False, foc_days_left=None, foc_status="unknown")
+        return comic
+    days_left = (foc - today).days
+    if days_left < 0:
+        status = "expired"
+    elif days_left <= 2:
+        status = "urgent"
+    elif days_left <= warn_days:
+        status = "soon"
+    else:
+        status = "open"
+    comic.update(
+        foc_date=foc.isoformat(), foc_estimated=estimated, foc_days_left=days_left, foc_status=status
+    )
+    return comic
+
+
+def foc_warnings(comics: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Issues whose FOC falls within the warning window, soonest first."""
+    soon = [c for c in comics if c.get("foc_status") in ("urgent", "soon")]
+    return sorted(soon, key=lambda c: (c.get("foc_days_left") or 0, c.get("title") or ""))
+
+
 def breakout_alerts(comics: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Selects breakout titles: top score >= ALERT_MIN_SCORE or a fast riser (+delta)."""
     picks = [
@@ -473,16 +525,32 @@ def breakout_alerts(comics: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return picks[:10]
 
 
-def send_alerts(picks: list[dict[str, Any]]) -> None:
+def build_alert_text(picks: list[dict[str, Any]], foc_soon: list[dict[str, Any]]) -> str:
+    parts: list[str] = []
+    if foc_soon:
+        parts.append(f"⏰ PanelWatch – közeli FOC (≤ {FOC_WARN_DAYS} nap), rendeld meg előtte:")
+        parts += [
+            f"• {c['title']} ({c['publisher']}) – FOC {c['foc_date']}"
+            f"{' (becsült)' if c.get('foc_estimated') else ''}, még {c['foc_days_left']} nap"
+            for c in foc_soon
+        ]
+    if picks:
+        if parts:
+            parts.append("")
+        parts.append("PanelWatch – kiemelkedő #1 megjelenések")
+        parts += [
+            f"• {c['title']} ({c['publisher']}, {c['release_date']}) "
+            f"hype {c['hype']}/10 ({c['hype_delta']:+d}), invest {c['invest']}/10 ({c['invest_delta']:+d})"
+            for c in picks
+        ]
+    return "\n".join(parts)
+
+
+def send_alerts(picks: list[dict[str, Any]], foc_soon: Optional[list[dict[str, Any]]] = None) -> None:
     """Sends optional Discord / Telegram notifications. Never raises."""
-    if not picks:
+    text = build_alert_text(picks, foc_soon or [])
+    if not text:
         return
-    lines = [
-        f"• {c['title']} ({c['publisher']}, {c['release_date']}) "
-        f"hype {c['hype']}/10 ({c['hype_delta']:+d}), invest {c['invest']}/10 ({c['invest_delta']:+d})"
-        for c in picks
-    ]
-    text = "PanelWatch – kiemelkedő #1 megjelenések\n" + "\n".join(lines)
     webhook = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
     if webhook:
         try:
@@ -654,7 +722,7 @@ def main() -> None:
         except ValueError:
             rel_dt = None
         # Keep only releases from the current month up to the end of the look-ahead window.
-        if rel_dt is None or rel_dt < today.replace(day=1) or rel_dt > win_end:
+        if rel_dt is None or rel_dt < today or rel_dt > win_end:
             continue
         cid = stable_id(debut.publisher, debut.title, rel_date)
         if cid in all_comics:
@@ -724,6 +792,7 @@ def main() -> None:
             "date": rel_date,
             "release_date": rel_date,
             "foc_date": debut.foc_date,
+            "foc_estimated": False,
             "price": debut.price,
             "writer": debut.writer,
             "artist": debut.artist,
@@ -778,6 +847,18 @@ def main() -> None:
         print("[Guard] No candidates found this run; keeping previous data untouched.")
         raise SystemExit(1)
 
+    # FOC check on every run: flag close cut-offs, drop issues whose FOC already passed
+    # (they can no longer be pre-ordered at the shop).
+    expired: list[dict[str, Any]] = []
+    for cid in list(all_comics):
+        comic = apply_foc_status(all_comics[cid], today)
+        if comic["foc_status"] == "expired":
+            expired.append(all_comics.pop(cid))
+    if expired:
+        print(f"[FOC] Removed {len(expired)} issues with expired FOC:")
+        for c in expired:
+            print(f"  - {c['title']} ({c['publisher']}) FOC {c['foc_date']}{' (becsült)' if c['foc_estimated'] else ''}")
+
     ranked_comics = sorted(
         all_comics.values(),
         key=lambda c: ((c.get("hype") or 0) + (c.get("invest") or 0), c.get("hype") or 0),
@@ -795,6 +876,12 @@ def main() -> None:
         "reusedFromMemoryCount": reused_count,
         "postCacheHits": cache_hits,
         "errors": errors,
+        "focWarnDays": FOC_WARN_DAYS,
+        "focExpiredRemovedCount": len(expired),
+        "focWarnings": [
+            {k: c[k] for k in ("id", "title", "publisher", "foc_date", "foc_estimated", "foc_days_left")}
+            for c in foc_warnings(ranked_comics)
+        ],
         "comics": ranked_comics,
         "note": "PanelWatch v3.5 — Tisztán determinisztikus #1 kinyerő (AI nélkül) és Frontier elemzővel.",
     }
@@ -802,7 +889,13 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     CACHE_FILE.write_text(json.dumps(post_cache, ensure_ascii=False, indent=2), encoding="utf-8")
-    send_alerts(breakout_alerts(ranked_comics))
+    foc_soon = foc_warnings(ranked_comics)
+    for c in foc_soon:
+        print(
+            f"[FOC] ⏰ {c['title']} ({c['publisher']}) FOC {c['foc_date']}"
+            f"{' (becsült)' if c['foc_estimated'] else ''} – még {c['foc_days_left']} nap"
+        )
+    send_alerts(breakout_alerts(ranked_comics), foc_soon)
     print(
         f"[Done] Wrote {len(ranked_comics)} ranked #1 issues to {OUT} "
         f"(deep-dived: {len(analyst_map)}, reused: {reused_count}, cache hits: {cache_hits}, errors: {len(errors)})"

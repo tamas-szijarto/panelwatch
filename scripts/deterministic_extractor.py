@@ -33,7 +33,7 @@ FOC_RE = re.compile(
     re.IGNORECASE,
 )
 RELEASE_DATE_RE = re.compile(
-    r"\b(?:On\s+Sale|In\s+Stores|Release(?:\s+Date)?|Solicited\s+for)\s*[:\-–]\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})\b",
+    r"\b(?:On[\s-]+Sale(?:\s+Date)?|In[\s-]+Stores?(?:\s+Date)?|Release(?:\s+Date)?|Solicited\s+for)\s*[:\-–]\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4}|\d{1,2}/\d{1,2}/\d{2,4}|\d{4}-\d{2}-\d{2})\b",
     re.IGNORECASE,
 )
 RATIO_RE = re.compile(r"\b1\s*:\s*(?:10|15|20|25|30|40|50|75|100|150|200|250|500)\b")
