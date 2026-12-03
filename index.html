@@ -82,6 +82,26 @@
         <div id="top-picks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
       </section>
 
+      <!-- Favorite creators & characters -->
+      <section id="fav-section" class="bg-slate-900/60 border border-pink-500/25 rounded-xl p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-pink-300">❤ Kedvenc alkotók és karakterek</h2>
+          <span class="text-[11px] text-slate-500">Tipp: a kártyán az író / rajzoló nevére kattintva is kedvencnek jelölheted.</span>
+        </div>
+        <form id="fav-form" class="flex flex-wrap items-center gap-2">
+          <select id="fav-type" aria-label="Típus"
+            class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-pink-500">
+            <option value="creators">Alkotó</option>
+            <option value="characters">Karakter</option>
+          </select>
+          <input id="fav-name" type="text" maxlength="60" placeholder="pl. Jonathan Hickman vagy Spider-Man" aria-label="Név"
+            class="flex-1 min-w-[12rem] bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-pink-500" />
+          <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-pink-500/50 bg-pink-500/15 text-pink-200 hover:bg-pink-500/25 transition">+ Hozzáadás</button>
+        </form>
+        <div id="fav-chips" class="flex flex-wrap gap-1.5"></div>
+        <div id="fav-matches" class="hidden"></div>
+      </section>
+
       <!-- Release Month Pill Tabs & View Toggle -->
       <section class="flex flex-wrap items-center justify-between gap-3">
         <div id="month-tabs" class="flex flex-wrap items-center gap-1.5"></div>
@@ -113,6 +133,7 @@
           <option value="foc">Pontos (kiadói) FOC dátum</option>
             <option value="focsoon">Közeli FOC</option>
           <option value="trending">Trending (+Δ emelkedő)</option>
+          <option value="favs">❤ Kedvenc alkotóktól / karakterekkel</option>
         </select>
 
         <div class="flex items-center gap-1.5">
@@ -250,6 +271,115 @@
       window._pwToastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
     }
 
+    // ---- Favorite creators & characters (stored only in this browser) ----
+    const FAV_KEY = "panelwatch_favorites_v1";
+    const FAV_SEEN_KEY = "panelwatch_fav_seen_v1";
+    let favorites = (() => {
+      try {
+        const f = JSON.parse(localStorage.getItem(FAV_KEY) || "{}");
+        return { creators: Array.isArray(f.creators) ? f.creators : [], characters: Array.isArray(f.characters) ? f.characters : [] };
+      } catch { return { creators: [], characters: [] }; }
+    })();
+    // Issues already shown as favorite matches on an earlier visit; everything else is "ÚJ".
+    const favSeenAtLoad = new Set(JSON.parse(localStorage.getItem(FAV_SEEN_KEY) || "[]"));
+    const favMatchedNow = new Set();
+
+    function saveFavorites() { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); }
+
+    function foldText(str) {
+      return plain(str).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+    function escapeRe(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    function containsName(hay, name) {
+      const n = foldText(name).trim();
+      if (!n) return false;
+      return new RegExp(`(^|[^a-z0-9])${escapeRe(n)}([^a-z0-9]|$)`).test(foldText(hay));
+    }
+
+    // Which favorites appear in an issue: creators in writer/artist/cover credits,
+    // characters in the title, key-issue and analyst notes.
+    function favMatch(c) {
+      const credits = [c.writer, c.artist, c.covers, ...(c.suggested_variants || [])].join(" | ");
+      const story = [c.title, c.first_appearance, c.notes, c.comp_title].join(" | ");
+      const creators = favorites.creators.filter(n => containsName(credits, n));
+      const characters = favorites.characters.filter(n => containsName(story, n));
+      return { creators, characters, any: creators.length + characters.length > 0 };
+    }
+
+    function isFavCreator(name) {
+      return favorites.creators.some(n => foldText(n) === foldText(name));
+    }
+
+    function toggleFavorite(type, name) {
+      const clean = plain(name).replace(/\s+/g, " ").trim().slice(0, 60);
+      if (clean.length < 2) return;
+      const list = favorites[type];
+      const idx = list.findIndex(n => foldText(n) === foldText(clean));
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast(`Eltávolítva a kedvencek közül: ${clean}`);
+      } else {
+        list.push(clean);
+        showToast(`❤ Kedvenc ${type === "creators" ? "alkotó" : "karakter"}: ${clean}`);
+      }
+      saveFavorites();
+      render();
+    }
+
+    // Splits a credit line ("JOE KELLY & JACOB CHABOT") into clickable, favoritable names.
+    function creatorLinks(credit) {
+      const raw = plain(credit);
+      if (!raw || raw === "Unknown") return "—";
+      return raw.split(/\s*(?:,|&|\/|;|\band\b)\s*/i)
+        .map(n => n.replace(/^(?:written by|art by|by)\s+/i, "").trim())
+        .filter(n => n.length >= 2 && !/many more/i.test(n))
+        .map(n => {
+          const fav = isFavCreator(n);
+          return `<button type="button" class="fav-creator-btn ${fav ? "text-pink-300 font-semibold" : "text-slate-300 hover:text-pink-300"} underline decoration-dotted underline-offset-2"
+            data-name="${escapeHtml(n)}" title="${fav ? "Kedvenc alkotó – kattints az eltávolításhoz" : "Jelöld kedvenc alkotónak"}">${fav ? "❤ " : ""}${escapeHtml(n)}</button>`;
+        }).join(", ");
+    }
+
+    function favBadgesHtml(c, m) {
+      if (!m.any) return "";
+      const isNew = !favSeenAtLoad.has(c.id);
+      const names = [...m.creators.map(n => `✍ ${escapeHtml(n)}`), ...m.characters.map(n => `🦸 ${escapeHtml(n)}`)].join(" • ");
+      return `<div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold px-2 py-1 rounded-lg bg-pink-500/15 text-pink-200 border border-pink-500/40">
+        ${isNew ? `<span class="px-1.5 rounded bg-pink-500 text-white text-[10px] font-black">ÚJ</span>` : ""}❤ ${names}</div>`;
+    }
+
+    function renderFavorites(items) {
+      const chips = document.getElementById("fav-chips");
+      const all = [
+        ...favorites.creators.map(n => ({ type: "creators", n, icon: "✍" })),
+        ...favorites.characters.map(n => ({ type: "characters", n, icon: "🦸" })),
+      ];
+      chips.innerHTML = all.length
+        ? all.map(({ type, n, icon }) => `<span class="inline-flex items-center gap-1 text-[11px] pl-2 pr-1 py-0.5 rounded-full bg-pink-500/10 text-pink-200 border border-pink-500/30">
+            ${icon} ${escapeHtml(n)}
+            <button type="button" class="fav-remove-btn px-1 rounded-full hover:bg-pink-500/30" data-type="${type}" data-name="${escapeHtml(n)}" aria-label="${escapeHtml(n)} eltávolítása">✕</button></span>`).join("")
+        : `<span class="text-[11px] text-slate-500">Még nincs kedvenc alkotód vagy karaktered.</span>`;
+
+      const matches = items.map(c => ({ c, m: favMatch(c) })).filter(x => x.m.any);
+      matches.forEach(({ c }) => favMatchedNow.add(c.id));
+      const box = document.getElementById("fav-matches");
+      if (!matches.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      const newCount = matches.filter(({ c }) => !favSeenAtLoad.has(c.id)).length;
+      box.classList.remove("hidden");
+      box.innerHTML = `<div class="text-xs font-bold text-pink-200 mb-1">${matches.length} képregény a kedvenceidtől${newCount ? ` – ebből <span class="px-1.5 rounded bg-pink-500 text-white">${newCount} ÚJ</span>` : ""}:</div>
+        <ul class="text-xs space-y-0.5 pl-1">${matches
+          .sort((a, b) => (a.c.date || "").localeCompare(b.c.date || ""))
+          .map(({ c, m }) => `<li><button type="button" data-open-id="${c.id}" title="Szűrés erre a füzetre (cím, kiadó, hónap)"
+              class="text-left text-pink-100 underline decoration-pink-400/50 underline-offset-2 hover:text-white">
+              ${!favSeenAtLoad.has(c.id) ? `<span class="px-1 rounded bg-pink-500 text-white text-[10px] font-black no-underline">ÚJ</span> ` : ""}<strong>${c.title}</strong>
+              <span class="text-pink-200/70">(${c.publisher}, ${c.date || "TBD"})</span> – ${[...m.creators, ...m.characters].map(escapeHtml).join(", ")}</button></li>`).join("")}</ul>`;
+    }
+
+    // Remember what was shown, so only later releases count as new on the next visit.
+    window.addEventListener("pagehide", () => {
+      localStorage.setItem(FAV_SEEN_KEY, JSON.stringify([...new Set([...favSeenAtLoad, ...favMatchedNow])]));
+    });
+
     function saveOverrides() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(userOverrides));
     }
@@ -355,6 +485,23 @@
       el.classList.add("ring-2", "ring-amber-400");
       setTimeout(() => el.classList.remove("ring-2", "ring-amber-400"), 2000);
     }
+
+    document.getElementById("fav-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const inp = document.getElementById("fav-name");
+      const name = inp.value.trim();
+      if (name.length < 2) { showToast("Adj meg legalább 2 karaktert."); return; }
+      const type = document.getElementById("fav-type").value;
+      if (!favorites[type].some(n => foldText(n) === foldText(name))) toggleFavorite(type, name);
+      inp.value = "";
+    });
+
+    document.addEventListener("click", e => {
+      const creatorBtn = e.target.closest(".fav-creator-btn");
+      if (creatorBtn) { toggleFavorite("creators", creatorBtn.dataset.name); return; }
+      const removeBtn = e.target.closest(".fav-remove-btn");
+      if (removeBtn) toggleFavorite(removeBtn.dataset.type, removeBtn.dataset.name);
+    });
 
     document.getElementById("btn-clear-filters").addEventListener("click", () => {
       resetFilters();
@@ -562,6 +709,7 @@
           ...sanitizeData(userOverrides[c.id] || {})
         }));
       renderFocBanner(merged);
+      renderFavorites(merged);
 
       updateSummaryAndTopPicks(merged);
       buildMonthTabs(merged);
@@ -576,6 +724,7 @@
         if (conv === "foc" && (!c.foc_date || c.foc_estimated)) return false;
         if (conv === "focsoon") { const d = focDaysLeft(c); if (d === null || d > focWarnDays) return false; }
         if (conv === "trending" && (c.hype_delta || 0) <= 0 && (c.invest_delta || 0) <= 0) return false;
+        if (conv === "favs" && !favMatch(c).any) return false;
         if (q) {
           const hay = [
             c.title, c.publisher, c.writer, c.artist, c.notes,
@@ -617,7 +766,7 @@
         for (const item of filtered) {
           const row = document.createElement("div");
           row.id = `card-${item.id}`;
-          row.className = "bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:border-slate-700 transition";
+          row.className = (favMatch(item).any ? "ring-1 ring-pink-500/50 " : "") + "bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:border-slate-700 transition";
           row.innerHTML = `
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
@@ -722,7 +871,8 @@
             : fallbackBadgeHtml;
 
           card.id = `card-${item.id}`;
-          card.className = "relative bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3.5 hover:border-slate-700 transition";
+          const fm = favMatch(item);
+          card.className = `relative bg-slate-900 border ${fm.any ? "border-pink-500/60 ring-1 ring-pink-500/40" : "border-slate-800"} rounded-xl p-4 flex flex-col justify-between gap-3.5 hover:border-slate-700 transition`;
           card.innerHTML = `
             <div class="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
               <button type="button" data-id="${item.id}" title="Érdekel" aria-pressed="${item.starred ? "true" : "false"}"
@@ -774,6 +924,8 @@
                 </div>
               </div>
 
+              ${favBadgesHtml(item, fm)}
+
               <div class="flex flex-wrap items-center gap-1">
                 ${item.scarcity_tier ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-200 border border-amber-500/25">${item.scarcity_tier}</span>` : ""}
                 ${skillsHtml}
@@ -782,8 +934,8 @@
               ${smartVariantShowcaseHtml}
 
               <div class="text-xs text-slate-300 space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
-                <div><span class="text-slate-500">Író:</span> ${item.writer || "—"}</div>
-                <div><span class="text-slate-500">Rajzoló:</span> ${item.artist || "—"}</div>
+                <div><span class="text-slate-500">Író:</span> ${creatorLinks(item.writer)}</div>
+                <div><span class="text-slate-500">Rajzoló:</span> ${creatorLinks(item.artist)}</div>
                 ${item.covers ? `<div><span class="text-slate-500">Összes borító:</span> ${item.covers}</div>` : ""}
                 ${item.variant_tip ? `<div class="text-purple-300/90"><span class="text-slate-500">Variáns tipp:</span> ${item.variant_tip}</div>` : ""}
                 ${item.first_appearance ? `<div class="text-amber-300/90 pt-0.5"><span class="text-slate-500">Key / 1st App:</span> ${item.first_appearance}</div>` : ""}
