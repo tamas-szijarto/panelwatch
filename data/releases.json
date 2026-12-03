@@ -1,29 +1,21 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-03T16:57:31+0100",
+  "updatedAt": "2026-12-03T17:11:41+0100",
   "windowStart": "2026-12-03",
   "windowEnd": "2027-02-28",
   "source": "ComicReleases.com Solicitations + Pure Deterministic Extractor + Gemini Frontier Agent v3.5",
-  "candidateCount": 55,
+  "candidateCount": 44,
   "deepDivedCount": 0,
-  "reusedFromMemoryCount": 9,
-  "postCacheHits": 0,
+  "reusedFromMemoryCount": 44,
+  "postCacheHits": 22,
   "errors": [],
   "focWarnDays": 7,
-  "focExpiredRemovedCount": 1,
+  "focExpiredRemovedCount": 6,
   "focWarnings": [
     {
       "id": "pw_59ef48ee0e03",
       "title": "Dr Syn #1",
       "publisher": "Oni Press",
-      "foc_date": "2026-12-07",
-      "foc_estimated": true,
-      "foc_days_left": 4
-    },
-    {
-      "id": "pw_6b831162c2f7",
-      "title": "HIDE NOR HAIR #1",
-      "publisher": "DC",
       "foc_date": "2026-12-07",
       "foc_estimated": true,
       "foc_days_left": 4
@@ -43,30 +35,6 @@
       "foc_date": "2026-12-07",
       "foc_estimated": true,
       "foc_days_left": 4
-    },
-    {
-      "id": "pw_30448e42ccbd",
-      "title": "LAKE TOTEM #1",
-      "publisher": "Image",
-      "foc_date": "2026-12-07",
-      "foc_estimated": true,
-      "foc_days_left": 4
-    },
-    {
-      "id": "pw_0ba1076322bc",
-      "title": "TERRITORY #1",
-      "publisher": "Image",
-      "foc_date": "2026-12-07",
-      "foc_estimated": true,
-      "foc_days_left": 4
-    },
-    {
-      "id": "pw_b4d5424f8e38",
-      "title": "THUNDERCATS 85 #1",
-      "publisher": "Dynamite",
-      "foc_date": "2026-12-07",
-      "foc_estimated": true,
-      "foc_days_left": 4
     }
   ],
   "comics": [
@@ -78,6 +46,7 @@
       "release_date": "2027-02-10",
       "foc_date": "2027-01-11",
       "foc_estimated": false,
+      "foc_source": "Kiadói solicitation",
       "price": 4.99,
       "writer": "ALEX SEGURA",
       "artist": "FARID KARAMI",
@@ -135,20 +104,195 @@
       "foc_status": "open"
     },
     {
+      "id": "pw_a5bdaa71da9e",
+      "title": "ABSOLUTE JUSTICE #1",
+      "publisher": "DC",
+      "date": "2027-04-07",
+      "release_date": "2027-04-07",
+      "foc_date": "2027-01-11",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
+      "price": 9.99,
+      "writer": "JASON AARON",
+      "artist": "JUAN FERREYRA",
+      "covers": "JUAN FERREYRA",
+      "ratio": "1:25, 1:50, 1:100",
+      "suggested_variants": [
+        "CVR J INC 1:50 HAYDEN SHERMAN CARD STOCK VAR",
+        "CVR I INC 1:25 RAFAEL ALBUQUERQUE CARD STOCK VAR",
+        "CVR B STANLEY ARTGERM LAU CARD STOCK VAR"
+      ],
+      "scarcity_tier": "Magas kiadói nyomás",
+      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
+      "skills_triggered": [
+        "DeterministicBaseline"
+      ],
+      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-1-Main.webp",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-1-Main-198x300.webp",
+      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-1-Main.webp&w=480&output=webp",
+      "cover_gallery": [
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-1-Main.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-1-Main-198x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-1-Main.webp&w=480&output=webp",
+          "label": "Cover A",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-DAN_MORA_BLIND_BAG_COLOR.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-DAN_MORA_BLIND_BAG_COLOR-198x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-Cv1-DAN_MORA_BLIND_BAG_COLOR.webp&w=480&output=webp",
+          "label": "Variant #1",
+          "is_recommended": true
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-DAN_MORA_BLIND_BAG_GOLD-mock-up-only.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-DAN_MORA_BLIND_BAG_GOLD-mock-up-only-198x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-Cv1-DAN_MORA_BLIND_BAG_GOLD-mock-up-only.webp&w=480&output=webp",
+          "label": "Variant #2",
+          "is_recommended": true
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-DAN_MORA_BLIND_BAG_SILVER-mock-up-only.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-DAN_MORA_BLIND_BAG_SILVER-mock-up-only-198x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-Cv1-DAN_MORA_BLIND_BAG_SILVER-mock-up-only.webp&w=480&output=webp",
+          "label": "Variant #3",
+          "is_recommended": true
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-OTO-Kyu-Yong-Eom.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-OTO-Kyu-Yong-Eom-200x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-Cv1-OTO-Kyu-Yong-Eom.webp&w=480&output=webp",
+          "label": "Variant #4",
+          "is_recommended": true
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/absolute-justice-1-rafael-albuquerque-1-in-25.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/absolute-justice-1-rafael-albuquerque-1-in-25-198x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2Fabsolute-justice-1-rafael-albuquerque-1-in-25.webp&w=480&output=webp",
+          "label": "Variant #5",
+          "is_recommended": true
+        }
+      ],
+      "hype": 7,
+      "invest": 7,
+      "hype_delta": 0,
+      "invest_delta": 0,
+      "hype_score": 7,
+      "investment_score": 7,
+      "scores_confidence": "medium",
+      "status": "review",
+      "verification_status": "deterministic_baseline",
+      "paid": "",
+      "notes": "ABSOLUTE JUSTICE #1 (DC, 2027-04-07) új #1 sorozatindítás (JASON AARON / JUAN FERREYRA, $9.99). Ratio variánsok: 1:25, 1:50, 1:100. Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
+      "source": "https://www.comicreleases.com/2026/11/dc-solicitations-february-2027/",
+      "source_url": "https://www.comicreleases.com/2026/11/dc-solicitations-february-2027/",
+      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
+      "checked_at": "2026-12-03",
+      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
+      "actual_sales": [],
+      "reviewRequired": true,
+      "demo": false,
+      "foc_days_left": 39,
+      "foc_status": "open"
+    },
+    {
+      "id": "pw_286f96b807ee",
+      "title": "STATIC #1",
+      "publisher": "DC",
+      "date": "2027-02-10",
+      "release_date": "2027-02-10",
+      "foc_date": "2027-01-18",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
+      "price": 6.99,
+      "writer": "CODY ZIGLAR",
+      "artist": "DIEGO OLORTEGUI",
+      "covers": "DIEGO OLORTEGUI",
+      "ratio": "1:25",
+      "suggested_variants": [
+        "CVR H INC 1:25 BRUNO REDONDO CARD STOCK VAR",
+        "FACSIMILE EDITION CVR B JASON GEYER & ALEX SAVIUK SUPER POWERS ACTION FIGURE CARD STOCK VAR",
+        "CVR B SANFORD GREENE CARD STOCK VAR"
+      ],
+      "scarcity_tier": "Magas kiadói nyomás",
+      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
+      "skills_triggered": [
+        "DeterministicBaseline"
+      ],
+      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_MainCover.webp",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_MainCover-197x300.webp",
+      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FStatic-1_MainCover.webp&w=480&output=webp",
+      "cover_gallery": [
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_MainCover.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_MainCover-197x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FStatic-1_MainCover.webp&w=480&output=webp",
+          "label": "Cover A",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_GreeneVariant.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_GreeneVariant-198x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FStatic-1_GreeneVariant.webp&w=480&output=webp",
+          "label": "Variant #1",
+          "is_recommended": true
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_RedondoVariant.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_RedondoVariant-198x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FStatic-1_RedondoVariant.webp&w=480&output=webp",
+          "label": "Variant #2",
+          "is_recommended": true
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_TokiVariant.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_TokiVariant-198x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FStatic-1_TokiVariant.webp&w=480&output=webp",
+          "label": "Variant #3",
+          "is_recommended": true
+        }
+      ],
+      "hype": 7,
+      "invest": 7,
+      "hype_delta": 0,
+      "invest_delta": 0,
+      "hype_score": 7,
+      "investment_score": 7,
+      "scores_confidence": "medium",
+      "status": "review",
+      "verification_status": "deterministic_baseline",
+      "paid": "",
+      "notes": "STATIC #1 (DC, 2027-02-10) új #1 sorozatindítás (CODY ZIGLAR / DIEGO OLORTEGUI, $6.99). Ratio variánsok: 1:25. Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
+      "source": "https://www.comicreleases.com/2026/11/dc-solicitations-february-2027/",
+      "source_url": "https://www.comicreleases.com/2026/11/dc-solicitations-february-2027/",
+      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
+      "checked_at": "2026-12-03",
+      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
+      "actual_sales": [],
+      "reviewRequired": true,
+      "demo": false,
+      "foc_days_left": 46,
+      "foc_status": "open"
+    },
+    {
       "id": "pw_667e001fcc11",
       "title": "BATMAN: SHADOW OF THE BAT #1",
       "publisher": "DC",
       "date": "2027-02-24",
       "release_date": "2027-02-24",
-      "foc_date": "2027-01-25",
-      "foc_estimated": true,
+      "foc_date": "2027-02-01",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 6.99,
       "writer": "DENIZ CAMP",
       "artist": "JAVIER RODRÍGUEZ",
       "covers": "JAVIER RODRÍGUEZ",
       "ratio": "1:25",
       "suggested_variants": [
-        "Variant"
+        "CVR G INC 1:25 STIPAN MORIAN CARD STOCK VAR",
+        "CVR B JORGE JIMENEZ CARD STOCK VAR",
+        "CVR C CHIS SAMNEE CARD STOCK VAR"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -214,7 +358,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 53,
+      "foc_days_left": 60,
       "foc_status": "open"
     },
     {
@@ -223,15 +367,18 @@
       "publisher": "DC",
       "date": "2027-02-24",
       "release_date": "2027-02-24",
-      "foc_date": "2027-01-25",
-      "foc_estimated": true,
+      "foc_date": "2027-02-01",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 6.99,
       "writer": "STEVE FOXE",
       "artist": "RICCARDO FEDERICI",
       "covers": "RICCARDO FEDERICI",
       "ratio": "1:25",
       "suggested_variants": [
-        "Variant"
+        "CVR G INC 1:25 MIKE PERKINS CARD STOCK VAR",
+        "CVR B BRIAN BOLLAND CARD STOCK VAR",
+        "CVR C FRANK CHO CARD STOCK VAR"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -297,7 +444,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 53,
+      "foc_days_left": 60,
       "foc_status": "open"
     },
     {
@@ -306,15 +453,18 @@
       "publisher": "DC",
       "date": "2027-02-10",
       "release_date": "2027-02-10",
-      "foc_date": "2027-01-11",
-      "foc_estimated": true,
+      "foc_date": "2027-01-18",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 4.99,
       "writer": "BRIAN BUCCELLATO",
       "artist": "CHRISTIAN DUCE",
       "covers": "CHRISTIAN DUCE",
       "ratio": "1:25",
       "suggested_variants": [
-        "Variant"
+        "CVR F INC 1:25 GABRIEL HARDMAN CARD STOCK VAR",
+        "CVR B DON AGUILLO CARD STOCK VAR",
+        "CVR C DAN MORA CARD STOCK VAR"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -373,7 +523,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 39,
+      "foc_days_left": 46,
       "foc_status": "open"
     },
     {
@@ -384,6 +534,7 @@
       "release_date": "2027-02-03",
       "foc_date": "2026-12-07",
       "foc_estimated": false,
+      "foc_source": "Kiadói solicitation",
       "price": 4.99,
       "writer": "PHILLIP KENNEDY JOHNSON",
       "artist": "NIC KLEIN",
@@ -462,6 +613,7 @@
       "release_date": "2027-02-03",
       "foc_date": "2026-12-21",
       "foc_estimated": false,
+      "foc_source": "Kiadói solicitation",
       "price": 4.99,
       "writer": "BRIAN MICHAEL BENDIS",
       "artist": "ANDREA SORRENTINO",
@@ -540,6 +692,7 @@
       "release_date": "2027-02-10",
       "foc_date": "2027-01-11",
       "foc_estimated": false,
+      "foc_source": "Kiadói solicitation",
       "price": 4.99,
       "writer": "WES CRAIG",
       "artist": "PERE PÉREZ",
@@ -604,6 +757,7 @@
       "release_date": "2027-02-17",
       "foc_date": "2027-01-18",
       "foc_estimated": false,
+      "foc_source": "Kiadói solicitation",
       "price": 4.99,
       "writer": "MIKKI KENDALL",
       "artist": "GEORGES JEANTY",
@@ -661,6 +815,7 @@
       "release_date": "2027-02-24",
       "foc_date": "2027-01-25",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Alyssa Wong",
       "artist": "Elisabetta D’Amico and Vincenzo Carratù",
@@ -744,6 +899,7 @@
       "release_date": "2027-01-20",
       "foc_date": "2026-12-14",
       "foc_estimated": false,
+      "foc_source": "Kiadói solicitation",
       "price": 4.99,
       "writer": "CODY ZIGLAR",
       "artist": "JUSTIN MASON",
@@ -815,6 +971,7 @@
       "release_date": "2027-01-20",
       "foc_date": "2026-12-14",
       "foc_estimated": false,
+      "foc_source": "Kiadói solicitation",
       "price": 5.99,
       "writer": "DAVE FILONI & RODNEY BARNES",
       "artist": "ANDREA DI VITO",
@@ -872,6 +1029,7 @@
       "release_date": "2027-02-24",
       "foc_date": "2027-01-25",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 3.99,
       "writer": "GRACE ELLIS and SADIE WILSON-FINLEY",
       "artist": "HANNAH TEMPLER and BRANDT&STEIN",
@@ -947,14 +1105,16 @@
       "date": "2027-02-10",
       "release_date": "2027-02-10",
       "foc_date": "2027-01-11",
-      "foc_estimated": true,
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 6.99,
       "writer": "KAMI GARCIA",
       "artist": "MICO SUAYAN and JASON BADOWER",
       "covers": "MARTIN SIMMONDS",
       "ratio": "",
       "suggested_variants": [
-        "Variant"
+        "CVR B JAY ANACLETO VAR",
+        "CVR C RILEY ROSSMO VAR"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -1010,234 +1170,23 @@
       "foc_status": "open"
     },
     {
-      "id": "pw_747a95492b55",
-      "title": "DC ALL IN SAGA: THE NEW GODS #1",
-      "publisher": "DC",
-      "date": "2027-01-13",
-      "release_date": "2027-01-13",
-      "foc_date": "2026-12-14",
-      "foc_estimated": true,
-      "price": 5.99,
-      "writer": "RAM V and ALEX PAKNADEL",
-      "artist": "JOAN URGELL",
-      "covers": "NIMIT MALAVIA",
-      "ratio": "",
-      "suggested_variants": [
-        "Variant"
-      ],
-      "scarcity_tier": "Magas kiadói nyomás",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/ALL-IN-SAGA-NEW-GODS-1-main-MALAVIA.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/ALL-IN-SAGA-NEW-GODS-1-main-MALAVIA-198x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FALL-IN-SAGA-NEW-GODS-1-main-MALAVIA.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/ALL-IN-SAGA-NEW-GODS-1-main-MALAVIA.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/ALL-IN-SAGA-NEW-GODS-1-main-MALAVIA-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FALL-IN-SAGA-NEW-GODS-1-main-MALAVIA.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/ALL-IN-SAGA-NEW-GODS-1-OTO-Alexander.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/ALL-IN-SAGA-NEW-GODS-1-OTO-Alexander-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FALL-IN-SAGA-NEW-GODS-1-OTO-Alexander.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": true
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/ALL-IN-SAGA-NEW-GODS-OTO-EOM.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/ALL-IN-SAGA-NEW-GODS-OTO-EOM-200x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FALL-IN-SAGA-NEW-GODS-OTO-EOM.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": true
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/ALL-IN-SAGA-NEW-GODS-oto-Fernandez-NOT-FINAL-COVER.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/ALL-IN-SAGA-NEW-GODS-oto-Fernandez-NOT-FINAL-COVER-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FALL-IN-SAGA-NEW-GODS-oto-Fernandez-NOT-FINAL-COVER.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": true
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/ALL-IN-SAGA-NEW-GODS-1-foil-Nguyen.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/ALL-IN-SAGA-NEW-GODS-1-foil-Nguyen-193x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FALL-IN-SAGA-NEW-GODS-1-foil-Nguyen.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": true
-        }
-      ],
-      "hype": 7,
-      "invest": 6,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 7,
-      "investment_score": 6,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "DC ALL IN SAGA: THE NEW GODS #1 (DC, 2027-01-13) új #1 sorozatindítás (RAM V and ALEX PAKNADEL / JOAN URGELL, $5.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/dc-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/dc-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 11,
-      "foc_status": "open"
-    },
-    {
-      "id": "pw_3527714d43e1",
-      "title": "ABSOLUTE BLACK CANARY #1",
-      "publisher": "DC",
-      "date": "2027-01-20",
-      "release_date": "2027-01-20",
-      "foc_date": "2026-12-21",
-      "foc_estimated": true,
-      "price": 4.99,
-      "writer": "PORNSAK PICHETSHOTE",
-      "artist": "BELÉN ORTEGA",
-      "covers": "BELÉN ORTEGA",
-      "ratio": "",
-      "suggested_variants": [
-        "Variant"
-      ],
-      "scarcity_tier": "Magas kiadói nyomás",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/Absolute-Black-Canary-MAIN.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/Absolute-Black-Canary-MAIN-198x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FAbsolute-Black-Canary-MAIN.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/Absolute-Black-Canary-MAIN.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/Absolute-Black-Canary-MAIN-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FAbsolute-Black-Canary-MAIN.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        }
-      ],
-      "hype": 7,
-      "invest": 6,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 7,
-      "investment_score": 6,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "ABSOLUTE BLACK CANARY #1 (DC, 2027-01-20) új #1 sorozatindítás (PORNSAK PICHETSHOTE / BELÉN ORTEGA, $4.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/dc-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/dc-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 18,
-      "foc_status": "open"
-    },
-    {
-      "id": "pw_6b831162c2f7",
-      "title": "HIDE NOR HAIR #1",
-      "publisher": "DC",
-      "date": "2027-01-06",
-      "release_date": "2027-01-06",
-      "foc_date": "2026-12-07",
-      "foc_estimated": true,
-      "price": 3.99,
-      "writer": "ADAM SMITH",
-      "artist": "BOB QUINN",
-      "covers": "BOB QUINN",
-      "ratio": "",
-      "suggested_variants": [
-        "Variant"
-      ],
-      "scarcity_tier": "Magas kiadói nyomás",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/Hide-Nor-Hair_1_Main.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/Hide-Nor-Hair_1_Main-194x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FHide-Nor-Hair_1_Main.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/Hide-Nor-Hair_1_Main.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/Hide-Nor-Hair_1_Main-194x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FHide-Nor-Hair_1_Main.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/Hide-Nor-Hair_1_OTO_Darnell_REV.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/Hide-Nor-Hair_1_OTO_Darnell_REV-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FHide-Nor-Hair_1_OTO_Darnell_REV.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": true
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/Hide-Nor-Hair_1_OTO_Henrichon.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/Hide-Nor-Hair_1_OTO_Henrichon-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FHide-Nor-Hair_1_OTO_Henrichon.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": true
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/Hide-Nor-Hair_1_OTO_Murkami.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/Hide-Nor-Hair_1_OTO_Murkami-232x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FHide-Nor-Hair_1_OTO_Murkami.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": true
-        }
-      ],
-      "hype": 7,
-      "invest": 6,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 7,
-      "investment_score": 6,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "HIDE NOR HAIR #1 (DC, 2027-01-06) új #1 sorozatindítás (ADAM SMITH / BOB QUINN, $3.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/dc-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/dc-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 4,
-      "foc_status": "soon"
-    },
-    {
       "id": "pw_0cf300a3ce67",
       "title": "GREEN LANTERN: DOOMED COSMOS #1",
       "publisher": "DC",
       "date": "2027-01-20",
       "release_date": "2027-01-20",
-      "foc_date": "2026-12-21",
-      "foc_estimated": true,
+      "foc_date": "2026-12-14",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 4.99,
       "writer": "DAN WATTERS",
       "artist": "KYLE HOTZ",
       "covers": "KYLE HOTZ",
       "ratio": "",
       "suggested_variants": [
-        "Variant"
+        "CVR B BJORN BARENDS CARD STOCK VAR",
+        "CVR C STEVE BEACH CARD STOCK VAR",
+        "CVR D ASHLEY WOOD CARD STOCK VAR"
       ],
       "scarcity_tier": "Magas kiadói nyomás",
       "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -1296,69 +1245,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 18,
-      "foc_status": "open"
-    },
-    {
-      "id": "pw_eea8c66fd28d",
-      "title": "DC’S CRAZY LITTLE SWAMP THING CALLED LOVE #1",
-      "publisher": "DC",
-      "date": "2027-02-04",
-      "release_date": "2027-02-04",
-      "foc_date": "2027-01-04",
-      "foc_estimated": true,
-      "price": 9.99,
-      "writer": "GUSTAVO DUARTE, MARY HALPERN-GRASER, YANN KREHL, TIM SEELEY, ASHLEY ALLEN, and more",
-      "artist": "GUSTAVO DUARTE, AARON CONLEY, STEVE LIEBER, and more",
-      "covers": "AMANDA CONNER",
-      "ratio": "",
-      "suggested_variants": [
-        "Variant"
-      ],
-      "scarcity_tier": "Magas kiadói nyomás",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/DCs-Crazy-little-swamp-thing-called-love-main-conner.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/DCs-Crazy-little-swamp-thing-called-love-main-conner-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FDCs-Crazy-little-swamp-thing-called-love-main-conner.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/DCs-Crazy-little-swamp-thing-called-love-main-conner.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/DCs-Crazy-little-swamp-thing-called-love-main-conner-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FDCs-Crazy-little-swamp-thing-called-love-main-conner.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/DCs-Crazy-little-swamp-thing-called-love-OTO-Cho-NOT-FINAL.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/DCs-Crazy-little-swamp-thing-called-love-OTO-Cho-NOT-FINAL-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FDCs-Crazy-little-swamp-thing-called-love-OTO-Cho-NOT-FINAL.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": true
-        }
-      ],
-      "hype": 7,
-      "invest": 6,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 7,
-      "investment_score": 6,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "DC’S CRAZY LITTLE SWAMP THING CALLED LOVE #1 (DC, 2027-02-04) új #1 sorozatindítás (GUSTAVO DUARTE, MARY HALPERN-GRASER, YANN KREHL, TIM SEELEY, ASHLEY ALLEN, and more / GUSTAVO DUARTE, AARON CONLEY, STEVE LIEBER, and more, $9.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/dc-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/dc-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 32,
+      "foc_days_left": 11,
       "foc_status": "open"
     },
     {
@@ -1369,6 +1256,7 @@
       "release_date": "2027-01-27",
       "foc_date": "2026-12-21",
       "foc_estimated": false,
+      "foc_source": "Kiadói solicitation",
       "price": 5.99,
       "writer": "JED MACKAY, STEPHEN GRAHAM JONES & RAINBOW ROWELL",
       "artist": "LUCAS WERNECK & ALESSANDRO CAPPUCCIO",
@@ -1431,6 +1319,7 @@
       "release_date": "2027-02-10",
       "foc_date": "2027-01-11",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Breyden Boyd",
       "artist": "Nathan Wells",
@@ -1521,6 +1410,7 @@
       "release_date": "2027-02-17",
       "foc_date": "2027-01-18",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 7.99,
       "writer": "Tini Howard",
       "artist": "Joe Jaro",
@@ -1576,6 +1466,7 @@
       "release_date": "2027-02-03",
       "foc_date": "2027-01-04",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 7.99,
       "writer": "David Pepose",
       "artist": "Ruben Rojas",
@@ -1657,8 +1548,9 @@
       "publisher": "Mad Cave",
       "date": "2027-02-03",
       "release_date": "2027-02-03",
-      "foc_date": "2027-01-04",
-      "foc_estimated": true,
+      "foc_date": "2027-01-11",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 4.99,
       "writer": "Benjamin Percy",
       "artist": "Hernán González",
@@ -1724,7 +1616,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 32,
+      "foc_days_left": 39,
       "foc_status": "open"
     },
     {
@@ -1733,8 +1625,9 @@
       "publisher": "Mad Cave",
       "date": "2027-02-17",
       "release_date": "2027-02-17",
-      "foc_date": "2027-01-18",
-      "foc_estimated": true,
+      "foc_date": "2027-01-25",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 4.99,
       "writer": "Meghan Fitzmartin",
       "artist": "Pablo Collar",
@@ -1807,7 +1700,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 46,
+      "foc_days_left": 53,
       "foc_status": "open"
     },
     {
@@ -1818,6 +1711,7 @@
       "release_date": "2027-02-17",
       "foc_date": "2027-01-18",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 6.99,
       "writer": "Tyler Crook",
       "artist": "Emily Schnall",
@@ -1907,7 +1801,8 @@
       "date": "2027-02-03",
       "release_date": "2027-02-03",
       "foc_date": "2027-01-04",
-      "foc_estimated": true,
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 4.99,
       "writer": "Paul Cornell",
       "artist": "Giorgia Sposito",
@@ -1963,96 +1858,14 @@
       "foc_status": "open"
     },
     {
-      "id": "pw_949dd2326ff3",
-      "title": "HEIR #1",
-      "publisher": "Mad Cave",
-      "date": "2027-01-13",
-      "release_date": "2027-01-13",
-      "foc_date": "2026-12-14",
-      "foc_estimated": true,
-      "price": 4.99,
-      "writer": "Christopher Golden and Amber Benson",
-      "artist": "Gavin Fullerton",
-      "covers": "Jamie McKelvie",
-      "ratio": "",
-      "suggested_variants": [
-        "Mike Mignola, Rebekah Isaacs, Marissa Louise, Chuma Hill, and Mike Mignola"
-      ],
-      "scarcity_tier": "Alacsony/közepes indie példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240484001011.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240484001011-196x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F60396240484001011.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240484001011.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240484001011-196x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F60396240484001011.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240484001061.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240484001061-197x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F60396240484001061.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240484001041.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240484001041-197x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F60396240484001041.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240484001031.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240484001031-197x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F60396240484001031.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240484001021.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240484001021-197x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F60396240484001021.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 7,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 7,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "HEIR #1 (Mad Cave, 2027-01-13) új #1 sorozatindítás (Christopher Golden and Amber Benson / Gavin Fullerton, $4.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/mad-cave-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/mad-cave-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 11,
-      "foc_status": "open"
-    },
-    {
       "id": "pw_3702860b2bed",
       "title": "SECRET AGENT X9 #1",
       "publisher": "Mad Cave",
       "date": "2027-01-27",
       "release_date": "2027-01-27",
-      "foc_date": "2026-12-28",
-      "foc_estimated": true,
+      "foc_date": "2027-01-04",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 4.99,
       "writer": "Dan DiDio",
       "artist": "Tom Derenick",
@@ -2132,7 +1945,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 25,
+      "foc_days_left": 32,
       "foc_status": "open"
     },
     {
@@ -2141,13 +1954,14 @@
       "publisher": "Vault",
       "date": "2027-01-20",
       "release_date": "2027-01-20",
-      "foc_date": "2026-12-21",
-      "foc_estimated": true,
+      "foc_date": "2026-12-14",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 4.99,
       "writer": "Tevagah and Matt Dinniman",
       "artist": "Laurel Pursuit Studio",
       "covers": "Nathan Gooden",
-      "ratio": "",
+      "ratio": "1:10, 1:15, 1:20",
       "suggested_variants": [
         "Yoshi Yoshitani, Todd Beats, Brett Bean, Katie Cook, Riley Rossmo, Tyler Walpole, Tony Moy, Clayton Crain, Frank Cho, Ryan Ottley, Doug Mahnke, Brett Bean, Luciano Fleitas, and Trish Forstner"
       ],
@@ -2194,7 +2008,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 18,
+      "foc_days_left": 11,
       "foc_status": "open"
     },
     {
@@ -2205,6 +2019,7 @@
       "release_date": "2027-01-06",
       "foc_date": "2026-12-07",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Mike Costa",
       "artist": "Jan Bazaldua",
@@ -2295,6 +2110,7 @@
       "release_date": "2027-02-10",
       "foc_date": "2027-01-11",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Jeff Lemire",
       "artist": "Dave Stewart, Dean Ormston, and Todd Klein",
@@ -2350,179 +2166,14 @@
       "foc_status": "open"
     },
     {
-      "id": "pw_30448e42ccbd",
-      "title": "LAKE TOTEM #1",
-      "publisher": "Image",
-      "date": "2027-01-06",
-      "release_date": "2027-01-06",
-      "foc_date": "2026-12-07",
-      "foc_estimated": true,
-      "price": 3.99,
-      "writer": "Sean Murphy",
-      "artist": "Sean Murphy and Corin Howell",
-      "covers": "Sean Murphy",
-      "ratio": "",
-      "suggested_variants": [
-        "Clay McCormack, Serena Bell, Fero Pe, and Blank Sketch"
-      ],
-      "scarcity_tier": "Alacsony/közepes indie példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305010000111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305010000111-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305010000111.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305010000111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305010000111-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305010000111.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305010000151.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305010000151-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305010000151.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305010000131.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305010000131-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305010000131.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305010000121.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305010000121-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305010000121.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 7,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 7,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "LAKE TOTEM #1 (Image, 2027-01-06) új #1 sorozatindítás (Sean Murphy / Sean Murphy and Corin Howell, $3.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/image-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/image-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 4,
-      "foc_status": "soon"
-    },
-    {
-      "id": "pw_3d7615bc8121",
-      "title": "EXQUISITE CORPSES BOOK OF THE DEAD #1",
-      "publisher": "Image",
-      "date": "2027-01-13",
-      "release_date": "2027-01-13",
-      "foc_date": "2026-12-14",
-      "foc_estimated": true,
-      "price": 9.99,
-      "writer": "Various",
-      "artist": "Various",
-      "covers": "Michael Walsh",
-      "ratio": "",
-      "suggested_variants": [
-        "Brian Level, Blank Sketch, Ito, Federico Mele, and Tula Lotay"
-      ],
-      "scarcity_tier": "Alacsony/közepes indie példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700111-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305011700111.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700111-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305011700111.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700171.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700171-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305011700171.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700161.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700161-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305011700161.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700151.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700151-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305011700151.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700141.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700141-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305011700141.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700121.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305011700121-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305011700121.jpg&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 7,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 7,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "EXQUISITE CORPSES BOOK OF THE DEAD #1 (Image, 2027-01-13) új #1 sorozatindítás (Various / Various, $9.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/image-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/image-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 11,
-      "foc_status": "open"
-    },
-    {
       "id": "pw_4deab1b49f7b",
       "title": "GEHENNA LUST FOR CONQUEST #1",
       "publisher": "Image",
       "date": "2027-01-20",
       "release_date": "2027-01-20",
-      "foc_date": "2026-12-21",
-      "foc_estimated": true,
+      "foc_date": "2026-12-14",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 3.99,
       "writer": "Patrick Kindlon and Marco Ferrari",
       "artist": "Maurizio Rosenzweig",
@@ -2602,98 +2253,8 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 18,
+      "foc_days_left": 11,
       "foc_status": "open"
-    },
-    {
-      "id": "pw_0ba1076322bc",
-      "title": "TERRITORY #1",
-      "publisher": "Image",
-      "date": "2027-01-06",
-      "release_date": "2027-01-06",
-      "foc_date": "2026-12-07",
-      "foc_estimated": true,
-      "price": 3.99,
-      "writer": "Joe Pruett",
-      "artist": "Philippe Xavier",
-      "covers": "Philippe Xavier",
-      "ratio": "",
-      "suggested_variants": [
-        "Brandon Peterson, Joe Benitez, Stevan Subic, and Brandon Peterson"
-      ],
-      "scarcity_tier": "Alacsony/közepes indie példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100111-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305013100111.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100111-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305013100111.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100161.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100161-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305013100161.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100151.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100151-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305013100151.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100141.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100141-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305013100141.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100131.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100131-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305013100131.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100121.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305013100121-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305013100121.jpg&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 7,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 7,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "TERRITORY #1 (Image, 2027-01-06) új #1 sorozatindítás (Joe Pruett / Philippe Xavier, $3.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/image-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/image-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 4,
-      "foc_status": "soon"
     },
     {
       "id": "pw_d9cd874fb1c3",
@@ -2701,13 +2262,14 @@
       "publisher": "Image",
       "date": "2027-01-27",
       "release_date": "2027-01-27",
-      "foc_date": "2026-12-28",
-      "foc_estimated": true,
+      "foc_date": "2027-01-04",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 4.99,
       "writer": "Tate Brombal",
       "artist": "Matt Emmons and Giovanna Niro",
       "covers": "Matt Emmons and Giovanna Niro",
-      "ratio": "",
+      "ratio": "1:25, 1:50, 1:100",
       "suggested_variants": [
         "Ladrönn, Tom Whalen, Juni Ba, Luke Preece, Arist Deyn, and Blank Sketch"
       ],
@@ -2782,76 +2344,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 25,
-      "foc_status": "open"
-    },
-    {
-      "id": "pw_6e2b5bcd2864",
-      "title": "INNEN #1",
-      "publisher": "Image",
-      "date": "2027-01-20",
-      "release_date": "2027-01-20",
-      "foc_date": "2026-12-21",
-      "foc_estimated": true,
-      "price": 3.99,
-      "writer": "Robert Windom",
-      "artist": "Mirko Colak",
-      "covers": "Mirko Colak",
-      "ratio": "",
-      "suggested_variants": [
-        "Jae Lee and Jae Lee"
-      ],
-      "scarcity_tier": "Alacsony/közepes indie példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305015500111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305015500111-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305015500111.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305015500111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305015500111-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305015500111.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305015500131.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305015500131-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305015500131.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305015500121.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305015500121-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305015500121.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 7,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 7,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "INNEN #1 (Image, 2027-01-20) új #1 sorozatindítás (Robert Windom / Mirko Colak, $3.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/image-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/image-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 18,
+      "foc_days_left": 32,
       "foc_status": "open"
     },
     {
@@ -2862,6 +2355,7 @@
       "release_date": "2027-01-13",
       "foc_date": "2026-12-14",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Jenna Ayoub",
       "artist": "Damali Beatty",
@@ -2952,6 +2446,7 @@
       "release_date": "2027-01-06",
       "foc_date": "2026-12-07",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Michael E. Uslan and Steven S. DeKnight",
       "artist": "Sebastián Cabrol",
@@ -3042,6 +2537,7 @@
       "release_date": "2027-01-27",
       "foc_date": "2026-12-28",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 8.99,
       "writer": "Melissa Flores and Michael W. Conrad",
       "artist": "Ryan Kelly and Jenna Cha",
@@ -3125,6 +2621,7 @@
       "release_date": "2027-02-17",
       "foc_date": "2027-01-18",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Hannah Rose May",
       "artist": "Andrea Scalmazzi",
@@ -3208,6 +2705,7 @@
       "release_date": "2027-02-24",
       "foc_date": "2027-01-25",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Mark Russell",
       "artist": "John Bivens",
@@ -3277,6 +2775,7 @@
       "release_date": "2027-02-10",
       "foc_date": "2027-01-11",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Jeremy Lambert",
       "artist": "Jordie Bellaire, Becca Carey, and Claire Roe",
@@ -3346,6 +2845,7 @@
       "release_date": "2027-02-24",
       "foc_date": "2027-01-25",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Peter Murrieta",
       "artist": "El Torres, David Rubín, and David Rubín",
@@ -3413,8 +2913,9 @@
       "publisher": "Titan",
       "date": "2027-02-10",
       "release_date": "2027-02-10",
-      "foc_date": "2027-01-11",
-      "foc_estimated": true,
+      "foc_date": "2027-01-18",
+      "foc_estimated": false,
+      "foc_source": "Lunar Distribution",
       "price": 4.99,
       "writer": "Roman Dirge",
       "artist": "Roman Dirge",
@@ -3494,7 +2995,7 @@
       "actual_sales": [],
       "reviewRequired": true,
       "demo": false,
-      "foc_days_left": 39,
+      "foc_days_left": 46,
       "foc_status": "open"
     },
     {
@@ -3505,6 +3006,7 @@
       "release_date": "2027-02-10",
       "foc_date": "2027-01-11",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 24.99,
       "writer": "Jim Zub",
       "artist": "Jésus Merino",
@@ -3553,220 +3055,6 @@
       "foc_status": "open"
     },
     {
-      "id": "pw_482b8a4f6cc1",
-      "title": "RED SONJA 80 PAGE GIANT #1",
-      "publisher": "Dynamite",
-      "date": "2027-01-13",
-      "release_date": "2027-01-13",
-      "foc_date": "2026-12-14",
-      "foc_estimated": true,
-      "price": 9.99,
-      "writer": "various",
-      "artist": "various",
-      "covers": "Roberto Castro",
-      "ratio": "",
-      "suggested_variants": [
-        "Cover A (Alap borító)"
-      ],
-      "scarcity_tier": "Közepes példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513037130001011.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513037130001011-198x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513037130001011.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513037130001011.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513037130001011-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513037130001011.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513037130001021.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513037130001021-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513037130001021.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 6,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 6,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "RED SONJA 80 PAGE GIANT #1 (Dynamite, 2027-01-13) új #1 sorozatindítás (various / various, $9.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/dynamite-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/dynamite-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 11,
-      "foc_status": "open"
-    },
-    {
-      "id": "pw_b4d5424f8e38",
-      "title": "THUNDERCATS 85 #1",
-      "publisher": "Dynamite",
-      "date": "2027-01-06",
-      "release_date": "2027-01-06",
-      "foc_date": "2026-12-07",
-      "foc_estimated": true,
-      "price": 4.99,
-      "writer": "George Kambadais",
-      "artist": "George Kambadais",
-      "covers": "George Kambadais",
-      "ratio": "",
-      "suggested_variants": [
-        "Drew Moss, Craig Rousseau, Federico Mele, Blank Authentix, Craig Rousseau, Premium Mystery Blind Bag, Drew Moss, Federico Mele, Craig Rousseau, Drew Moss, and George Kambadais Metal Premium"
-      ],
-      "scarcity_tier": "Közepes példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701011.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701011-198x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513036860701011.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701011.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701011-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513036860701011.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701091.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701091-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513036860701091.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701081.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701081-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513036860701081.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701071.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701071-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513036860701071.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701061.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701061-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513036860701061.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701051.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036860701051-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513036860701051.jpg&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 6,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 6,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "THUNDERCATS 85 #1 (Dynamite, 2027-01-06) új #1 sorozatindítás (George Kambadais / George Kambadais, $4.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/dynamite-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/dynamite-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 4,
-      "foc_status": "soon"
-    },
-    {
-      "id": "pw_c2a46a0c8037",
-      "title": "VAMPIRELLA 80 PAGE GIANT #1",
-      "publisher": "Dynamite",
-      "date": "2027-01-13",
-      "release_date": "2027-01-13",
-      "foc_date": "2026-12-14",
-      "foc_estimated": true,
-      "price": 9.99,
-      "writer": "various",
-      "artist": "various",
-      "covers": "Roberto Castro",
-      "ratio": "",
-      "suggested_variants": [
-        "Cover A (Alap borító)"
-      ],
-      "scarcity_tier": "Közepes példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513037131701011.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513037131701011-198x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513037131701011.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513037131701011.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513037131701011-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513037131701011.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513037131701021.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513037131701021-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513037131701021.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 6,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 6,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "VAMPIRELLA 80 PAGE GIANT #1 (Dynamite, 2027-01-13) új #1 sorozatindítás (various / various, $9.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/dynamite-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/dynamite-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 11,
-      "foc_status": "open"
-    },
-    {
       "id": "pw_2b4854475337",
       "title": "B.P.R.D.: Declassified #1",
       "publisher": "Dark Horse",
@@ -3774,6 +3062,7 @@
       "release_date": "2027-02-17",
       "foc_date": "2027-01-18",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Mike Mignola and Chris Roberson",
       "artist": "Dave Stewart and Mike Norton",
@@ -3836,6 +3125,7 @@
       "release_date": "2027-02-10",
       "foc_date": "2027-01-11",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Ben Kahn",
       "artist": "Heather Breckel, Frank Cvetkovic, and Natalie Nardozza",
@@ -3919,6 +3209,7 @@
       "release_date": "2027-02-03",
       "foc_date": "2027-01-04",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Mike Johnson and K. Perkins",
       "artist": "Aviv Or and Valentina Bianconi",
@@ -3988,61 +3279,6 @@
       "foc_status": "open"
     },
     {
-      "id": "pw_1a0222e5f1da",
-      "title": "JIM #1",
-      "publisher": "Independent",
-      "date": "2027-01-20",
-      "release_date": "2027-01-20",
-      "foc_date": "2026-12-21",
-      "foc_estimated": true,
-      "price": 6.99,
-      "writer": "Jim Woodring",
-      "artist": "Jim Woodring",
-      "covers": "Jim Woodring",
-      "ratio": "",
-      "suggested_variants": [
-        "Cover A (Alap borító)"
-      ],
-      "scarcity_tier": "Közepes példányszám",
-      "comp_title": "Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
-      "skills_triggered": [
-        "DeterministicBaseline"
-      ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/61520081637700111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/61520081637700111-230x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F61520081637700111.jpg&w=480&output=webp",
-      "cover_gallery": [
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/61520081637700111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/61520081637700111-230x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F61520081637700111.jpg&w=480&output=webp",
-          "label": "Cover A",
-          "is_recommended": false
-        }
-      ],
-      "hype": 6,
-      "invest": 6,
-      "hype_delta": 0,
-      "invest_delta": 0,
-      "hype_score": 6,
-      "investment_score": 6,
-      "scores_confidence": "medium",
-      "status": "review",
-      "verification_status": "deterministic_baseline",
-      "paid": "",
-      "notes": "JIM #1 (Independent, 2027-01-20) új #1 sorozatindítás (Jim Woodring / Jim Woodring, $6.99). Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni.",
-      "source": "https://www.comicreleases.com/2026/10/fantagraphics-january-2027-solicitations/",
-      "source_url": "https://www.comicreleases.com/2026/10/fantagraphics-january-2027-solicitations/",
-      "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
-      "checked_at": "2026-12-03",
-      "first_appearance": "Nincs külön kiemelt új karakter-debütálás a szinopszisban",
-      "actual_sales": [],
-      "reviewRequired": true,
-      "demo": false,
-      "foc_days_left": 18,
-      "foc_status": "open"
-    },
-    {
       "id": "pw_bd5d6a41f1fb",
       "title": "Star Trek: Gold Key Era #1",
       "publisher": "IDW",
@@ -4050,6 +3286,7 @@
       "release_date": "2027-02-03",
       "foc_date": "2027-01-04",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 5.99,
       "writer": "Various",
       "artist": "Unknown",
@@ -4112,6 +3349,7 @@
       "release_date": "2027-01-20",
       "foc_date": "2026-12-21",
       "foc_estimated": true,
+      "foc_source": "Becsült (megjelenés előtti ~4. hét hétfője)",
       "price": 4.99,
       "writer": "Cullen Bunn",
       "artist": "Marika Cresta, AndWorld Design, and Ronda Pattison",

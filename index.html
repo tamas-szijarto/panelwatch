@@ -294,7 +294,7 @@
       const est = item.foc_estimated ? " (becsült)" : "";
       const tip = item.foc_estimated
         ? "Becsült FOC: a megjelenés előtti ~4. hét hétfője. Ellenőrizd a boltodnál."
-        : "A kiadó által közölt FOC (Final Order Cutoff).";
+        : `Pontos FOC (Final Order Cutoff) – forrás: ${item.foc_source || "kiadói solicitation"}. A boltod saját határideje korábbi lehet.`;
       if (days < 0) {
         return `<span title="${tip}" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">FOC lejárt: ${item.foc_date}${est}</span>`;
       }

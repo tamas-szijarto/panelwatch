@@ -34,6 +34,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
+from foc_sources import LUNAR_SOURCE, fetch_lunar_foc_index, series_key
 from deterministic_extractor import (
     ExtractedDebut,
     SolicitationPageParser,
@@ -69,6 +70,7 @@ EXTRACTOR_SCHEMA = 42
 MAX_LATEST_POSTS = int(os.getenv("PANELWATCH_MAX_POSTS", "30"))
 DEEP_DIVE_THRESHOLD = int(os.getenv("PANELWATCH_DEEP_DIVE_THRESHOLD", "6"))
 MAX_DEEP_DIVE_CANDIDATES = int(os.getenv("PANELWATCH_MAX_DEEP_DIVES", "24"))
+USE_LUNAR_FOC = os.getenv("PANELWATCH_LUNAR_FOC", "1") != "0"
 FOC_WARN_DAYS = int(os.getenv("PANELWATCH_FOC_WARN_DAYS", "7"))
 ALERT_MIN_SCORE = int(os.getenv("PANELWATCH_ALERT_MIN_SCORE", "8"))
 ALERT_MIN_DELTA = int(os.getenv("PANELWATCH_ALERT_MIN_DELTA", "2"))
@@ -485,6 +487,7 @@ def apply_foc_status(comic: dict[str, Any], today: date, warn_days: int = FOC_WA
         try:
             foc = estimate_foc(date.fromisoformat(str(comic.get("release_date") or "")))
             estimated = True
+            comic["foc_source"] = "Becsült (megjelenés előtti ~4. hét hétfője)"
         except ValueError:
             foc = None
     if foc is None:
@@ -625,6 +628,9 @@ def main() -> None:
     )
     print(f"[Scout] Discovered {len(posts)} solicitation posts/archives.")
 
+    # Distributor FOC catalog: exact per-title FOC / in-store dates.
+    lunar_index = fetch_lunar_foc_index(today, fetch_url) if USE_LUNAR_FOC else {}
+
     fetched_pages: dict[str, tuple[str, PageParser, str]] = {}
 
     def _fetch_one(p: dict[str, str]) -> tuple[str, str, PageParser, str]:
@@ -716,13 +722,36 @@ def main() -> None:
     ai_calls = 0
 
     for debut, post_url, primary_cov, fallback_cov, gallery in extracted_items:
+        # Distributor data wins over the solicitation text (dates shift after solicitation).
+        lunar_hit = lunar_index.get(series_key(debut.title) or "")
+        if lunar_hit and (lunar_hit["one_shot"] or lunar_hit["reprint"]):
+            kind = "one-shot" if lunar_hit["one_shot"] else "facsimile/reprint"
+            print(f"[FOC] Skipped {debut.title}: Lunar lists it as {kind}, not a new series.")
+            continue
+        if lunar_hit:
+            debut.foc_date = lunar_hit["foc"] or debut.foc_date
+            debut.release_date = lunar_hit["instore"] or debut.release_date
+            generic = all(v.lower() in ("variant", "variants") for v in debut.suggested_variants)
+            if lunar_hit["variants"] and (generic or not debut.suggested_variants):
+                debut.suggested_variants = lunar_hit["variants"][:6]
+            if lunar_hit["ratio_variants"] and not debut.ratio:
+                debut.ratio = ", ".join(
+                    sorted({m for v in lunar_hit["ratio_variants"] for m in re.findall(r"1:\d+", v)},
+                           key=lambda r: int(r.split(":")[1]))
+                )
+            foc_source = LUNAR_SOURCE
+        else:
+            foc_source = "Kiadói solicitation" if debut.foc_date else ""
+
         rel_date = debut.release_date or today.isoformat()
         try:
             rel_dt = date.fromisoformat(rel_date)
         except ValueError:
             rel_dt = None
-        # Keep only releases from the current month up to the end of the look-ahead window.
-        if rel_dt is None or rel_dt < today or rel_dt > win_end:
+        # Not yet released and within the look-ahead window. Distributor-confirmed dates
+        # may legitimately fall later than the solicitation month (e.g. delayed books).
+        max_dt = win_end + timedelta(days=92) if lunar_hit else win_end
+        if rel_dt is None or rel_dt < today or rel_dt > max_dt:
             continue
         cid = stable_id(debut.publisher, debut.title, rel_date)
         if cid in all_comics:
@@ -793,6 +822,7 @@ def main() -> None:
             "release_date": rel_date,
             "foc_date": debut.foc_date,
             "foc_estimated": False,
+            "foc_source": foc_source,
             "price": debut.price,
             "writer": debut.writer,
             "artist": debut.artist,

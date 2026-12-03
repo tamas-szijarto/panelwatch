@@ -176,3 +176,48 @@ def test_foc_status_flags_and_expiry():
     warn = collect.foc_warnings([exact, {"foc_status": "open"}])
     assert [w["foc_date"] for w in warn] == ["2026-12-07"]
     assert "FOC 2026-12-07" in collect.build_alert_text([], warn)
+
+
+LUNAR_HTML = """
+<div class="imageitem productdetail" data-title="ABSOLUTE JUSTICE #1 (OF 5) CVR A JUAN FERREYRA" data-foc="01/11/2027" data-instore="04/07/2027" data-code="A1"></div>
+<div class="imageitem productdetail" data-title="ABSOLUTE JUSTICE #1 (OF 5) CVR I INC 1:25 RAFAEL ALBUQUERQUE CARD STOCK VAR" data-foc="01/11/2027" data-instore="04/07/2027" data-code="A2"></div>
+<div class="imageitem productdetail" data-title="ABSOLUTE JUSTICE #1 (OF 5) CVR J INC 1:50 ARTGERM VAR" data-foc="01/11/2027" data-instore="04/07/2027" data-code="A3"></div>
+<div class="imageitem productdetail" data-title="ABSOLUTE JUSTICE #1 (BUNDLE OF 10) (NET)" data-foc="01/04/2027" data-instore="04/07/2027" data-code="A4"></div>
+<div class="imageitem productdetail" data-title="THE SWAMP THING HALLOWED GROUND #1 CVR A" data-foc="01/25/2027" data-instore="02/24/2027" data-code="S1"></div>
+<div class="imageitem productdetail" data-title="ABSOLUTE JUSTICE #2 CVR A" data-foc="02/08/2027" data-instore="05/05/2027" data-code="A5"></div>
+"""
+
+
+def test_lunar_foc_index_parsing_and_matching():
+    from foc_sources import build_foc_index, parse_lunar_products, series_key
+
+    idx = build_foc_index(parse_lunar_products(LUNAR_HTML))
+    aj = idx[series_key("Absolute Justice #1")]
+    assert (aj["foc"], aj["instore"]) == ("2027-01-11", "2027-04-07")  # bundle ignored
+    assert aj["ratio_variants"][0].startswith("CVR J INC 1:50")  # rarest first
+    assert series_key("The Swamp Thing: Hallowed Ground #1") in idx
+    assert series_key("Absolute Justice #2") is None
+    assert len(idx) == 2
+
+
+def test_lunar_fetch_never_raises():
+    import foc_sources
+
+    def boom(url, timeout=25):
+        raise OSError("offline")
+
+    assert foc_sources.fetch_lunar_foc_index(date(2026, 12, 3), boom, weeks_back=0, weeks_ahead=1, pause_s=0) == {}
+
+
+def test_lunar_flags_one_shots_and_facsimiles():
+    from foc_sources import build_foc_index, parse_lunar_products
+
+    page = (
+        '<div class="imageitem productdetail" data-title="JIM #1 FACSIMILE EDITION" data-foc="12/07/2026" data-instore="01/20/2027"></div>'
+        '<div class="imageitem productdetail" data-title="ABSOLUTE BLACK CANARY #1 (ONE SHOT) CVR A BELEN ORTEGA" data-foc="12/14/2026" data-instore="01/20/2027"></div>'
+        '<div class="imageitem productdetail" data-title="INNEN #1 CVR A JAE LEE" data-foc="12/14/2026" data-instore="01/20/2027"></div>'
+    )
+    idx = build_foc_index(parse_lunar_products(page))
+    assert idx["JIM"]["reprint"] and not idx["JIM"]["one_shot"]
+    assert idx["ABSOLUTEBLACKCANARY"]["one_shot"]
+    assert not idx["INNEN"]["one_shot"] and not idx["INNEN"]["reprint"]
