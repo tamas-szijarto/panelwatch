@@ -1,36 +1,25 @@
-# PanelWatch — GitHub Pages edition
+# PanelWatch — Skilled AI Agentic GitHub Pages Edition
 
-Magyar nyelvű, statikus képregény-megjelenés követő prototípus. A GitHub Actions naponta begyűjti a következő két hónap katalógusjelöltjeit, a GitHub Pages pedig kiszolgálja a felületet.
+Magyar nyelvű, több-ügynökös (Multi-Agent) `#1` képregény-megjelenés és hype-követő alkalmazás. A GitHub Actions minden szerdán (a kiadói bejelentések napján) automatikusan lefuttatja a **Skilled AI Agent** folyamatot, a GitHub Pages pedig kiszolgálja a borítónézetes felületet.
 
-## Fontos adatvédelmi határ
+## Implementált AI Agent Képességek (Skills)
 
-- A Pages weboldal és a `data/releases.json` **publikus**.
-- A saját gyűjteményed, beszerzési áraiddal és jegyzeteiddel a böngésződ `localStorage` tárhelyére kerül. Ez nem szinkronizál eszközök között, és böngészőadat-törléskor elveszhet.
-- A saját gyűjteményt/árakat soha ne commitold a publikus repositoryba.
-- Exportáld rendszeresen a felületen található JSON export funkcióval, és tartsd biztonságos, privát helyen.
+1. **Stateful Memory:** Betölti az előző `data/releases.json` állapotot, kiszámolja a heti `hype_delta` és `invest_delta` változásokat, és elkerüli a már frissen elemzett füzetek felesleges újrafuttatását.
+2. **Scout & Extractor Agent:** Feltérképezi a `comicreleases.com` Solicitations kategóriáját (keresési fallbackkel), kiszűri a one-shot, facsimile, reprint és TPB kiadásokat, és kinyeri a borítóképeket (`cover_image`).
+3. **Fast Triage Skill (`gemini-3.5-flash-lite`):** Gyors előszűrést végez minden `#1` jelöltön, és csak a kiemelt potenciállal rendelkező füzeteket küldi tovább drágább élő keresésre és képelemzésre.
+4. **Skilled Market & Key Analyst (`gemini-3-flash` + Google Search):**
+   - **KeyIssueForensics:** Rejtett első megjelenések és kiadói kulcsszavak azonosítása.
+   - **CreatorPedigree:** Írói és rajzolói múlt értékelése (különös tekintettel az alacsonyabb példányszámú indie `#1` indításokra).
+   - **VariantArbitrage:** Incentive variánsok (`1:25`, `1:50`, `1:100`) és kiemelt borítóművészek azonosítása.
+   - **FOCVelocity:** Előrendelési lendület és korai 2. nyomások figyelése.
+5. **Multimodal Visual Cover Critic:** A borítóképet közvetlenül Gemini Vision bemeneten keresztül értékeli (`Art: 1–10` pontszám és magyar nyelvű vizuális kritika).
+6. **Breakout Alerting:** Opcionális Discord (`DISCORD_WEBHOOK_URL`) vagy Telegram (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`) értesítés kiemelkedő (`>= 8/10`) vagy gyorsan erősödő (`+Δ`) megjelenésekről.
 
-## Telepítés GitHub Free-fiókkal
+## Telepítés és Push
 
-1. Hozz létre egy **public** repositoryt `panelwatch` néven.
-2. Töltsd fel ennek a csomagnak a teljes tartalmát a repository gyökerébe (ne a ZIP-et töltsd fel, hanem a kicsomagolt fájlokat).
-3. GitHubon: **Settings → Pages → Build and deployment → Source: Deploy from a branch**.
-4. Válaszd a `main` branch-et és a `/(root)` mappát, majd Save.
-5. Várd meg a Pages buildet; a címed jellemzően `https://FELHASZNALONEV.github.io/panelwatch/` lesz.
-6. A napi adatgyűjtés automatikusan indul. Kézzel: **Actions → Update PanelWatch release candidates → Run workflow**.
-
-## Mit gyűjt az automatizmus?
-
-A `scripts/collect.py` a FindMeComics solicitations oldalairól keresi a `NEW #1` jelölteket a futás napjától számított két hónapos időablakban. A találatokat `candidate` / `review` státusszal rögzíti. A jelölés **nem bizonyítja**, hogy valódi új ongoing vagy minisorozat-indításról van szó. A one-shot, special, facsimile, manga és gyűjteményes kiadások kizárása részben cím-alapú; emberi ellenőrzés szükséges.
-
-A gyűjtő jelenlegi verziója nem tölti ki megbízhatóan a kreatív stábot, borítókat, első megjelenéseket vagy lezárt másodpiaci eladásokat. Az 5/10 pontszámok semleges alapértékek, nem piaci ajánlások. A scraper forrásoldalának HTML-változása vagy hozzáférési korlátozása megakaszthatja a gyűjtést; az Actions futási naplóját ellenőrizd.
-
-## Fájlok
-
-- `index.html` — webes felület
-- `data/releases.json` — publikus jelölt-adatbázis
-- `scripts/collect.py` — jelöltgyűjtő
-- `.github/workflows/update.yml` — napi és kézi GitHub Actions futtatás
-
-## Licenc és forrás
-
-A projekt prototípus. A katalógusadatok és borítóképek jogállását, attribúcióját és az adott forrás feltételeit publikálás előtt ellenőrizd. A kiadói védjegyek és borítók a jogtulajdonosoké.
+```bash
+git pull --rebase origin main
+git add scripts/collect.py .github/workflows/update.yml index.html README.md
+git commit -m "feat: integrate full Skilled AI Agent architecture, vision critic, and memory"
+git push origin main
+```
