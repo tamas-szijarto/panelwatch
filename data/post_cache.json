@@ -1,0 +1,84 @@
+{
+  "https://www.comicreleases.com/2026/11/boom-february-2027-solicitations/": {
+    "sha256": "84893729acd6097c57deb59b1b314a24844f4e53ebed65b81b6f4cb7a1c92f95",
+    "updated_at": "2026-12-03",
+    "debuts": [
+      {
+        "title": "The Carvers #1",
+        "publisher": "BOOM!",
+        "release_date": "2027-02-10",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Breyden Boyd",
+        "artist": "Nathan Wells",
+        "covers": "Nathan Wells",
+        "suggested_variants": [
+          "Cover B (Dressed)",
+          "Andrade Variant",
+          "Design Variant",
+          "Glow in the Dark Variant",
+          "Full Art Variant",
+          "Wells Full Art",
+          "Horvath Full Art"
+        ],
+        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501011.webp",
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "Max enters the foster system and meets the Carvers, discovering that his new seemingly charming family hides a bloody and murderous secret."
+      },
+      {
+        "title": "The O.Z. #1",
+        "publisher": "BOOM!",
+        "release_date": "2027-02-03",
+        "foc_date": "",
+        "price": 7.99,
+        "writer": "David Pepose",
+        "artist": "Ruben Rojas",
+        "covers": "Jenny Frison",
+        "suggested_variants": [
+          "Cover B (Dressed)",
+          "Mooneyham Variant",
+          "House Full Art",
+          "Frison Full Art"
+        ],
+        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401389501011.webp",
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "War veteran Dorothy Gale's granddaughter is stranded by a tornado in the magical land of Oz, plunging her into a gritty war-torn landscape resembling the conflicts of today."
+      }
+    ]
+  },
+  "https://www.comicreleases.com/2026/10/boom-january-2027-solicitations/": {
+    "sha256": "2aa1e6b212da58ecd1c18470f1742cd00f3a17ba651d954c6f0fff84f0a15cf7",
+    "updated_at": "2026-12-03",
+    "debuts": [
+      {
+        "title": "Hellraiser: Hellbound Hearts #1",
+        "publisher": "BOOM!",
+        "release_date": "2027-01-06",
+        "foc_date": "",
+        "price": 4.99,
+        "writer": "Mike Costa",
+        "artist": "Jan Bazaldua",
+        "covers": "Jim Cheung",
+        "suggested_variants": [
+          "Cover B (Jan Bazaldua)",
+          "Cover C (Trevor Hairsine)",
+          "Cover D (Jim Cheung)",
+          "Cover E (TBA)",
+          "Cover F (Monk)",
+          "Cover G (Ito)",
+          "Cover H (TBA)",
+          "Cover I (Jim Cheung)"
+        ],
+        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/84428401393201051.jpg",
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "blurb_summary": "Horror guru Mike Costa and artist Jan Bazaldua kick off a new ongoing series in Clive Barker's Hellraiser mythos, featuring a group of friends trying to keep the Puzzle Box from ever being opened again."
+      }
+    ]
+  }
+}
