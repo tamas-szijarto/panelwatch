@@ -383,3 +383,26 @@ def test_prh_letters_survive_irregular_incentive_item_codes():
     assert [g["label"] for g in out] == ["Cover A", "Cover B", "Cover D 1:25", "Cover E", "Cover F 1:100"]
     assert [g["is_recommended"] for g in out] == [False, True, True, False, True]
     assert collect.variants_without_image(out, rec) == []
+
+
+# ---- One-shots ----------------------------------------------------------------
+
+def test_prose_mention_of_a_one_shot_does_not_flag_a_series():
+    from deterministic_extractor import extract_debuts_deterministically
+
+    text = (
+        "Marvel January 2027 Solicitations\n"
+        "NEW SAGA #1\nWriter(s): A WRITER\nArtist(s): AN ARTIST\n32 PGS./Rated T+ …$4.99\n"
+        "Following last year's one-shot, the saga becomes a full ongoing series with a lot of room to grow.\n"
+        "ONE OFF GAG #1\nWriter(s): B WRITER\nArtist(s): B ARTIST\n32 PGS./ONE-SHOT/Rated T …$4.99\n"
+        "A standalone issue that ends in one sitting and then goes away again.\n" + "x" * 150
+    )
+    out = extract_debuts_deterministically("u", "Marvel", text, None, date(2026, 12, 1), date(2027, 2, 28))
+    assert {d.title: d.kind for d in out} == {"NEW SAGA #1": "series", "ONE OFF GAG #1": "one-shot"}
+
+
+def test_one_shot_format_reaches_triage_and_analyst_prompt():
+    debut = _debut(title="ONE OFF GAG #1", kind="one-shot")
+    assert "Format: one-shot" in triage.triage_input(debut)
+    assert "one-shot (standalone issue" in collect._debut_brief(debut)
+    assert "one-shot" in collect._heuristic_evaluation(debut).analyst_notes_hu

@@ -148,7 +148,7 @@ def _grounding_sources(resp: Any, limit: int = 4) -> list[dict[str, str]]:
 
 LATEST_MONTHS = int(os.getenv("PANELWATCH_LATEST_MONTHS", "2"))
 # Bump whenever extraction rules change, so cached post results are re-parsed.
-EXTRACTOR_SCHEMA = 42
+EXTRACTOR_SCHEMA = 43  # 43: one-shots are extracted (kind field)
 MAX_LATEST_POSTS = int(os.getenv("PANELWATCH_MAX_POSTS", "30"))
 DEEP_DIVE_THRESHOLD = int(os.getenv("PANELWATCH_DEEP_DIVE_THRESHOLD", "6"))
 # Free tier: gemini-4-hydrogen allows only ~20 requests/day per project, so the most
@@ -491,7 +491,7 @@ def _heuristic_evaluation(debut: ExtractedDebut, triage_result: Optional[dict] =
         else "Nincs külön kiemelt új karakter-debütálás a szinopszisban"
     )
     notes_hu = (
-        f"{debut.title} ({debut.publisher}, {debut.release_date}) új #1 sorozatindítás "
+        f"{debut.title} ({debut.publisher}, {debut.release_date}) {'one-shot (önálló füzet)' if debut.kind == 'one-shot' else 'új #1 sorozatindítás'} "
         f"({debut.writer} / {debut.artist}, ${debut.price:.2f}). "
         f"{'Ratio variánsok: ' + debut.ratio + '. ' if debut.ratio else ''}"
         f"Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni."
@@ -596,6 +596,7 @@ def _debut_brief(debut: ExtractedDebut, triage_result: Optional[dict] = None) ->
     lines = [
         f"- Title: {debut.title}",
         f"- Publisher: {debut.publisher}",
+        f"- Format: {'one-shot (standalone issue, no ongoing run)' if debut.kind == 'one-shot' else 'new series #1'}",
         f"- Release Date: {debut.release_date}",
         f"- Cover Price: ${debut.price:.2f}",
         f"- Writer: {debut.writer}",
@@ -1232,10 +1233,11 @@ def main() -> None:
         if lunar_hit and lunar_hit.get("only_later_printings"):
             print(f"[FOC] Skipped {debut.title}: original FOC passed, {lunar_hit['source']} lists only later printings.")
             continue
-        if lunar_hit and (lunar_hit["one_shot"] or lunar_hit["reprint"]):
-            kind = "one-shot" if lunar_hit["one_shot"] else "facsimile/reprint"
-            print(f"[FOC] Skipped {debut.title}: {lunar_hit['source']} lists it as {kind}, not a new series.")
+        if lunar_hit and lunar_hit["reprint"]:
+            print(f"[FOC] Skipped {debut.title}: {lunar_hit['source']} lists it as facsimile/reprint.")
             continue
+        if lunar_hit and lunar_hit["one_shot"]:
+            debut.kind = "one-shot"  # tracked, but flagged: a one-shot has no run to collect
         if lunar_hit:
             debut.foc_date = lunar_hit["foc"] or debut.foc_date
             debut.release_date = lunar_hit["instore"] or debut.release_date
@@ -1439,6 +1441,7 @@ def main() -> None:
             "analyst_model": ev._model or (prev.get("analyst_model", "") if prev and analyzed and not used_ai else ""),
             "buzz_sources": ev._sources or (prev.get("buzz_sources", []) if prev and analyzed and not used_ai else []),
             "triage": c["triage"],
+            "kind": debut.kind,
             # A later printing solicited before release = sold out at FOC (strong demand signal).
             "later_printings": c["printings"],
             # Distributor cover list ('CVR F INC 1:10 ... VAR'): the cover letters used to match images.

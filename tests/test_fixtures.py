@@ -27,8 +27,12 @@ def test_real_comicreleases_marvel_page():
     titles = {d.title for d in debuts}
     assert len(debuts) >= 4, titles
     assert {"SPIDER-PUNK #1", "STAR WARS: AHSOKA — ESCAPE FROM THRAWN #1", "MARVEL SFX: THWIP #1"} <= titles
-    # one-shots, reprints, collected editions and schedule lists must not leak in
-    assert not any(t.startswith(("WHAT THE", "Collecting", "Reprinting")) for t in titles)
+    # reprints, collected editions and schedule lists must not leak in
+    assert not any(t.startswith(("Collecting", "Reprinting")) for t in titles)
+    # one-shots ("32 PGS./ONE-SHOT") are kept and flagged; real series are not
+    kinds = {d.title: d.kind for d in debuts}
+    assert kinds["AVENGERS: INCURSIONS #1"] == "one-shot" and kinds["IMMORTAL SOLDIERS #1"] == "one-shot"
+    assert kinds["SPIDER-PUNK #1"] == "series"
     sp = next(d for d in debuts if d.title == "SPIDER-PUNK #1")
     assert sp.publisher == "Marvel" and sp.writer.upper().startswith("CODY ZIGLAR")
     assert sp.release_date == "2027-01-20" and sp.foc_date == "2026-12-14"  # from the release schedule

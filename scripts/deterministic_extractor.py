@@ -86,6 +86,7 @@ class ExtractedDebut(BaseModel):
     is_true_series_launch: bool = Field(
         default=True, description="True ONLY for a new ongoing or mini-series #1"
     )
+    kind: str = Field(default="series", description="'series' for a new ongoing/limited series, 'one-shot' for a standalone issue")
     blurb_summary: str = Field(default="", description="Concise 1-2 sentence English summary")
 
 
@@ -284,6 +285,11 @@ FIELD_LINE_RE = re.compile(
 )
 COVER_BY_RE = re.compile(r"^COVER\s+([A-Z])\s+BY\s+(.+)$", re.IGNORECASE)
 ONE_SHOT_RE = re.compile(r"\bone[\s-]?shot\b", re.IGNORECASE)
+# A one-shot is recognised by its format line ("32 PGS./ONE-SHOT/Rated T"), a "(ONE-SHOT)" tag or a
+# line saying just "ONE-SHOT". A prose mention ("the follow-up to the one-shot") is not enough.
+ONE_SHOT_FORMAT_RE = re.compile(
+    r"\bPGS\.?\s*/\s*one[\s-]?shot\b|\(\s*one[\s-]?shot\s*\)|^\s*one[\s-]?shot\s*$", re.IGNORECASE
+)
 
 
 SCHEDULE_HEADER_RE = re.compile(
@@ -409,8 +415,7 @@ def extract_debuts_deterministically(
             block_lines = block_lines[:-1]
         block = "\n".join(block_lines)
 
-        if ONE_SHOT_RE.search("\n".join(block_lines[:8])):
-            continue
+        is_one_shot = any(ONE_SHOT_FORMAT_RE.search(ln) for ln in block_lines[:12])
 
         title_key = norm_title.lower()
         if title_key in seen_titles:
@@ -528,6 +533,7 @@ def extract_debuts_deterministically(
                 ratio=ratio_str,
                 first_appearance_hint=first_app_hint,
                 is_true_series_launch=True,
+                kind="one-shot" if is_one_shot else "series",
                 blurb_summary=blurb_summary,
             )
         )

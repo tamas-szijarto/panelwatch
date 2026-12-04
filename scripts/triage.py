@@ -6,7 +6,7 @@ Decision 1 returns calibrated probabilities with zero output tokens and has a ge
 tier (200 RPM / 10,000 RPD), so every candidate is triaged before the scarce generative
 quota (gemini-4-hydrogen: 20 requests/day) is spent:
 
-- new_series: is it a genuinely new ongoing / limited series (not a one-shot, reprint ...)?
+- new_series: is it a genuinely new book: an ongoing / limited series or a one-shot (not a reprint ...)?
 - key_issue:  does the solicitation announce a first appearance or another key event?
 - demand:     expected collector / speculator demand on a 0..4 rubric.
 
@@ -39,10 +39,10 @@ DEMAND_LEVELS = [
 QUESTIONS: dict[str, dict[str, Any]] = {
     "new_series": {
         "type": "noul",
-        "instructions": "Is this #1 issue the launch of a new ongoing series or a new limited series?",
+        "instructions": "Is this #1 issue a genuinely new book: the launch of a new ongoing or limited series, or a new standalone one-shot?",
         "criteria": {
-            "true_description": "A new ongoing series, a new limited or mini-series, or a relaunched title with a new #1 and a new story.",
-            "false_description": "A one-shot, special, annual, giant-size, anthology one-off, reprint, facsimile edition, collected edition or trade paperback.",
+            "true_description": "A new ongoing series, a new limited or mini-series, a relaunched title with a new #1 and a new story, or a new standalone one-shot with original content.",
+            "false_description": "A reprint, facsimile edition, collected edition, trade paperback, annual, giant-size or anthology reprint.",
         },
     },
     "key_issue": {
@@ -69,6 +69,7 @@ def triage_input(debut: Any) -> str:
     """Only the fields the questions need (the docs advise against unrelated content)."""
     parts = [
         f"Title: {debut.title}",
+        f"Format: {getattr(debut, 'kind', 'series')}",
         f"Publisher: {debut.publisher}",
         f"Writer: {debut.writer}",
         f"Artist: {debut.artist}",

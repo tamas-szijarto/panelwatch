@@ -126,13 +126,20 @@
       </section>
 
       <!-- Filters -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
         <input id="filter-search" type="text" placeholder="Keresés cím, író, rajzoló, 1st app, jegyzet..."
           class="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500" />
 
         <select id="filter-publisher"
           class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
           <option value="">Minden kiadó</option>
+        </select>
+
+        <select id="filter-kind" aria-label="Típus"
+          class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+          <option value="">Sorozat + one-shot</option>
+          <option value="series">Csak sorozat #1</option>
+          <option value="one-shot">Csak one-shot</option>
         </select>
 
         <select id="filter-conviction"
@@ -598,6 +605,7 @@
         selectedMonth || filterStarredOnly || filterSubscribedOnly ||
         document.getElementById("filter-search").value.trim() ||
         document.getElementById("filter-publisher").value ||
+        document.getElementById("filter-kind").value ||
         document.getElementById("filter-conviction").value
       );
     }
@@ -614,7 +622,7 @@
     // Resets every filter (sorting is kept); does not re-render by itself.
     function resetFilters() {
       selectedMonth = "";
-      ["filter-search", "filter-publisher", "filter-conviction"].forEach(f => { document.getElementById(f).value = ""; });
+      ["filter-search", "filter-publisher", "filter-kind", "filter-conviction"].forEach(f => { document.getElementById(f).value = ""; });
       if (filterStarredOnly) document.getElementById("toggle-starred").click();
       if (filterSubscribedOnly) document.getElementById("toggle-subscribed").click();
     }
@@ -858,6 +866,7 @@
       const q = document.getElementById("filter-search").value.trim().toLowerCase();
       const pub = document.getElementById("filter-publisher").value;
       const conv = document.getElementById("filter-conviction").value;
+      const kind = document.getElementById("filter-kind").value;
       const sort = document.getElementById("filter-sort").value;
 
       // Issues whose FOC passed since the last data refresh are hidden immediately.
@@ -879,6 +888,7 @@
         if (pub && c.publisher !== pub) return false;
         if (filterStarredOnly && !c.starred) return false;
         if (filterSubscribedOnly && !c.subscribed) return false;
+        if (kind && (c.kind || "series") !== kind) return false;
         if (conv === "deep" && c.verification_status !== "skilled_agent_analyzed") return false;
         if (conv === "hot" && (c.hype || 0) < 8 && (c.invest || 0) < 8) return false;
         if (conv === "foc" && (!c.foc_date || c.foc_estimated)) return false;
@@ -1087,6 +1097,7 @@
                     </span>
                     ${artBadge(item)}
                     ${item.ratio ? `<span class="px-2 py-0.5 rounded-lg text-[11px] bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
+                    ${item.kind === "one-shot" ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35" title="Önálló füzet, nincs folyamatos széria">ONE-SHOT</span>` : ""}
                     ${exactFocBadge(item)}
                     ${soldOutBadge(item)}
                   </div>
@@ -1252,7 +1263,7 @@
       }
     }
 
-    ["filter-search", "filter-publisher", "filter-conviction", "filter-sort"].forEach(id => {
+    ["filter-search", "filter-publisher", "filter-kind", "filter-conviction", "filter-sort"].forEach(id => {
       document.getElementById(id).addEventListener("input", render);
       document.getElementById(id).addEventListener("change", render);
     });

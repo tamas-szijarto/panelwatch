@@ -102,7 +102,7 @@ Some text that is long enough to be a blurb for the one shot comic book here.
 """
 
 
-def test_block_does_not_swallow_neighbouring_books_and_skips_one_shots():
+def test_block_does_not_swallow_neighbouring_books_and_flags_one_shots():
     out = extract_debuts_deterministically(
         "https://www.comicreleases.com/2026/10/marvel-january-2027-solicitations/",
         "Marvel January 2027 Solicitations",
@@ -111,8 +111,10 @@ def test_block_does_not_swallow_neighbouring_books_and_skips_one_shots():
         date(2026, 12, 1),
         date(2027, 2, 28),
     )
-    assert [d.title for d in out] == ["SOME NEW HERO #1"]
+    assert [d.title for d in out][0] == "SOME NEW HERO #1"
     d = out[0]
+    assert d.kind == "series"
+    assert [(x.title, x.kind) for x in out[1:]] == [("ONE OFF GAG #1", "one-shot")]
     assert d.writer == "ALICE SCRIBE"
     assert d.cover_images == ["https://img.example/hero-a.jpg", "https://img.example/hero-b.jpg"]
     assert "MIDNIGHT" not in d.blurb_summary.upper()
