@@ -27,7 +27,7 @@ A multi-agent `#1` comic release and hype tracker. Every Wednesday (the day publ
 9. **Batched AI analysis:** One request analyzes `PANELWATCH_AI_BATCH` (default: 5) issues, so the free daily quota (Hydrogen: 20 requests) covers about 5× more issues.
 10. **History and trends (`data/history.json`):** A snapshot per issue on every run (hype, invest, model, FOC, demand); the weekly Δ is measured against the previous run day, and the card shows a mini trend chart.
 11. **Follow-up checks and accuracy:** If PRH or Lunar lists a 2nd/3rd printing for a `#1`, the first printing has sold out (🔥 Sold-out badge, notification). At least 60 days after release, PanelWatch compares this with the earlier hype (accuracy report per hype band) and feeds the calibration back into the AI prompt.
-12. **Personal notifications (`data/watchlist.json`):** Put the file downloaded with the "⬇ watchlist.json" button of the favorites panel into the repo, and the Wednesday run separately flags new `#1`s from your favorite creators / characters and the upcoming FOC of subscribed issues. The UI reads the repo list automatically.
+12. **Personal notifications (`data/watchlist.json`):** Put the file downloaded with the "⬇ watchlist.json" button of the favorites panel into the repo, and the Wednesday run separately flags new `#1`s from your favorite creators / characters and the upcoming FOC of wanted issues. The UI reads the repo list automatically.
 13. **Source health check:** Every run records how many posts, pages, `#1` candidates and PRH/Lunar products it found; if a source returns 0 or falls below 30%, the UI and the notification warn you. Regression tests running on real saved pages (`tests/fixtures/`) flag parser breakage.
 
 ## Development

@@ -125,7 +125,7 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-pulllist" type="button" class="ctl tgl hidden" aria-expanded="false" aria-controls="pulllist-bar" title="Pull-list summary">
-            <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span>Pull list · <span id="pull-n">0</span></span>
+            <svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg><span>Pull list · <span id="pull-n">0</span></span>
           </button>
           <button id="btn-favs" type="button" class="ctl tgl" aria-haspopup="dialog" aria-controls="fav-drawer" title="Favorite creators, characters and settings">
             <svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span>Favorites<span id="fav-count" class="hidden"> · 0</span></span>
@@ -151,7 +151,7 @@
       <section id="pulllist-bar" class="hidden pw-surface rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex flex-wrap items-center gap-4">
           <div class="flex items-center gap-1.5">
-            <span class="muted">Subscribed:</span>
+            <span class="muted">Wanted:</span>
             <span id="stat-sub-count" class="font-bold text-sm" style="color:var(--calm-text)">0 issues</span>
           </div>
           <div class="flex items-center gap-1.5">
@@ -159,11 +159,12 @@
             <span id="stat-star-count" class="font-bold text-sm ind">0 issues</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <span class="muted">Estimated cover price (subscribed):</span>
+            <span class="muted">Estimated cover price (pull list):</span>
             <span id="stat-est-cost" class="font-bold text-sm" style="color:var(--meter)">$0.00</span>
           </div>
         </div>
         <div id="stat-month-breakdown" class="muted"></div>
+        <ul id="pull-items" class="basis-full flex flex-wrap gap-1.5" aria-label="Pull list"></ul>
       </section>
 
       <!-- Top 3 fallback (only when the data has no weekly picks yet) -->
@@ -216,7 +217,7 @@
             </select>
           </div>
 
-          <button id="btn-clear-filters" type="button" disabled title="Clear all filters (search, publisher, month, AI candidate, favorites, subscriptions)"
+          <button id="btn-clear-filters" type="button" disabled title="Clear all filters (search, publisher, month, AI candidate, favorites, wanted)"
             class="ctl tgl">
             <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Clear
           </button>
@@ -231,7 +232,7 @@
             <svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Interested
           </button>
           <button id="toggle-subscribed" type="button" class="ctl tgl" aria-pressed="false">
-            <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Subscribed
+            <svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg>Wanted
           </button>
           <div id="month-tabs" class="flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto scrollbar-thin basis-full sm:basis-0 order-last sm:order-none pb-0.5"></div>
           <div class="inline-flex gap-1 ml-auto" role="group" aria-label="View">
@@ -347,6 +348,15 @@
       return set.has(k);
     }
     const wantBtnHtml = (on) => `${ic("bookmark", on ? "ic-fill" : "")} ${on ? "Wanted" : "Want this cover"}`;
+
+    // Pull list = issues marked Want plus every issue that has at least one wanted cover.
+    function wantedCovers(item) {
+      const keys = wantedKeys(item.id);
+      return getItemGallery(item).filter(g => keys.has(coverKey(g)));
+    }
+    const inPullList = item => !!item.subscribed || wantedCovers(item).length > 0;
+    // One copy per wanted cover; an issue wanted without a specific cover counts as one copy.
+    const pullCopies = item => Math.max(1, wantedCovers(item).length);
 
     function wantedChip(item, gallery) {
       const keys = wantedKeys(item.id);
@@ -547,7 +557,7 @@
     }
 
     function exportWatchlist() {
-      const issues = Object.entries(userOverrides).filter(([, v]) => v && v.subscribed).map(([id]) => id).sort();
+      const issues = Object.entries(userOverrides).filter(([, v]) => v && (v.subscribed || (v.want_covers || []).length)).map(([id]) => id).sort();
       const wl = { creators: [...favorites.creators].sort(), characters: [...favorites.characters].sort(), issues };
       const blob = new Blob([JSON.stringify(wl, null, 2) + "\n"], { type: "application/json" });
       const a = document.createElement("a");
@@ -555,7 +565,7 @@
       a.download = "watchlist.json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      showToast(`watchlist.json downloaded (${wl.creators.length} creators, ${wl.characters.length} characters, ${issues.length} subscriptions).`);
+      showToast(`watchlist.json downloaded (${wl.creators.length} creators, ${wl.characters.length} characters, ${issues.length} wanted issues).`);
     }
 
     function renderFavorites(items) {
@@ -970,9 +980,9 @@
     }
 
     function updateSummaryAndTopPicks(merged) {
-      const subs = merged.filter(c => c.subscribed);
+      const subs = merged.filter(inPullList);
       const stars = merged.filter(c => c.starred);
-      const estCost = subs.reduce((acc, c) => acc + Number(c.price || 0), 0);
+      const estCost = subs.reduce((acc, c) => acc + Number(c.price || 0) * pullCopies(c), 0);
 
       // The summary bar is hidden while everything is 0; otherwise it opens from the header button.
       const hasPull = subs.length > 0 || stars.length > 0 || estCost > 0;
@@ -982,6 +992,15 @@
       document.getElementById("stat-sub-count").textContent = `${subs.length}`;
       document.getElementById("stat-star-count").textContent = `${stars.length}`;
       document.getElementById("stat-est-cost").textContent = `$${estCost.toFixed(2)}`;
+
+      const pullBox = document.getElementById("pull-items");
+      pullBox.innerHTML = subs
+        .slice()
+        .sort((a, b) => (a.foc_date || "9999").localeCompare(b.foc_date || "9999"))
+        .map(c => {
+          const covers = wantedCovers(c).map(coverShort);
+          return `<li><button type="button" data-open-id="${c.id}" class="chip chip-calm chip-wrap tap" title="Filter to this issue">${ic("bookmark", "ic-fill")} ${c.title}${covers.length ? ` · ${covers.join(", ")}` : ""}${pullCopies(c) > 1 ? ` ×${pullCopies(c)}` : ""}</button></li>`;
+        }).join("");
 
       const byMonth = {};
       for (const c of subs) {
@@ -1072,7 +1091,7 @@
         if (selectedMonth && !(c.date || "").startsWith(selectedMonth)) return false;
         if (pub && c.publisher !== pub) return false;
         if (filterStarredOnly && !c.starred) return false;
-        if (filterSubscribedOnly && !c.subscribed) return false;
+        if (filterSubscribedOnly && !inPullList(c)) return false;
         if (kind && (c.kind || "series") !== kind) return false;
         if (conv === "deep" && c.verification_status !== "skilled_agent_analyzed") return false;
         if (conv === "hot" && (c.hype || 0) < 8 && (c.invest || 0) < 8) return false;
@@ -1139,7 +1158,7 @@
               <span class="px-2 py-0.5 rounded text-xs font-bold border ${scoreBadgeColor(item.invest)}">I: ${item.invest}</span>
               ${item.art ? `<span class="px-2 py-0.5 rounded text-xs font-bold border ${scoreBadgeColor(item.art)}">A: ${item.art}</span>` : ""}
               <button type="button" data-id="${item.id}" title="Interested" aria-label="Interested" aria-pressed="${item.starred ? "true" : "false"}" class="star-btn btn" style="min-width:44px">${ic("star", item.starred ? "ic-fill" : "")}</button>
-              <button type="button" data-id="${item.id}" title="${item.subscribed ? "Subscribed" : "Subscribe"}" aria-label="${item.subscribed ? "Subscribed" : "Subscribe"}" aria-pressed="${item.subscribed ? "true" : "false"}" class="sub-btn btn" style="min-width:44px">${ic("bell", item.subscribed ? "ic-fill" : "")}</button>
+              <button type="button" data-id="${item.id}" title="${item.subscribed ? "Wanted" : "Want"}" aria-label="${item.subscribed ? "Wanted" : "Want"}" aria-pressed="${item.subscribed ? "true" : "false"}" class="sub-btn btn" style="min-width:44px">${ic("bookmark", item.subscribed ? "ic-fill" : "")}</button>
             </div>
           `;
           grid.appendChild(row);
@@ -1280,8 +1299,8 @@
               <button type="button" data-id="${item.id}" aria-pressed="${item.starred ? "true" : "false"}" class="star-btn btn" title="Interested">
                 ${ic("star", item.starred ? "ic-fill" : "")}<span>Interested</span>
               </button>
-              <button type="button" data-id="${item.id}" aria-pressed="${item.subscribed ? "true" : "false"}" class="sub-btn btn" title="Pull-list: subscribe">
-                ${ic("bell", item.subscribed ? "ic-fill" : "")}<span>${item.subscribed ? "Subscribed" : "Subscribe"}</span>
+              <button type="button" data-id="${item.id}" aria-pressed="${item.subscribed ? "true" : "false"}" class="sub-btn btn" title="Add to pull list">
+                ${ic("bookmark", item.subscribed ? "ic-fill" : "")}<span>${item.subscribed ? "Wanted" : "Want"}</span>
               </button>
               <button type="button" data-id="${item.id}" aria-expanded="${isOpen}" aria-controls="det-${item.id}" class="details-btn btn">
                 <span>Details</span>${ic("chevron", "ic-chev")}
