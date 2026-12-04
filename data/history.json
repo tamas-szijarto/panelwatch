@@ -1,5 +1,59 @@
 {
  "issues": {
+  "pw_005c15fe4f43": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-02-10",
+   "series_key": "BREAKMYHEART",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.67,
+     "foc": "2027-01-11",
+     "hype": 4,
+     "invest": 4,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "BREAK MY HEART #1"
+  },
+  "pw_01563bcef384": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-02-24",
+   "series_key": "INVADERCOMICSPRESENTSEVOCATION",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 0.52,
+     "foc": "2027-01-04",
+     "hype": 2,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "INVADER COMICS PRESENTS EVOCATION #1"
+  },
+  "pw_018c5d362118": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-01-27",
+   "series_key": "SIXSHOTS",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 0.83,
+     "foc": "2026-12-07",
+     "hype": 3,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "SIX SHOTS #1"
+  },
   "pw_0267c904c097": {
    "first_seen": "2026-12-03",
    "outcome": null,
@@ -51,6 +105,24 @@
     }
    ],
    "title": "The O.Z. #1"
+  },
+  "pw_078e2d9df2bf": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-01-20",
+   "series_key": "GLOPPLEFORCE",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 0.55,
+     "foc": "2026-12-07",
+     "hype": 1,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "GLOPPLE FORCE #1"
   },
   "pw_079ee3dc59d8": {
    "first_seen": "2026-12-04",
@@ -122,6 +194,42 @@
    ],
    "title": "GREEN LANTERN: DOOMED COSMOS #1"
   },
+  "pw_0e8ac6e3c2c5": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-01-27",
+   "series_key": "JUSTICELEAGUEARCTICATTACKSPECIAL",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.78,
+     "foc": "2027-01-04",
+     "hype": 3,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "JUSTICE LEAGUE ARCTIC ATTACK SPECIAL #1"
+  },
+  "pw_0f68535c1df3": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-02-24",
+   "series_key": "MYTHOF8OPUS",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.19,
+     "foc": "2027-02-01",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "MYTH OF 8-OPUS #1"
+  },
   "pw_0fa19c5105f8": {
    "first_seen": "2026-12-04",
    "outcome": null,
@@ -139,6 +247,42 @@
     }
    ],
    "title": "IMMORTAL SOLDIERS #1"
+  },
+  "pw_12d761fa8e75": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-01-20",
+   "series_key": "DUSKCOUNTYCHRONICLES",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 0.85,
+     "foc": "2026-12-14",
+     "hype": 2,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "DUSK COUNTY CHRONICLES #1"
+  },
+  "pw_1905e262d03b": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-02-17",
+   "series_key": "PRYMALTHEJUNGLEWARRIOR",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 0.76,
+     "foc": "2027-01-11",
+     "hype": 2,
+     "invest": 3,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "PRYMAL THE JUNGLE WARRIOR #1"
   },
   "pw_1bd55247ee2f": {
    "first_seen": "2026-12-03",
@@ -192,6 +336,24 @@
    ],
    "title": "CONAN THE BARBARIAN TIDES OF THE TYRANT KING #1"
   },
+  "pw_1d586ae15ade": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-02-17",
+   "series_key": "BATMANREIGNOFASSASSINS",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 2.57,
+     "foc": "2027-01-25",
+     "hype": 7,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "BATMAN REIGN OF ASSASSINS #1"
+  },
   "pw_232917b8ebf5": {
    "first_seen": "2026-12-04",
    "outcome": null,
@@ -235,6 +397,24 @@
     }
    ],
    "title": "STATIC #1"
+  },
+  "pw_2957ca990ef8": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-01-27",
+   "series_key": "STREETFIGHTERXKAMENAMERICA",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.38,
+     "foc": "2026-12-14",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "STREET FIGHTER X KAMEN AMERICA #1"
   },
   "pw_2b4854475337": {
    "first_seen": "2026-12-03",
@@ -357,6 +537,24 @@
     }
    ],
    "title": "Fatal Fest #1"
+  },
+  "pw_343296404c94": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-02-03",
+   "series_key": "LILDRAGON",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.0,
+     "foc": "2027-01-11",
+     "hype": 3,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "LIL DRAGON #1"
   },
   "pw_3527714d43e1": {
    "first_seen": "2026-12-04",
@@ -506,6 +704,24 @@
    ],
    "title": "SPIDER-PUNK #1"
   },
+  "pw_3f83f53c8a3b": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Oni Press",
+   "release_date": "2027-02-10",
+   "series_key": "ADVENTURETIMEVALENTINESSPECIALHEADOVERHEELS",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 2.02,
+     "foc": "2027-01-04",
+     "hype": 4,
+     "invest": 2,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "ADVENTURE TIME VALENTINE'S SPECIAL HEAD OVER HEELS #1"
+  },
   "pw_439487c7e814": {
    "first_seen": "2026-12-03",
    "outcome": null,
@@ -557,6 +773,42 @@
     }
    ],
    "title": "JOKER / HARLEY: MALICIOUS INTENT #1"
+  },
+  "pw_4522e4f4753a": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-01-13",
+   "series_key": "FANTASTICFOURFIRSTFOESTHEWIZARD",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.56,
+     "foc": "2026-12-07",
+     "hype": 5,
+     "invest": 3,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "FANTASTIC FOUR: FIRST FOES - THE WIZARD #1"
+  },
+  "pw_45a6019b5fb7": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-02-24",
+   "series_key": "ROYALBLOOD",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 2.2,
+     "foc": "2027-02-01",
+     "hype": 6,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "ROYAL BLOOD #1"
   },
   "pw_4deab1b49f7b": {
    "first_seen": "2026-12-03",
@@ -654,6 +906,60 @@
    ],
    "title": "Teenage Mutant Ninja Turtles: The First Ronin #1"
   },
+  "pw_63ea1ef02ebc": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-02-03",
+   "series_key": "IMPALER2027",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.62,
+     "foc": "2027-01-11",
+     "hype": 3,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "IMPALER (2027) #1"
+  },
+  "pw_63f187b912f4": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-02-10",
+   "series_key": "PEOPLEOFTHEDARK",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.34,
+     "foc": "2027-01-04",
+     "hype": 4,
+     "invest": 4,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "PEOPLE OF THE DARK #1"
+  },
+  "pw_647a916fc4f8": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-02-10",
+   "series_key": "ELECTRICSMOKE",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.83,
+     "foc": "2027-01-18",
+     "hype": 4,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "ELECTRIC SMOKE #1"
+  },
   "pw_658e58ee594f": {
    "first_seen": "2026-12-03",
    "outcome": null,
@@ -750,6 +1056,24 @@
    ],
    "title": "Teq #1"
   },
+  "pw_6d7e10a245e4": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-02-24",
+   "series_key": "ROAM",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 3.2,
+     "foc": "2027-02-01",
+     "hype": 9,
+     "invest": 8,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "ROAM #1"
+  },
   "pw_6e2b5bcd2864": {
    "first_seen": "2026-12-04",
    "outcome": null,
@@ -767,6 +1091,24 @@
     }
    ],
    "title": "INNEN #1"
+  },
+  "pw_7034dd66b2d7": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Dark Horse",
+   "release_date": "2027-02-24",
+   "series_key": "VAMPIREHUNTERDFORTRESSOFBLOOD",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 2.33,
+     "foc": "2027-01-18",
+     "hype": 6,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "VAMPIRE HUNTER D: FORTRESS OF BLOOD #1"
   },
   "pw_7583d2aa40dd": {
    "first_seen": "2026-12-04",
@@ -890,6 +1232,24 @@
    ],
    "title": "AGENTS ARCANA #1"
   },
+  "pw_8759d7ed15a3": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-01-27",
+   "series_key": "DCPOWERBLACKLIGHTNING50THANNIVERSARYSPECIAL",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.74,
+     "foc": "2027-01-04",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "DC POWER BLACK LIGHTNING 50TH ANNIVERSARY SPECIAL #1"
+  },
   "pw_8a87041eda69": {
    "first_seen": "2026-12-03",
    "outcome": null,
@@ -915,6 +1275,24 @@
     }
    ],
    "title": "THE SWAMP THING: HALLOWED GROUND #1"
+  },
+  "pw_8dc1da45e420": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-02-03",
+   "series_key": "VAMPIRELLAVALENTINESDAYSPECIAL2027",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.29,
+     "foc": "2027-01-11",
+     "hype": 3,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "VAMPIRELLA VALENTINES DAY SPECIAL 2027 #1"
   },
   "pw_8de16d524324": {
    "first_seen": "2026-12-03",
@@ -942,6 +1320,42 @@
    ],
    "title": "Furious Redbrow: Another Tale from Lands Unknown #1"
   },
+  "pw_90386f5bffb5": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-01-20",
+   "series_key": "RETIREMENTPLAN",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 2.04,
+     "foc": "2026-12-14",
+     "hype": 5,
+     "invest": 6,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "RETIREMENT PLAN #1"
+  },
+  "pw_9399b9213603": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-02-24",
+   "series_key": "UNIVERSALMONSTERSTHEMUMMYBLACKWHITESPECIAL",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.96,
+     "foc": "2027-02-01",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "UNIVERSAL MONSTERS THE MUMMY BLACK & WHITE SPECIAL #1"
+  },
   "pw_96cf928b0bfc": {
    "first_seen": "2026-12-04",
    "outcome": null,
@@ -959,6 +1373,60 @@
     }
    ],
    "title": "AVENGERS: INCURSIONS #1"
+  },
+  "pw_9c7c1f76b86d": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-02-03",
+   "series_key": "GIJOETHEISLANDOFDRMINDBENDER",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 2.29,
+     "foc": "2027-01-11",
+     "hype": 6,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "GI JOE THE ISLAND OF DR MINDBENDER #1"
+  },
+  "pw_a5254212d920": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-01-27",
+   "series_key": "BRONZESTAR",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.57,
+     "foc": "2026-12-21",
+     "hype": 2,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "BRONZE STAR #1"
+  },
+  "pw_a57b5c860d64": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-02-10",
+   "series_key": "THUNDERCATSTHELOVEOFLYNXANASPECIAL",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.87,
+     "foc": "2027-01-18",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "THUNDERCATS THE LOVE OF LYNXANA SPECIAL #1"
   },
   "pw_a5bdaa71da9e": {
    "first_seen": "2026-12-03",
@@ -986,6 +1454,24 @@
    ],
    "title": "ABSOLUTE JUSTICE #1"
   },
+  "pw_a66747d220fb": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-01-27",
+   "series_key": "CONTESTOFCREATURES",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 0.79,
+     "foc": "2026-12-21",
+     "hype": 2,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "CONTEST OF CREATURES #1"
+  },
   "pw_a9ad3c2a4328": {
    "first_seen": "2026-12-03",
    "outcome": null,
@@ -1011,6 +1497,24 @@
     }
    ],
    "title": "Dr Syn #1"
+  },
+  "pw_aa7fb3f0554a": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-01-27",
+   "series_key": "TERMINATORVALENTINESDAYSPECIAL2027",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.55,
+     "foc": "2027-01-04",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "TERMINATOR VALENTINES DAY SPECIAL 2027 #1"
   },
   "pw_ab1be8ff522f": {
    "first_seen": "2026-12-03",
@@ -1064,6 +1568,24 @@
    ],
    "title": "HULK WAR: INFERNAL RAGE #1"
   },
+  "pw_b673bebd04ee": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-02-24",
+   "series_key": "ARCHIESSPRINGSPECTACULAR",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.14,
+     "foc": "2027-02-01",
+     "hype": 2,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "ARCHIES SPRING SPECTACULAR #1"
+  },
   "pw_c04574ecf13a": {
    "first_seen": "2026-12-03",
    "outcome": null,
@@ -1090,6 +1612,24 @@
    ],
    "title": "JUSTICE LEAGUE VS. GODZILLA VS. KONG III #1"
   },
+  "pw_c4a1662abb0d": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-02-10",
+   "series_key": "POWERPUFFGIRLSVALENTINESDAYSPECIAL2027",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.52,
+     "foc": "2027-01-18",
+     "hype": 3,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "POWERPUFF GIRLS VALENTINES DAY SPECIAL 2027 #1"
+  },
   "pw_c7f03c25e550": {
    "first_seen": "2026-12-04",
    "outcome": null,
@@ -1107,6 +1647,24 @@
     }
    ],
    "title": "ROCK ‘N ROLLER COASTER STARRING THE MUPPETS — PLAY THE MUSIC! #1"
+  },
+  "pw_c9226216187c": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Alien Books",
+   "release_date": "2027-02-03",
+   "series_key": "ZORRODIRECTORSCUT",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.89,
+     "foc": "2026-12-14",
+     "hype": 3,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "ZORRO DIRECTORS CUT #1"
   },
   "pw_c9a3513ba5e5": {
    "first_seen": "2026-12-03",
@@ -1133,6 +1691,24 @@
     }
    ],
    "title": "Blue Eye Samurai: Cry of the Yurei #1"
+  },
+  "pw_c9a40d585e22": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-02-10",
+   "series_key": "RADIOACTIVEREVOLUTION",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 2.77,
+     "foc": "2027-01-18",
+     "hype": 8,
+     "invest": 7,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "RADIOACTIVE REVOLUTION #1"
   },
   "pw_c9e9e4a0d32b": {
    "first_seen": "2026-12-03",
@@ -1186,6 +1762,24 @@
    ],
    "title": "ANGELA #1"
   },
+  "pw_ccbe1d8247ea": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-01-27",
+   "series_key": "SUPERBOYPRIMESPECIAL",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 2.7,
+     "foc": "2027-01-04",
+     "hype": 7,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "SUPERBOY-PRIME SPECIAL #1"
+  },
   "pw_d9cd874fb1c3": {
    "first_seen": "2026-12-03",
    "outcome": null,
@@ -1238,6 +1832,24 @@
    ],
    "title": "STAR WARS: AHSOKA — ESCAPE FROM THRAWN #1"
   },
+  "pw_f33117b4ef44": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-02-24",
+   "series_key": "POOHBEARADVENTURESRABBITSBUSYMORNING",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 0.63,
+     "foc": "2027-01-04",
+     "hype": 2,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "POOH BEAR ADVENTURES: RABBITS BUSY MORNING #1"
+  },
   "pw_f74a9f4d637f": {
    "first_seen": "2026-12-03",
    "outcome": null,
@@ -1263,6 +1875,24 @@
     }
    ],
    "title": "SPIDER-MAN NOIR #1"
+  },
+  "pw_f825c2f8a4cb": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Independent",
+   "release_date": "2027-02-10",
+   "series_key": "STARLITE",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 0.79,
+     "foc": "2027-01-04",
+     "hype": 2,
+     "invest": 2,
+     "model": "gemini-3.8-flash"
+    }
+   ],
+   "title": "STARLITE #1"
   },
   "pw_ff3733e0e37b": {
    "first_seen": "2026-12-03",
