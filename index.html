@@ -390,6 +390,22 @@
       </div>`;
     }
 
+    // Card chips: only signals that help a decision. The full triage block lives in the lightbox.
+    function keyIssueChip(item) {
+      const t = item.triage;
+      if (!t || !(t.key_issue >= 0.6)) return "";
+      return `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30" title="Decision 1: key issue valószínűség ${Math.round(t.key_issue * 100)}%">🔑 Key issue</span>`;
+    }
+    // Only a low print run is informative; "Magas kiadói nyomás" / "Közepes példányszám" are defaults.
+    function scarcityChip(item) {
+      if (!/alacsony/i.test(item.scarcity_tier || "")) return "";
+      return `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-200 border border-amber-500/25">${item.scarcity_tier}</span>`;
+    }
+    // Deterministic-baseline text is boilerplate that only restates the visible fields.
+    const isBaseline = item => item.verification_status === "deterministic_baseline";
+    const hasRealFirstApp = item => !!item.first_appearance && !/^Nincs/i.test(item.first_appearance);
+    const hasRealComp = item => !!item.comp_title && !/heurisztikus/i.test(item.comp_title);
+
     function renderHealth(data) {
       const box = document.getElementById("health-box");
       const problems = (data.sourceHealth && data.sourceHealth.problems) || [];
@@ -748,6 +764,8 @@
       document.getElementById("lb-notes").textContent = plain(item.notes);
       const sources = (item.buzz_sources || []).filter(src => src.uri);
       document.getElementById("lb-sources").innerHTML = [
+        item.triage ? `<div>${triageHtml(item)}</div>` : "",
+        (item.skills_triggered || []).length ? `<div>Elemzési modulok: <span class="text-slate-300">${item.skills_triggered.join(", ")}</span></div>` : "",
         item.analyst_model ? `<div>AI elemző: <span class="text-slate-300">${item.analyst_model}</span></div>` : "",
         sources.length ? `<div>Webes források: ${sources.map(src =>
           `<a href="${src.uri}" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:text-amber-300 underline">${src.title || "forrás"}</a>`).join(" • ")}</div>` : "",
@@ -780,8 +798,10 @@
 
       const topSection = document.getElementById("top-picks-section");
       const topGrid = document.getElementById("top-picks-grid");
-      if (merged.length > 0) {
-        topSection.classList.remove("hidden");
+      // The weekly picks strip supersedes the Top 3 banner; keep it only as a fallback for old data.
+      const hasWeeklyPicks = Object.keys(repoPicks).length > 0;
+      topSection.classList.toggle("hidden", hasWeeklyPicks || merged.length === 0);
+      if (merged.length > 0 && !hasWeeklyPicks) {
         const top3 = [...merged]
           .sort((a, b) => ((b.hype || 0) + (b.invest || 0)) - ((a.hype || 0) + (a.invest || 0)))
           .slice(0, 3);
@@ -931,11 +951,7 @@
         grid.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4";
         for (const item of filtered) {
           const card = document.createElement("article");
-          const isTrending = (item.hype_delta || 0) > 0 || (item.invest_delta || 0) > 0;
           const gallery = getItemGallery(item);
-          const skillsHtml = (item.skills_triggered || [])
-            .map(s => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${s}</span>`)
-            .join(" ");
           const variantsHtml = (item.suggested_variants || [])
             .map(v => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-200 border border-purple-500/35 font-medium">★ ${v}</span>`)
             .join(" ");
@@ -1043,7 +1059,6 @@
                       <span>•</span>
                       <span>$${Number(item.price || 0).toFixed(2)}</span>
                     </div>
-                    ${isTrending ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-500/40">📈 TRENDING</span>` : ""}
                   </div>
 
                   <h2 class="text-base sm:text-lg font-bold text-white mt-1 leading-snug">
@@ -1069,12 +1084,7 @@
               </div>
 
               ${favBadgesHtml(item, fm)}
-              ${triageHtml(item)}
-
-              <div class="flex flex-wrap items-center gap-1">
-                ${item.scarcity_tier ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-200 border border-amber-500/25">${item.scarcity_tier}</span>` : ""}
-                ${skillsHtml}
-              </div>
+              ${keyIssueChip(item) || scarcityChip(item) ? `<div class="flex flex-wrap items-center gap-1">${keyIssueChip(item)}${scarcityChip(item)}</div>` : ""}
 
               ${smartVariantShowcaseHtml}
 
@@ -1083,11 +1093,11 @@
                 <div><span class="text-slate-500">Rajzoló:</span> ${creatorLinks(item.artist)}</div>
                 ${item.covers ? `<div><span class="text-slate-500">Összes borító:</span> ${item.covers}</div>` : ""}
                 ${item.variant_tip ? `<div class="text-purple-300/90"><span class="text-slate-500">Variáns tipp:</span> ${item.variant_tip}</div>` : ""}
-                ${item.first_appearance ? `<div class="text-amber-300/90 pt-0.5"><span class="text-slate-500">Key / 1st App:</span> ${item.first_appearance}</div>` : ""}
-                ${item.comp_title ? `<div class="text-emerald-300/90 pt-0.5"><span class="text-slate-500">Piaci Comp:</span> ${item.comp_title}</div>` : ""}
+                ${hasRealFirstApp(item) ? `<div class="text-amber-300/90 pt-0.5"><span class="text-slate-500">Key / 1st App:</span> ${item.first_appearance}</div>` : ""}
+                ${hasRealComp(item) ? `<div class="text-emerald-300/90 pt-0.5"><span class="text-slate-500">Piaci Comp:</span> ${item.comp_title}</div>` : ""}
               </div>
 
-              <p class="text-xs text-slate-300 leading-relaxed">${item.notes || ""}</p>
+              ${item.notes && !isBaseline(item) ? `<p class="text-xs text-slate-300 leading-relaxed">${item.notes}</p>` : ""}
 
               <!-- Personal Note -->
               <div>
