@@ -406,3 +406,19 @@ def test_one_shot_format_reaches_triage_and_analyst_prompt():
     assert "Format: one-shot" in triage.triage_input(debut)
     assert "one-shot (standalone issue" in collect._debut_brief(debut)
     assert "one-shot" in collect._heuristic_evaluation(debut).analyst_notes_hu
+
+
+def test_one_recommendation_flags_one_cover_even_if_the_artist_has_two():
+    # Ahsoka: Ken Lashley drew a regular variant (D) and a virgin 1:50 variant (E).
+    covers = [{"letter": l, "label": lab, "code": code} for l, lab, code in [
+        ("A", "COVER A", "75960621174600111"),
+        ("B", "COVER B ROD REIS STAR WARS: AHSOKA SEASON 2 PREVIEW VARIANT", "75960621174600121"),
+        ("C", "COVER C TAKASHI OKAZAKI 1:25 VARIANT [1:25]", "75960621174600116"),
+        ("D", "COVER D KEN LASHLEY VARIANT", "75960621174600131"),
+        ("E", "COVER E KEN LASHLEY VIRGIN 1:50 VARIANT [1:50]", "75960621174600117"),
+    ]]
+    rec = ["TAKASHI OKAZAKI (1:25)", "KEN LASHLEY (VIRGIN 1:50)", "ROD REIS (SEASON 2 PREVIEW)"]
+    out = collect.mark_recommended_images(collect.gallery_from_prh(covers), rec)
+    assert [g["label"] for g in out if g["is_recommended"]] == ["Cover B", "Cover C 1:25", "Cover E 1:50"]
+    assert sum(g["is_recommended"] for g in out) == len(rec)
+    assert collect.variants_without_image(out, rec) == []

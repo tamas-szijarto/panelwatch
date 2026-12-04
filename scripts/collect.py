@@ -893,16 +893,6 @@ def mark_recommended_images(
     def _fold(text: str) -> str:  # 'FORNÉS' -> 'fornes', to match image file names
         return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
 
-    tokens: set[str] = set()
-    rec_letters: set[str] = set()
-    for label in recommended:
-        for tok in re.findall(r"[a-z]{4,}", _fold(label)):
-            if tok not in _NAME_STOPWORDS:
-                tokens.add(tok)
-        m = _COVER_LETTER_RE.search(label or "")
-        if m:
-            rec_letters.add(m.group(1).upper())
-
     assign_cover_letters(gallery)
     ratio_by_letter: dict[str, str] = {}
     for label in list(labels or []) + list(recommended):
@@ -915,22 +905,41 @@ def mark_recommended_images(
         m = _COVER_LETTER_RE.search(label or "")
         return toks, (m.group(1).upper() if m else None)
 
-    keys = {label: _label_keys(label) for label in recommended}
     for idx, g in enumerate(gallery or []):
         letter = g.get("cover_letter")
         if letter and idx > 0:
             own = re.search(r"1:\d+", str(g.get("label", "")))  # ratio already known (e.g. from PRH)
             ratio = ratio_by_letter.get(letter) or (own.group(0) if own else "")
             g["label"] = f"Cover {letter}" + (f" {ratio}" if ratio else "")
-        hay = _fold(f"{g.get('url', '')} {g.get('label', '')} {g.get('hint', '')}")
         g.pop("matched_variant", None)
-        # The recommended variant this image shows (first match), so the UI can tell which
-        # recommendations have no image in the source at all.
-        for label, (toks, lt) in keys.items():
-            if idx > 0 and (any(t in hay for t in toks) or (letter and lt == letter)):
-                g["matched_variant"] = label
-                break
-        g["is_recommended"] = "matched_variant" in g
+        g["is_recommended"] = False
+
+    hays = [_fold(f"{g.get('url', '')} {g.get('label', '')} {g.get('hint', '')}") for g in gallery or []]
+
+    # Each recommendation picks ONE best image. An artist can have several covers (a regular and
+    # a virgin variant), so the ratio and qualifiers such as 'virgin' decide between them.
+    for label in recommended:
+        toks, lt = _label_keys(label)
+        rat = set(re.findall(r"1:\d+", label or ""))
+        best_idx, best_score = None, None
+        for idx, g in enumerate(gallery or []):
+            if idx == 0:
+                continue
+            by_letter = bool(lt) and g.get("cover_letter") == lt
+            shared = [t for t in toks if t in hays[idx]]
+            if not shared and not by_letter:
+                continue
+            img_rat = set(re.findall(r"1:\d+", hays[idx]))
+            score = len(shared) + (10 if by_letter else 0)
+            if rat:
+                score += 5 if rat & img_rat else -5
+            elif img_rat:
+                score -= 2
+            if best_score is None or score > best_score:
+                best_idx, best_score = idx, score
+        if best_idx is not None:
+            gallery[best_idx]["is_recommended"] = True
+            gallery[best_idx].setdefault("matched_variant", label)
     return gallery
 
 
