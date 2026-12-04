@@ -86,6 +86,7 @@
   <!-- Icon sprite: one consistent outline set (stroke = currentColor) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/></symbol>
       <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.48 3.5a.56.56 0 011.04 0l2.13 5.11a.56.56 0 00.47.35l5.52.44c.5.04.7.66.32.99l-4.2 3.6a.56.56 0 00-.18.56l1.28 5.38a.56.56 0 01-.84.61l-4.72-2.88a.56.56 0 00-.59 0L6.98 20.54a.56.56 0 01-.84-.61l1.29-5.39a.56.56 0 00-.18-.55L3.04 9.4a.56.56 0 01.32-.99l5.52-.44a.56.56 0 00.47-.35L11.48 3.5z"/></symbol>
       <symbol id="i-bell" viewBox="0 0 24 24"><path d="M14.86 17.08a23.85 23.85 0 005.45-1.31A8.97 8.97 0 0118 9.75V9A6 6 0 006 9v.75a8.97 8.97 0 01-2.31 6.02 23.85 23.85 0 005.45 1.31m5.72 0a24.26 24.26 0 01-5.72 0m5.72 0a3 3 0 11-5.72 0"/></symbol>
       <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></symbol>
@@ -293,6 +294,7 @@
           <img id="lb-img" src="" alt="" referrerpolicy="no-referrer" class="max-h-[62vh] w-auto rounded-lg object-contain shadow-lg" />
         </div>
         <div id="lb-active-label" class="text-[11px] font-semibold text-indigo-200"></div>
+        <button id="lb-want" type="button" class="btn px-3" aria-pressed="false"></button>
         <div id="lb-thumbs" class="flex flex-wrap items-center justify-center gap-2 max-w-full"></div>
       </div>
       <div class="p-5 flex flex-col justify-between gap-4">
@@ -327,6 +329,31 @@
     let pullOpen = false;
 
     // One inline-SVG icon set (sprite at the top of the page).
+    // ---- Per-cover "Want" marks: stored per issue as a list of cover keys (letter or label) in this browser ----
+    const coverKey = g => String(g.cover_letter || g.label || "");
+    const wantedKeys = id => new Set(((userOverrides[id] || {}).want_covers) || []);
+    const isWanted = (id, g) => wantedKeys(id).has(coverKey(g));
+    // Short label for a cover: ratio when known ("1:25"), else the letter ("B").
+    function coverShort(g) {
+      const m = String(g.label || "").match(/\b1:\d+\b/);
+      return m ? m[0] : (g.cover_letter || String(g.label || "").replace(/^Cover\s+/i, "") || "Cover");
+    }
+    function toggleWantCover(id, g) {
+      const set = wantedKeys(id);
+      const k = coverKey(g);
+      if (set.has(k)) set.delete(k); else set.add(k);
+      userOverrides[id] = { ...(userOverrides[id] || {}), want_covers: [...set] };
+      saveOverrides();
+      return set.has(k);
+    }
+    const wantBtnHtml = (on) => `${ic("bookmark", on ? "ic-fill" : "")} ${on ? "Wanted" : "Want this cover"}`;
+
+    function wantedChip(item, gallery) {
+      const keys = wantedKeys(item.id);
+      const sel = gallery.filter(g => keys.has(coverKey(g)));
+      if (!sel.length) return "";
+      return `<span class="chip chip-wrap" style="background:var(--accent);color:#0B1020" title="Covers you want">${ic("bookmark", "ic-fill")} Want: ${sel.map(coverShort).join(", ")}</span>`;
+    }
     function ic(name, cls = "") {
       return `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
     }
@@ -687,7 +714,7 @@
         const dow = FOC_DOW[new Date(g.date + "T00:00:00").getDay()];
         const when = g.days === 0 ? "today" : `${g.days} days`;
         return `<button type="button" data-foc-group="${g.date}" class="chip chip-${focTone(g.days)} tap"
-          title="Jump to issues with FOC ${g.date}">${ic("clock")} ${dow} ${g.date.slice(5)} · ${when} · ${g.n} issues</button>`;
+          title="Jump to issues with FOC ${g.date}">${ic("clock")} ${dow} ${g.date.slice(5)} · ${when} · ${g.n} ${g.n === 1 ? "issue" : "issues"}</button>`;
       }).join("");
     }
 
@@ -879,6 +906,16 @@
         document.getElementById("lb-active-label").textContent = gallery.length > 1
           ? `${recPrefix}${plain(slide.label) || `Cover #${idx + 1}`} (${idx + 1}/${gallery.length})`
           : `${recPrefix}${plain(slide.label) || "Cover"}`;
+        const wantBtn = document.getElementById("lb-want");
+        const syncWant = () => {
+          const on = isWanted(item.id, slide);
+          wantBtn.innerHTML = wantBtnHtml(on);
+          wantBtn.setAttribute("aria-pressed", String(on));
+          wantBtn.style.cssText = on ? "background:var(--primary);color:#0B1020;border-color:var(--primary)" : "";
+          document.querySelectorAll(".lb-thumb-btn .want-mark").forEach((m, mIdx) => m.classList.toggle("hidden", !isWanted(item.id, gallery[mIdx] || {})));
+        };
+        wantBtn.onclick = () => { toggleWantCover(item.id, slide); syncWant(); render(); };
+        syncWant();
         document.querySelectorAll(".lb-thumb-btn").forEach((b, bIdx) => {
           const isRec = gallery[bIdx]?.is_recommended;
           b.className = bIdx === idx
@@ -893,10 +930,12 @@
         gallery.forEach((g, idx) => {
           const btn = document.createElement("button");
           btn.type = "button";
+          btn.className = "lb-thumb-btn";
           btn.title = (g.is_recommended ? "Recommended: " : "") + (plain(g.label) || `Cover #${idx + 1}`);
           btn.innerHTML = `
             <img src="${g.url}" referrerpolicy="no-referrer" data-fallback="${g.fallback || ''}" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}" class="w-full h-full object-cover" />
             ${g.is_recommended ? `<span class="absolute top-0 right-0 px-0.5 bg-indigo-300 text-slate-950 leading-none">${ic("star", "ic-fill")}</span>` : ""}
+            <span class="want-mark ${isWanted(item.id, g) ? "" : "hidden"} absolute bottom-0 left-0 px-0.5 leading-none" style="background:var(--accent);color:#0B1020">${ic("bookmark", "ic-fill")}</span>
           `;
           btn.onclick = () => setSlide(idx);
           thumbsWrap.appendChild(btn);
@@ -1067,7 +1106,7 @@
         return ((b.hype || 0) + (b.invest || 0)) - ((a.hype || 0) + (a.invest || 0));
       });
 
-      document.getElementById("count-badge").textContent = `${filtered.length} issues`;
+      document.getElementById("count-badge").textContent = `${filtered.length} ${filtered.length === 1 ? "issue" : "issues"}`;
       updateClearButton();
       const grid = document.getElementById("comics-grid");
       grid.innerHTML = "";
@@ -1142,6 +1181,7 @@
               ${variantSlides.length > 0 ? `
                 <div class="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5 scrollbar-thin">
                   ${variantSlides.map(v => `
+                    <div class="relative shrink-0">
                     <button type="button"
                       data-card-id="${item.id}"
                       data-preview-url="${v.url}"
@@ -1151,7 +1191,7 @@
                       data-lb-id="${item.id}"
                       data-lb-idx="${v.originalIdx}"
                       title="${(v.is_recommended ? "Recommended variant: " : "") + (v.label || "Variant")} (Hover to preview, click to enlarge)"
-                      class="variant-smart-thumb lb-trigger relative shrink-0 w-12 h-[72px] rounded-md overflow-hidden bg-slate-950 hover:scale-105 transition" style="border:${v.is_recommended ? "2px solid var(--primary)" : "1px solid var(--border)"}">
+                      class="variant-smart-thumb lb-trigger relative block w-12 h-[72px] rounded-md overflow-hidden bg-slate-950 hover:scale-105 transition" style="border:${v.is_recommended ? "2px solid var(--primary)" : "1px solid var(--border)"}">
                       <img src="${v.url}" data-fallback="${v.fallback || ""}" data-proxy="${v.proxy || wsrvFallback(v.url)}" loading="lazy" referrerpolicy="no-referrer" alt=""
                         onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else if(this.dataset.proxy && this.src!==this.dataset.proxy){const p=this.dataset.proxy;this.dataset.proxy='';this.src=p;}else{this.closest('button').style.display='none';}"
                         class="w-full h-full object-cover" />
@@ -1160,6 +1200,10 @@
                         ${(v.label || "Var").replace(/^Cover\s+/i, "Cov ")}
                       </span>
                     </button>
+                    <button type="button" data-want-id="${item.id}" data-want-idx="${v.originalIdx}" class="want-btn absolute -top-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center"
+                      aria-pressed="${isWanted(item.id, v)}" aria-label="${isWanted(item.id, v) ? "Remove from wanted covers" : "Want this cover"}" title="${isWanted(item.id, v) ? "Wanted – click to remove" : "Want this cover"}"
+                      style="${isWanted(item.id, v) ? "background:var(--accent);color:#0B1020" : "background:var(--surface);color:var(--text);border:1px solid var(--border-strong)"}">${ic("bookmark", isWanted(item.id, v) ? "ic-fill" : "")}</button>
+                    </div>
                   `).join("")}
                 </div>
                 ${matchedByName ? "" : `<div class="text-[11px] muted">Cover names cannot be identified from the image files, so all variants are shown.</div>`}
@@ -1199,6 +1243,7 @@
             favBadgesHtml(item, fm),
             item.kind === "one-shot" ? `<span class="chip chip-calm" title="Standalone issue, not an ongoing series">ONE-SHOT</span>` : "",
             item.origin === "distributor" ? `<span class="chip chip-calm" title="From the PRH / Lunar distributor list: no solicitation text, so the analysis is less reliable">${ic("box")} distributor list</span>` : "",
+            wantedChip(item, gallery),
             soldOutBadge(item),
             keyIssueChip(item),
             scarcityChip(item),
@@ -1280,6 +1325,18 @@
           if (chev) chev.style.transform = open ? "rotate(180deg)" : "";
           btn.closest(".pw-card")?.classList.toggle("is-open", open);
           if (open) openDetailCards.add(id); else openDetailCards.delete(id);
+        });
+      });
+
+      document.querySelectorAll(".want-btn").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const item = merged.find(c => c.id === btn.dataset.wantId);
+          const g = item && getItemGallery(item)[parseInt(btn.dataset.wantIdx, 10)];
+          if (!g) return;
+          const on = toggleWantCover(item.id, g);
+          showToast(on ? `Wanted: ${plain(item.title)} – ${coverShort(g)}` : `Removed: ${plain(item.title)} – ${coverShort(g)}`);
+          render();
         });
       });
 
