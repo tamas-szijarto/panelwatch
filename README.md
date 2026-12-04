@@ -1,4 +1,4 @@
-# PanelWatch — Skilled AI Agentic GitHub Pages Edition
+# PanelWatch – #1 comic release, FOC and hype tracker
 
 A multi-agent `#1` comic release and hype tracker. Every Wednesday (the day publishers announce new solicitations) GitHub Actions runs the **Skilled AI Agent** pipeline automatically, and GitHub Pages serves the cover-based browsing and variant-recommendation UI.
 
