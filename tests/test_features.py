@@ -319,3 +319,67 @@ def test_recommend_variants_uses_distributor_cover_labels():
     comic = {"cover_labels": ["CVR I INC 1:10 (100) CLAYTON CRAIN VAR", "CVR B YOSHI YOSHITANI CONNECTING VAR"],
              "suggested_variants": [], "ratio": "1:10"}
     assert collect.recommend_variants(comic) == ["CVR I 1:10 (100) CLAYTON CRAIN VAR"]
+
+
+def test_recommended_variants_without_image_are_reported():
+    gallery = [{"url": "https://x/HULK_Cov.webp", "label": "Cover A"},
+               {"url": "https://x/HULK_Yu_Connecting.webp", "label": "Variant #1"},
+               {"url": "https://x/HULK_COCCOLO-VARIANT.webp", "label": "Variant #2"}]
+    rec = ["STEVE RUDE (1:25)", "NIC KLEIN (VIRGIN 1:100)", "MARTÍN CÓCCOLO"]
+    out = collect.mark_recommended_images(gallery, rec)
+    assert [g["is_recommended"] for g in out] == [False, False, True]
+    assert out[2]["matched_variant"] == "MARTÍN CÓCCOLO"
+    assert collect.variants_without_image(out, rec) == ["STEVE RUDE (1:25)", "NIC KLEIN (VIRGIN 1:100)"]
+
+
+# ---- PRH complete cover sets ------------------------------------------------
+
+def test_prh_index_exposes_cover_codes_per_series():
+    html = (Path(__file__).parent / "fixtures" / "prh_foc_list_page1.html").read_text(encoding="utf-8")
+    index = foc_sources.build_foc_index(foc_sources.parse_prh_products(html), source=foc_sources.PRH_SOURCE)
+    barbie = index[foc_sources.series_key("Barbie #1")]["cover_codes"]
+    assert [c["letter"] for c in barbie] == ["A", "B", "C", "D", "E"]
+    assert barbie[0]["code"] == "76156801685700111"
+    assert "1:25" in barbie[3]["label"]
+
+
+def test_prh_gallery_recommends_covers_the_page_lacks():
+    covers = [
+        {"letter": "A", "label": "(CVR A) (Leinil Francis Yu)", "code": "75960621493800111"},
+        {"letter": "D", "label": "(CVR D) (1:25) (Steve Rude) [1:25]", "code": "75960621493800141"},
+        {"letter": "F", "label": "(CVR F) (1:100) (Nic Klein) [1:100]", "code": "75960621493800161"},
+    ]
+    gallery = collect.gallery_from_prh(covers, "https://page/Hulk_Cov-198x300.webp")
+    assert gallery[0]["fallback"] == "https://page/Hulk_Cov-198x300.webp"
+    assert gallery[1]["url"].startswith("https://images.penguinrandomhouse.com/cover/75960621493800141")
+    rec = ["STEVE RUDE (1:25)", "NIC KLEIN (VIRGIN 1:100)"]
+    out = collect.mark_recommended_images(gallery, rec)
+    assert [g["is_recommended"] for g in out] == [False, True, True]
+    assert [g["label"] for g in out] == ["Cover A", "Cover D 1:25", "Cover F 1:100"]
+    assert collect.variants_without_image(out, rec) == []
+
+
+def test_prh_cover_codes_need_cover_a_and_a_shared_prefix():
+    def p(title, code):
+        return {"title": title, "foc": "2026-12-07", "instore": "2027-01-13", "code": code}
+
+    no_a = [p("X #1 (CVR B) (Foo)", "75960621493800121"), p("X #1 (CVR C) (Bar)", "75960621493800131")]
+    assert foc_sources.build_foc_index(no_a, source="PRH")[foc_sources.series_key("X #1")]["cover_codes"] == []
+    mixed = [p("Y #1 (CVR A) (Foo)", "75960621493800111"), p("Y #1 (CVR B) (Bar)", "11111111111100121")]
+    assert foc_sources.build_foc_index(mixed, source="PRH")[foc_sources.series_key("Y #1")]["cover_codes"] == []
+
+
+def test_prh_letters_survive_irregular_incentive_item_codes():
+    # Real Hulk War codes: incentive covers D and F end in ...6 / ...7, so digit inference would mislabel E.
+    covers = [{"letter": l, "label": lab, "code": code} for l, lab, code in [
+        ("A", "COVER A", "75960621493800111"),
+        ("B", "COVER B MARTIN COCCOLO VARIANT", "75960621493800121"),
+        ("D", "COVER D STEVE RUDE 1:25 VARIANT [1:25]", "75960621493800116"),
+        ("E", "COVER E ALESSANDRO CAPPUCCIO FOIL VARIANT", "75960621493800141"),
+        ("F", "COVER F NIC KLEIN VIRGIN 1:100 VARIANT [1:100]", "75960621493800117"),
+    ]]
+    rec = ["STEVE RUDE (1:25)", "NIC KLEIN (VIRGIN 1:100)", "MARTÍN CÓCCOLO"]
+    out = collect.mark_recommended_images(collect.gallery_from_prh(covers), rec)
+    assert [g["label"] for g in out] == ["Cover A", "Cover B", "Cover D 1:25", "Cover E", "Cover F 1:100"]
+    assert [g["is_recommended"] for g in out] == [False, True, True, False, True]
+    assert collect.variants_without_image(out, rec) == []

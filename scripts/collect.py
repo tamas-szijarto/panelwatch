@@ -432,6 +432,36 @@ def match_cover_gallery(
     return primary_cov, fallback_cov, gallery
 
 
+PRH_COVER_URL = "https://images.penguinrandomhouse.com/cover/{code}"
+
+
+def gallery_from_prh(cover_codes: list[dict[str, str]], page_cover: str = "") -> list[dict[str, Any]]:
+    """
+    Full cover set for a PRH-distributed #1 (Marvel, Dark Horse, BOOM!, IDW, Oni ...): PRH serves
+    every cover by its item code, including incentive covers the solicitation page lacks.
+    Cover A first; labels carry the letter and ratio, 'hint' keeps the artist for name matching.
+    """
+    gallery: list[dict[str, Any]] = []
+    for c in cover_codes:
+        base = PRH_COVER_URL.format(code=c["code"])
+        url = f"{base}?width=600"
+        ratio = re.search(r"1:\d+", c.get("label", ""))
+        letter = c["letter"]
+        gallery.append(
+            {
+                "url": url,
+                "fallback": (page_cover if letter == "A" and page_cover else base),
+                "proxy": _proxy_image_url(url),
+                "label": f"Cover {letter}" + (f" {ratio.group(0)}" if ratio else ""),
+                "is_recommended": False,
+                "cover_letter": letter,
+                "letter_source": "prh",
+                "hint": c.get("label", ""),
+            }
+        )
+    return gallery
+
+
 def _heuristic_evaluation(debut: ExtractedDebut, triage_result: Optional[dict] = None) -> HypeEvaluation:
     """Deterministic fallback evaluation (blended with Decision 1 triage when available)."""
     hype = 6
@@ -828,6 +858,8 @@ def assign_cover_letters(gallery: list[dict[str, Any]]) -> list[dict[str, Any]]:
     Only images sharing Cover A's UPC prefix, issue and printing are mapped, and the result is
     discarded if two images would get the same letter.
     """
+    if any(g.get("letter_source") == "prh" for g in gallery or []):
+        return gallery  # letters come from PRH's own cover list; incentive item codes break the digit pattern
     parsed = []
     for g in gallery or []:
         fname = str(g.get("url", "")).rsplit("/", 1)[-1]
@@ -877,14 +909,34 @@ def mark_recommended_images(
         if m and r:
             ratio_by_letter.setdefault(m.group(1).upper(), r.group(0))
 
+    def _label_keys(label: str) -> tuple[set[str], Optional[str]]:
+        toks = {t for t in re.findall(r"[a-z]{4,}", _fold(label)) if t not in _NAME_STOPWORDS}
+        m = _COVER_LETTER_RE.search(label or "")
+        return toks, (m.group(1).upper() if m else None)
+
+    keys = {label: _label_keys(label) for label in recommended}
     for idx, g in enumerate(gallery or []):
         letter = g.get("cover_letter")
         if letter and idx > 0:
-            g["label"] = f"Cover {letter}" + (f" {ratio_by_letter[letter]}" if letter in ratio_by_letter else "")
-        hay = _fold(f"{g.get('url', '')} {g.get('label', '')}")
-        by_name = any(t in hay for t in tokens)
-        g["is_recommended"] = idx > 0 and (by_name or (bool(letter) and letter in rec_letters))
+            own = re.search(r"1:\d+", str(g.get("label", "")))  # ratio already known (e.g. from PRH)
+            ratio = ratio_by_letter.get(letter) or (own.group(0) if own else "")
+            g["label"] = f"Cover {letter}" + (f" {ratio}" if ratio else "")
+        hay = _fold(f"{g.get('url', '')} {g.get('label', '')} {g.get('hint', '')}")
+        g.pop("matched_variant", None)
+        # The recommended variant this image shows (first match), so the UI can tell which
+        # recommendations have no image in the source at all.
+        for label, (toks, lt) in keys.items():
+            if idx > 0 and (any(t in hay for t in toks) or (letter and lt == letter)):
+                g["matched_variant"] = label
+                break
+        g["is_recommended"] = "matched_variant" in g
     return gallery
+
+
+def variants_without_image(gallery: list[dict[str, Any]], recommended: list[str]) -> list[str]:
+    """Recommended variants that no gallery image matches (the source page lacks that cover)."""
+    shown = {g.get("matched_variant") for g in gallery or []}
+    return [v for v in recommended if v not in shown]
 
 
 def estimate_foc(release: date) -> date:
@@ -1218,6 +1270,11 @@ def main() -> None:
         if pre_foc["foc_status"] == "expired":
             print(f"[FOC] Removed {debut.title} ({debut.publisher}): FOC {pre_foc['foc_date']} already passed.")
             continue
+        # PRH-distributed issues: use PRH's complete cover set instead of the page's partial one.
+        if lunar_hit and lunar_hit.get("source") == foc_sources.PRH_SOURCE and lunar_hit.get("cover_codes"):
+            prh_gallery = gallery_from_prh(lunar_hit["cover_codes"], primary_cov)
+            if prh_gallery:
+                primary_cov, fallback_cov, gallery = prh_gallery[0]["url"], prh_gallery[0]["fallback"], prh_gallery
         candidates.append(
             {
                 "debut": debut, "post_url": post_url, "primary_cov": primary_cov,
@@ -1429,6 +1486,7 @@ def main() -> None:
         comic["cover_gallery"] = mark_recommended_images(
             comic.get("cover_gallery") or [], comic["suggested_variants"], comic.get("cover_labels")
         )
+        comic["variants_no_image"] = variants_without_image(comic["cover_gallery"], comic["suggested_variants"])
 
     # FOC check on every run: flag close cut-offs, drop issues whose FOC already passed
     # (they can no longer be pre-ordered at the shop).

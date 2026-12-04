@@ -953,8 +953,12 @@
         for (const item of filtered) {
           const card = document.createElement("article");
           const gallery = getItemGallery(item);
+          // Recommended variants whose cover is not on the source page are marked, not hidden.
+          const noImage = new Set(item.variants_no_image || []);
           const variantsHtml = (item.suggested_variants || [])
-            .map(v => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-200 border border-purple-500/35 font-medium">★ ${v}</span>`)
+            .map(v => noImage.has(v)
+              ? `<span title="A forrásoldalon nincs kép ehhez a borítóhoz" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800/60 text-purple-200/80 border border-dashed border-purple-500/35 font-medium">★ ${v} <span class="text-slate-400 font-normal">• nincs kép</span></span>`
+              : `<span class="text-[11px] px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-200 border border-purple-500/35 font-medium">★ ${v}</span>`)
             .join(" ");
           const fallbackBadgeHtml = `
             <div class="cover-fallback shrink-0 w-24 sm:w-28 aspect-[2/3] rounded-lg border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950/30 p-2.5 flex flex-col justify-between text-left shadow-inner">
@@ -978,7 +982,7 @@
             <details data-vid="${item.id}" ${openVariantCards.has(item.id) ? "open" : ""} class="variant-details bg-purple-950/20 border border-purple-500/25 rounded-lg">
               <summary class="cursor-pointer select-none list-none flex items-center justify-between gap-2 p-2.5 text-[11px] font-semibold uppercase tracking-wider text-purple-300 hover:text-purple-200">
                 <span>★ Ajánlott variánsok (${variantCount})</span>
-                <span class="text-[10px] normal-case font-normal text-purple-300/70">${variantSlides.length > 0 ? `${variantSlides.length} borító • ` : ""}kattints a részletekért</span>
+                <span class="text-[10px] normal-case font-normal text-purple-300/70">${variantSlides.length > 0 ? `${variantSlides.length} borító • ` : ""}${matchedByName && noImage.size ? `${noImage.size} kép nélkül • ` : ""}kattints a részletekért</span>
               </summary>
               <div class="px-2.5 pb-2.5 space-y-2">
               ${variantsHtml ? `<div class="flex flex-wrap gap-1.5">${variantsHtml}</div>` : ""}

@@ -152,6 +152,29 @@ def _cover_label(rest: str) -> str:
     return " ".join(rest.split())
 
 
+_COVER_LETTER_RE = re.compile(r"\b(?:CVR|COVER)\s+([A-Z])\b")
+_ITEM_CODE_RE = re.compile(r"^\d{17}$")
+
+
+def _cover_codes(items: list[dict[str, str]]) -> list[dict[str, str]]:
+    """
+    Cover letter -> 17-digit item code for the #1 covers of one series, sorted by letter.
+    Needs Cover A plus a shared UPC prefix and issue number, otherwise returns [].
+    """
+    found: dict[str, dict[str, str]] = {}
+    for i in items:
+        m = _ISSUE_ONE_RE.match(i["title"])
+        letter = _COVER_LETTER_RE.search(i["title"])
+        code = str(i.get("code") or "")
+        if m and letter and _ITEM_CODE_RE.match(code):
+            found.setdefault(letter.group(1), {"letter": letter.group(1), "label": _cover_label(m.group("rest")), "code": code})
+    if "A" not in found or len(found) < 2:
+        return []
+    shared = found["A"]["code"][:15]  # 12-digit UPC + 3-digit issue
+    covers = [found[k] for k in sorted(found) if found[k]["code"][:15] == shared]
+    return covers if len(covers) >= 2 else []
+
+
 def build_foc_index(products: list[dict[str, str]], source: str = LUNAR_SOURCE) -> dict[str, dict]:
     """
     Groups #1 products by series key. FOC / in-store use the main (CVR A) product when
@@ -191,6 +214,7 @@ def build_foc_index(products: list[dict[str, str]], source: str = LUNAR_SOURCE) 
             r = _RATIO_RE.search(label)
             variants.append((int(r.group(1)) if r else 0, label))
         variants.sort(key=lambda v: -v[0])
+        covers = _cover_codes(items)
         titles = [i["title"] for i in items]
         index[key] = {
             # Distributor classification: a one-shot or a facsimile/reprint is not a new series.
@@ -208,6 +232,7 @@ def build_foc_index(products: list[dict[str, str]], source: str = LUNAR_SOURCE) 
             "foc": foc,
             "instore": instore,
             "title": (main or items[0])["title"],
+            "cover_codes": covers,
             "variants": [label for _, label in variants],
             "ratio_variants": [label for ratio, label in variants if ratio],
             "source": source,
