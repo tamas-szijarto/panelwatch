@@ -14,6 +14,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.77,
+     "foc": "2027-01-25",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "FANATIC / DREAMBOUND #1"
@@ -32,6 +40,14 @@
      "hype": 6,
      "invest": 7,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.31,
+     "foc": "2026-12-21",
+     "hype": 5,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "The O.Z. #1"
@@ -50,6 +66,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.18,
+     "foc": "2027-01-18",
+     "hype": 5,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "X-MEN: REGULATORS #1"
@@ -68,6 +92,14 @@
      "hype": 7,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.39,
+     "foc": "2026-12-14",
+     "hype": 6,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "GREEN LANTERN: DOOMED COSMOS #1"
@@ -86,6 +118,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.33,
+     "foc": "2026-12-14",
+     "hype": 5,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "Barbie #1"
@@ -104,6 +144,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.11,
+     "foc": "2027-01-11",
+     "hype": 5,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "CONAN THE BARBARIAN TIDES OF THE TYRANT KING #1"
@@ -117,6 +165,14 @@
    "snapshots": [
     {
      "d": "2026-12-03",
+     "demand": 2.62,
+     "foc": "2027-01-18",
+     "hype": 7,
+     "invest": 6,
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "d": "2026-12-04",
      "demand": 2.62,
      "foc": "2027-01-18",
      "hype": 7,
@@ -140,6 +196,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.04,
+     "foc": "2027-01-11",
+     "hype": 5,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "B.P.R.D.: Declassified #1"
@@ -158,6 +222,14 @@
      "hype": 7,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.28,
+     "foc": "2026-12-21",
+     "hype": 5,
+     "invest": 2,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "MARVEL SFX: THWIP #1"
@@ -176,6 +248,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.96,
+     "foc": "2026-12-28",
+     "hype": 5,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "The Carvers #1"
@@ -194,6 +274,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.58,
+     "foc": "2027-01-11",
+     "hype": 4,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "Fatal Fest #1"
@@ -212,6 +300,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.78,
+     "foc": "2027-01-04",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "SECRET AGENT X9 #1"
@@ -230,6 +326,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.79,
+     "foc": "2027-01-11",
+     "hype": 5,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "DEATH WARD #1"
@@ -243,6 +347,14 @@
    "snapshots": [
     {
      "d": "2026-12-03",
+     "demand": 2.8,
+     "foc": "2026-12-14",
+     "hype": 8,
+     "invest": 7,
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "d": "2026-12-04",
      "demand": 2.8,
      "foc": "2026-12-14",
      "hype": 8,
@@ -266,6 +378,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.45,
+     "foc": "2027-01-04",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "The Caretaker #1"
@@ -279,6 +399,14 @@
    "snapshots": [
     {
      "d": "2026-12-03",
+     "demand": 2.55,
+     "foc": "2026-12-14",
+     "hype": 7,
+     "invest": 6,
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "d": "2026-12-04",
      "demand": 2.55,
      "foc": "2026-12-14",
      "hype": 7,
@@ -302,6 +430,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.28,
+     "foc": "2027-01-25",
+     "hype": 6,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "Godzilla Vs. Everything #1"
@@ -320,6 +456,14 @@
      "hype": 7,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.43,
+     "foc": "2027-01-11",
+     "hype": 6,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "JOKER / HARLEY: MALICIOUS INTENT #1"
@@ -338,6 +482,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.46,
+     "foc": "2026-12-14",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "GEHENNA LUST FOR CONQUEST #1"
@@ -356,6 +508,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.64,
+     "foc": "2026-12-07",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "We Cannot Remain #1"
@@ -374,6 +534,14 @@
      "hype": 7,
      "invest": 7,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.75,
+     "foc": "2027-01-11",
+     "hype": 8,
+     "invest": 7,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "Teenage Mutant Ninja Turtles: The First Ronin #1"
@@ -392,6 +560,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.74,
+     "foc": "2027-01-25",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "SPEED RACER TRIXIE #1"
@@ -405,6 +581,14 @@
    "snapshots": [
     {
      "d": "2026-12-03",
+     "demand": 2.62,
+     "foc": "2027-02-01",
+     "hype": 8,
+     "invest": 7,
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "d": "2026-12-04",
      "demand": 2.62,
      "foc": "2027-02-01",
      "hype": 8,
@@ -428,6 +612,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.56,
+     "foc": "2027-01-18",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "Teq #1"
@@ -441,6 +633,14 @@
    "snapshots": [
     {
      "d": "2026-12-03",
+     "demand": 2.71,
+     "foc": "2027-01-11",
+     "hype": 9,
+     "invest": 9,
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "d": "2026-12-04",
      "demand": 2.71,
      "foc": "2027-01-11",
      "hype": 9,
@@ -464,6 +664,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.08,
+     "foc": "2027-01-18",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "Rotten #1"
@@ -482,6 +690,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.69,
+     "foc": "2027-01-18",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "LENORE THE SECRETS WE WALK UPON #1"
@@ -500,6 +716,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.84,
+     "foc": "2027-01-04",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "AGENTS ARCANA #1"
@@ -518,6 +742,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.07,
+     "foc": "2027-02-01",
+     "hype": 5,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "THE SWAMP THING: HALLOWED GROUND #1"
@@ -536,6 +768,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.82,
+     "foc": "2027-02-08",
+     "hype": 4,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "Furious Redbrow: Another Tale from Lands Unknown #1"
@@ -549,6 +789,14 @@
    "snapshots": [
     {
      "d": "2026-12-03",
+     "demand": 2.82,
+     "foc": "2027-01-11",
+     "hype": 8,
+     "invest": 7,
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "d": "2026-12-04",
      "demand": 2.82,
      "foc": "2027-01-11",
      "hype": 8,
@@ -572,6 +820,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.77,
+     "foc": "2026-12-14",
+     "hype": 4,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "Dr Syn #1"
@@ -585,6 +841,14 @@
    "snapshots": [
     {
      "d": "2026-12-03",
+     "demand": 2.88,
+     "foc": "2026-12-07",
+     "hype": 8,
+     "invest": 7,
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "d": "2026-12-04",
      "demand": 2.88,
      "foc": "2026-12-07",
      "hype": 8,
@@ -608,6 +872,14 @@
      "hype": 7,
      "invest": 6,
      "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.7,
+     "foc": "2026-12-07",
+     "hype": 7,
+     "invest": 6,
+     "model": "gemini-3.5-flash-lite"
     }
    ],
    "title": "HULK WAR: INFERNAL RAGE #1"
@@ -621,6 +893,14 @@
    "snapshots": [
     {
      "d": "2026-12-03",
+     "demand": 2.9,
+     "foc": "2027-01-18",
+     "hype": 6,
+     "invest": 5,
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "d": "2026-12-04",
      "demand": 2.9,
      "foc": "2027-01-18",
      "hype": 6,
@@ -644,6 +924,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.26,
+     "foc": "2026-12-14",
+     "hype": 6,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "Blue Eye Samurai: Cry of the Yurei #1"
@@ -662,6 +950,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.73,
+     "foc": "2027-01-11",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "Father, the Son, and the Holy Ghost Mine #1"
@@ -680,6 +976,14 @@
      "hype": 7,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.27,
+     "foc": "2027-01-11",
+     "hype": 6,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "ANGELA #1"
@@ -693,6 +997,14 @@
    "snapshots": [
     {
      "d": "2026-12-03",
+     "demand": 2.86,
+     "foc": "2027-01-04",
+     "hype": 7,
+     "invest": 6,
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "d": "2026-12-04",
      "demand": 2.86,
      "foc": "2027-01-04",
      "hype": 7,
@@ -716,6 +1028,14 @@
      "hype": 7,
      "invest": 6,
      "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 2.84,
+     "foc": "2026-12-14",
+     "hype": 7,
+     "invest": 6,
+     "model": "gemini-3.5-flash-lite"
     }
    ],
    "title": "STAR WARS: AHSOKA — ESCAPE FROM THRAWN #1"
@@ -729,6 +1049,14 @@
    "snapshots": [
     {
      "d": "2026-12-03",
+     "demand": 2.34,
+     "foc": "2027-01-11",
+     "hype": 7,
+     "invest": 6,
+     "model": "gemini-3.5-flash-lite"
+    },
+    {
+     "d": "2026-12-04",
      "demand": 2.34,
      "foc": "2027-01-11",
      "hype": 7,
@@ -752,6 +1080,14 @@
      "hype": 6,
      "invest": 6,
      "model": ""
+    },
+    {
+     "d": "2026-12-04",
+     "demand": 1.76,
+     "foc": "2027-01-18",
+     "hype": 5,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "Usagi Yojimbo: Honor of the Arrow #1"
