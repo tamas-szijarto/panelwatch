@@ -410,7 +410,7 @@ def match_cover_gallery(
 
     gallery: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
-    for idx, raw_u in enumerate(raw_candidates[:6]):
+    for idx, raw_u in enumerate(raw_candidates[:MAX_GALLERY_IMAGES]):
         hd_u = _upgrade_hd_image_url(raw_u)
         if hd_u in seen_urls:
             continue
@@ -759,6 +759,7 @@ _NAME_STOPWORDS = {
     "dark", "black", "white", "ltd", "limited", "copy", "main",
 }
 MAX_RECOMMENDED_VARIANTS = 3
+MAX_GALLERY_IMAGES = 10  # scarce incentive covers (H, I, J ...) come last in the solicitation
 
 
 def _ratio_n(label: str) -> int:
@@ -793,7 +794,9 @@ def recommend_variants(comic: dict[str, Any]) -> list[str]:
     """
     candidates = list(dict.fromkeys(
         _clean_variant_label(v)
-        for v in (comic.get("variant_candidates") or []) + (comic.get("suggested_variants") or [])
+        for v in (comic.get("variant_candidates") or [])
+        + (comic.get("cover_labels") or [])
+        + (comic.get("suggested_variants") or [])
         if v
     ))
     candidates = [v for v in candidates if not _is_junk_variant(v)]
@@ -813,19 +816,74 @@ def recommend_variants(comic: dict[str, Any]) -> list[str]:
     return picks[:MAX_RECOMMENDED_VARIANTS]
 
 
-def mark_recommended_images(gallery: list[dict[str, Any]], recommended: list[str]) -> list[dict[str, Any]]:
-    """Flags gallery images whose file name / label matches an artist of a recommended variant."""
+# Diamond/Lunar item codes: 12-digit UPC + 3-digit issue + 1 cover digit (1 = Cover A) + 1 printing digit.
+_ITEM_CODE_RE = re.compile(r"(?<!\d)(\d{12})(\d{3})(\d)(\d)(?!\d)")
+_COVER_LETTER_RE = re.compile(r"\b(?:CVR|COVER)\s+([A-Z])\b", re.IGNORECASE)
+
+
+def assign_cover_letters(gallery: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """
+    Derives each image's cover letter (A, B, ...) from the item code in its file name. The
+    first image is Cover A; its cover digit is the base (1 for most publishers, 0 for some).
+    Only images sharing Cover A's UPC prefix, issue and printing are mapped, and the result is
+    discarded if two images would get the same letter.
+    """
+    parsed = []
+    for g in gallery or []:
+        fname = str(g.get("url", "")).rsplit("/", 1)[-1]
+        m = _ITEM_CODE_RE.search(fname)
+        parsed.append(m.groups() if m else None)
+    if not parsed or parsed[0] is None:
+        return gallery
+    prefix, issue, base, printing = parsed[0]
+    letters: dict[int, str] = {}
+    for idx, item in enumerate(parsed):
+        if item and item[0] == prefix and item[1] == issue and item[3] == printing:
+            n = int(item[2]) - int(base)
+            if 0 <= n <= 8:
+                letters[idx] = chr(ord("A") + n)
+    if len(set(letters.values())) != len(letters) or len(letters) < 2:
+        return gallery
+    for idx, letter in letters.items():
+        gallery[idx]["cover_letter"] = letter
+    return gallery
+
+
+def mark_recommended_images(
+    gallery: list[dict[str, Any]], recommended: list[str], labels: Optional[list[str]] = None
+) -> list[dict[str, Any]]:
+    """
+    Flags gallery images that belong to a recommended variant: by cover letter (from the item
+    code in the file name) or by an artist name found in the file name / label. Images with a
+    known cover letter are labelled 'Cover F' (plus the ratio when a lettered label gives one).
+    """
     def _fold(text: str) -> str:  # 'FORNÉS' -> 'fornes', to match image file names
         return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
 
     tokens: set[str] = set()
+    rec_letters: set[str] = set()
     for label in recommended:
         for tok in re.findall(r"[a-z]{4,}", _fold(label)):
             if tok not in _NAME_STOPWORDS:
                 tokens.add(tok)
+        m = _COVER_LETTER_RE.search(label or "")
+        if m:
+            rec_letters.add(m.group(1).upper())
+
+    assign_cover_letters(gallery)
+    ratio_by_letter: dict[str, str] = {}
+    for label in list(labels or []) + list(recommended):
+        m, r = _COVER_LETTER_RE.search(label or ""), re.search(r"1:\d+", label or "")
+        if m and r:
+            ratio_by_letter.setdefault(m.group(1).upper(), r.group(0))
+
     for idx, g in enumerate(gallery or []):
+        letter = g.get("cover_letter")
+        if letter and idx > 0:
+            g["label"] = f"Cover {letter}" + (f" {ratio_by_letter[letter]}" if letter in ratio_by_letter else "")
         hay = _fold(f"{g.get('url', '')} {g.get('label', '')}")
-        g["is_recommended"] = idx > 0 and any(t in hay for t in tokens)
+        by_name = any(t in hay for t in tokens)
+        g["is_recommended"] = idx > 0 and (by_name or (bool(letter) and letter in rec_letters))
     return gallery
 
 
@@ -1166,6 +1224,7 @@ def main() -> None:
                 "fallback_cov": fallback_cov, "gallery": gallery, "cid": cid,
                 "rel_date": rel_date, "foc_source": foc_source, "prev": prev_comics.get(cid),
                 "printings": (lunar_hit or {}).get("printings") or [],
+                "cover_labels": ((lunar_hit or {}).get("variants") or [])[:12],
             }
         )
 
@@ -1325,6 +1384,8 @@ def main() -> None:
             "triage": c["triage"],
             # A later printing solicited before release = sold out at FOC (strong demand signal).
             "later_printings": c["printings"],
+            # Distributor cover list ('CVR F INC 1:10 ... VAR'): the cover letters used to match images.
+            "cover_labels": c["cover_labels"] or (prev.get("cover_labels") if prev else None) or [],
             "reviewRequired": True,
             "demo": False,
         }
@@ -1365,7 +1426,9 @@ def main() -> None:
     # Recommended variants: only real picks, and only their cover images are flagged.
     for comic in all_comics.values():
         comic["suggested_variants"] = recommend_variants(comic)
-        comic["cover_gallery"] = mark_recommended_images(comic.get("cover_gallery") or [], comic["suggested_variants"])
+        comic["cover_gallery"] = mark_recommended_images(
+            comic.get("cover_gallery") or [], comic["suggested_variants"], comic.get("cover_labels")
+        )
 
     # FOC check on every run: flag close cut-offs, drop issues whose FOC already passed
     # (they can no longer be pre-ordered at the shop).

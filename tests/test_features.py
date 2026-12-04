@@ -277,3 +277,45 @@ def test_weekly_picks_skip_art_pick_and_text_without_art_data():
     p = picks.weekly_picks(old)
     assert "art" not in p
     assert "None" not in json.dumps(p) and "Art" not in json.dumps(p)
+
+
+# ---- Cover letters from distributor item codes -------------------------------
+
+def _g(code, label="Variant"):
+    return {"url": f"https://x/{code}-196x300.jpg", "label": label}
+
+
+def test_cover_letters_from_item_codes_one_based_and_recommended_by_letter():
+    # Dr Syn style: Cover A = ...01011, then G, F, E, D, C (descending order on the page).
+    base = "76156801684"
+    gallery = [_g(f"{base}0{n}") for n in ("01011", "01071", "01061", "01051", "01041", "01031")]
+    out = collect.mark_recommended_images(
+        gallery, ["COVER G JEFFREY ALAN LOVE 1:20 VAR", "Cover F DUSTIN WEAVER 1:10 variáns"],
+        ["COVER H KELLEY JONES 1:50 VAR [1:50]"],
+    )
+    assert [g.get("cover_letter") for g in out] == ["A", "G", "F", "E", "D", "C"]
+    assert [g["is_recommended"] for g in out] == [False, True, True, False, False, False]
+    assert out[1]["label"] == "Cover G 1:20"
+    assert out[3]["label"] == "Cover E"
+
+
+def test_cover_letters_zero_based_publishers():
+    gallery = [_g("85005599421801001"), _g("85005599421801011")]
+    out = collect.assign_cover_letters(gallery)
+    assert [g["cover_letter"] for g in out] == ["A", "B"]
+
+
+def test_cover_letters_ignored_for_names_mixed_prefixes_or_duplicates():
+    named = [{"url": "https://x/Absolute-Justice-1-Main.webp", "label": "Cover A"},
+             {"url": "https://x/rafael-albuquerque.webp", "label": "Variant #1"}]
+    assert not any("cover_letter" in g for g in collect.assign_cover_letters(named))
+    mixed = [_g("76156801684000111"), _g("99999999999000121")]
+    assert not any("cover_letter" in g for g in collect.assign_cover_letters(mixed))
+    dup = [_g("76156801684000111"), _g("76156801684000121"), _g("76156801684000121")]
+    assert not any("cover_letter" in g for g in collect.assign_cover_letters(dup))
+
+
+def test_recommend_variants_uses_distributor_cover_labels():
+    comic = {"cover_labels": ["CVR I INC 1:10 (100) CLAYTON CRAIN VAR", "CVR B YOSHI YOSHITANI CONNECTING VAR"],
+             "suggested_variants": [], "ratio": "1:10"}
+    assert collect.recommend_variants(comic) == ["CVR I 1:10 (100) CLAYTON CRAIN VAR"]
