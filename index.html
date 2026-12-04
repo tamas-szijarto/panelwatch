@@ -82,6 +82,12 @@
         <div id="top-picks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
       </section>
 
+      <!-- Weekly picks: overall / best art / sleeper (computed deterministically by the pipeline) -->
+      <section id="weekly-picks-section" class="hidden space-y-2.5" aria-label="Heti ajánlatok">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-purple-300">🎯 Heti ajánlatok</h2>
+        <div id="weekly-picks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </section>
+
       <!-- Favorite creators & characters -->
       <section id="fav-section" class="bg-slate-900/60 border border-pink-500/25 rounded-xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -157,6 +163,7 @@
             <option value="score">Összpontszám</option>
             <option value="hype">Hype pont</option>
             <option value="invest">Invest pont</option>
+            <option value="art">Art pont</option>
             <option value="date">Megjelenés</option>
             <option value="foc">FOC dátum</option>
           </select>
@@ -256,6 +263,7 @@
 
     const STORAGE_KEY = "panelwatch_user_overrides_v1";
     let baseComics = [];
+    let repoPicks = {};
     let userOverrides = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     let filterStarredOnly = false;
     let filterSubscribedOnly = false;
@@ -476,6 +484,48 @@
       return "bg-slate-800 text-slate-300 border-slate-700";
     }
 
+    // Art score is missing on issues analysed before the art pillar existed.
+    function artBadge(item) {
+      if (!item.art) return "";
+      return `<span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.art)}" title="Art faktor: belső és borítóművészek">Art: ${item.art}/10</span>`;
+    }
+
+    const PICK_LABELS = {
+      overall: ["🏆", "Összesített #1", "border-amber-500/40"],
+      art: ["🎨", "Legjobb art", "border-purple-500/40"],
+      sleeper: ["💤", "Sleeper tipp", "border-sky-500/40"],
+    };
+
+    function renderWeeklyPicks(merged) {
+      const section = document.getElementById("weekly-picks-section");
+      const grid = document.getElementById("weekly-picks-grid");
+      grid.innerHTML = "";
+      // Only picks that are still listed (FOC not passed yet) are shown.
+      const entries = Object.keys(PICK_LABELS)
+        .map(kind => {
+          const pick = repoPicks[kind];
+          const item = pick && merged.find(c => c.id === pick.id);
+          return item ? { kind, pick, item } : null;
+        })
+        .filter(Boolean);
+      section.classList.toggle("hidden", entries.length === 0);
+      entries.forEach(({ kind, pick, item }) => {
+        const [icon, label, border] = PICK_LABELS[kind];
+        const el = document.createElement("button");
+        el.type = "button";
+        el.dataset.openId = item.id;
+        el.title = "Szűrés erre a füzetre (cím, kiadó, hónap)";
+        el.className = `w-full text-left cursor-pointer bg-slate-900 border ${border} rounded-xl p-3 space-y-1 hover:bg-slate-800 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400`;
+        el.innerHTML = `
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300">${icon} ${label}</div>
+          <div class="text-sm font-bold text-white truncate">${item.title}</div>
+          <div class="text-[11px] text-slate-400 truncate">${item.publisher} • ${item.date || "TBD"}</div>
+          <div class="text-[11px] text-slate-300">${pick.reason || ""}</div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
     function deltaBadge(delta) {
       if (!delta) return "";
       if (delta > 0) return `<span class="ml-1 text-[10px] font-bold text-emerald-400">+${delta}</span>`;
@@ -688,6 +738,7 @@
       document.getElementById("lb-scores").innerHTML = `
         <span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.hype)}">Hype: ${item.hype}/10</span>
         <span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.invest)}">Invest: ${item.invest}/10</span>
+        ${artBadge(item)}
         ${item.scarcity_tier ? `<span class="px-2 py-0.5 rounded-lg text-xs bg-slate-800 text-slate-300 border border-slate-700">${item.scarcity_tier}</span>` : ""}
         ${exactFocBadge(item)}
       `;
@@ -799,6 +850,7 @@
       renderFavorites(merged);
 
       updateSummaryAndTopPicks(merged);
+      renderWeeklyPicks(merged);
       buildMonthTabs(merged);
 
       let filtered = merged.filter(c => {
@@ -827,6 +879,7 @@
       filtered.sort((a, b) => {
         if (sort === "hype") return (b.hype || 0) - (a.hype || 0);
         if (sort === "invest") return (b.invest || 0) - (a.invest || 0);
+        if (sort === "art") return (b.art || 0) - (a.art || 0);
         if (sort === "date") return (a.date || "").localeCompare(b.date || "");
         if (sort === "foc") {
           if (!a.foc_date && !b.foc_date) return 0;
@@ -867,6 +920,7 @@
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded text-xs font-bold border ${scoreBadgeColor(item.hype)}">H: ${item.hype}</span>
               <span class="px-2 py-0.5 rounded text-xs font-bold border ${scoreBadgeColor(item.invest)}">I: ${item.invest}</span>
+              ${item.art ? `<span class="px-2 py-0.5 rounded text-xs font-bold border ${scoreBadgeColor(item.art)}">A: ${item.art}</span>` : ""}
               <button type="button" data-id="${item.id}" title="Érdekel" class="star-btn px-2 py-1 rounded border text-xs ${item.starred ? "bg-amber-500/20 border-amber-500/50 text-amber-300" : "bg-slate-950 border-slate-700 text-slate-400"}">★</button>
               <button type="button" data-id="${item.id}" title="Feliratkozva" class="sub-btn px-2 py-1 rounded border text-xs ${item.subscribed ? "bg-sky-500/20 border-sky-500/50 text-sky-300" : "bg-slate-950 border-slate-700 text-slate-400"}">🔔</button>
             </div>
@@ -1005,6 +1059,7 @@
                     <span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${scoreBadgeColor(item.invest)}">
                       Invest: ${item.invest}/10${deltaBadge(item.invest_delta)}
                     </span>
+                    ${artBadge(item)}
                     ${item.ratio ? `<span class="px-2 py-0.5 rounded-lg text-[11px] bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
                     ${exactFocBadge(item)}
                     ${soldOutBadge(item)}
@@ -1139,6 +1194,7 @@
         const res = await fetch("data/releases.json?ts=" + Date.now());
         const data = await res.json();
         baseComics = sanitizeData(data.comics || []);
+        repoPicks = sanitizeData(data.picks || {});
         if (Number.isInteger(data.focWarnDays)) focWarnDays = data.focWarnDays;
         await loadRepoWatchlist();
         renderHealth(data);

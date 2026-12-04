@@ -217,3 +217,63 @@ def test_source_health():
 def test_alert_text_includes_extra_sections():
     text = collect.build_alert_text([], [], ["⚠️ x"])
     assert text == "⚠️ x"
+
+
+# ---- Art score + weekly picks -----------------------------------------------
+
+import picks  # noqa: E402
+
+
+def _comic(cid, publisher="Image", hype=5, invest=5, art=5, scarcity="Közepes példányszám"):
+    return {"id": cid, "title": cid.upper(), "publisher": publisher, "hype": hype, "invest": invest,
+            "art": art, "scarcity_tier": scarcity, "artist": "X"}
+
+
+def test_heuristic_art_score_rewards_named_cover_artists_and_ratio():
+    plain = collect._heuristic_evaluation(_debut(covers="Cover A", ratio=""))
+    rich = collect._heuristic_evaluation(_debut(covers="A ARTIST; B ARTIST; C ARTIST", ratio="1:25"))
+    assert 1 <= plain.art_score <= 10
+    assert rich.art_score > plain.art_score
+
+
+def test_art_score_is_in_analyst_schema_and_defaults_when_missing():
+    assert "art_score" in collect.HypeEvaluation.model_json_schema()["properties"]
+    assert "art_score" in collect._ANALYST_TASK
+    ev = collect.HypeEvaluation.model_validate(
+        {"hype_score": 5, "invest_score": 5, "confidence": "low", "first_appearance_verified": "-", "analyst_notes_hu": "-"}
+    )
+    assert ev.art_score == 5
+
+
+def test_weekly_picks_choose_three_distinct_issues():
+    comics = [
+        _comic("big", "Marvel", hype=9, invest=8, art=7),
+        _comic("art", "Image", hype=6, invest=5, art=10),
+        _comic("sleep", "Mad Cave", hype=5, invest=8, art=6, scarcity="Alacsony indie példányszám"),
+        _comic("meh", "DC", hype=4, invest=4, art=4),
+    ]
+    p = picks.weekly_picks(comics)
+    assert p["overall"]["id"] == "big"
+    assert p["art"]["id"] == "art"
+    assert p["sleeper"]["id"] == "sleep"
+    assert len({v["id"] for v in p.values()}) == 3
+
+
+def test_weekly_picks_handle_few_or_no_issues():
+    assert picks.weekly_picks([]) == {}
+    only = picks.weekly_picks([_comic("one")])
+    assert list(only) == ["overall"]
+
+
+def test_weekly_picks_tolerate_issues_without_art_score():
+    old = {"id": "old", "title": "OLD", "publisher": "Image", "hype": 8, "invest": 8}
+    p = picks.weekly_picks([old, _comic("new", art=6)])
+    assert {v["id"] for v in p.values()} == {"old", "new"}
+
+
+def test_weekly_picks_skip_art_pick_and_text_without_art_data():
+    old = [{"id": "a", "title": "A", "publisher": "Image", "hype": 8, "invest": 8},
+           {"id": "b", "title": "B", "publisher": "Image", "hype": 6, "invest": 7}]
+    p = picks.weekly_picks(old)
+    assert "art" not in p
+    assert "None" not in json.dumps(p) and "Art" not in json.dumps(p)

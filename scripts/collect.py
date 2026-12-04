@@ -38,6 +38,7 @@ from pydantic import BaseModel, Field, PrivateAttr
 import foc_sources
 import health
 import history
+import picks
 import triage
 import watchlist
 from foc_sources import fetch_lunar_foc_index, fetch_prh_foc_index, series_key
@@ -197,6 +198,15 @@ class HypeEvaluation(BaseModel):
     hype_score: int = Field(ge=1, le=10, description="1-10 organic collector & reader buzz score")
     invest_score: int = Field(
         ge=1, le=10, description="1-10 key issue / speculator / ratio variant potential score"
+    )
+    art_score: int = Field(
+        default=5,
+        ge=1,
+        le=10,
+        description=(
+            "1-10 comic art factor: reputation, fanbase and visual distinctiveness of the interior "
+            "artist and the cover/variant artists (breakout artists, legends, sought-after variant artists)"
+        ),
     )
     confidence: Literal["low", "medium", "high"]
     scarcity_tier: str = Field(
@@ -457,12 +467,22 @@ def _heuristic_evaluation(debut: ExtractedDebut, triage_result: Optional[dict] =
         f"Vásárlás és pull-list rögzítés előtt érdemes a hivatalos kiadói FOC dátumot is ellenőrizni."
     )
     skills = ["DeterministicBaseline"]
+    # Art baseline: several named cover/variant artists and incentive covers signal art demand.
+    art = 5
+    cover_artists = [p for p in re.split(r"[;,/&]", debut.covers or "") if p.strip() and p.strip().lower() != "cover a"]
+    if len(cover_artists) >= 3:
+        art += 1
+    if debut.ratio:
+        art += 1
     if triage_result:
         hype, invest = triage.baseline_scores(triage_result, hype, invest)
         skills.append("DecisionTriage")
+        if float(triage_result.get("demand") or 0) >= 3:
+            art += 1
     return HypeEvaluation(
         hype_score=max(1, min(10, hype)),
         invest_score=max(1, min(10, invest)),
+        art_score=max(1, min(10, art)),
         confidence="low" if triage_result else "medium",
         scarcity_tier=scarcity,
         comp_title="Hasonló #1 sorozatindítás (heurisztikus alapértékelés)",
@@ -523,7 +543,10 @@ def _retry_after_seconds(err: str) -> Optional[float]:
 
 _ANALYST_TASK = """
 Return for each issue:
-- hype_score (1-10), invest_score (1-10), confidence ('low', 'medium', or 'high')
+- hype_score (1-10), invest_score (1-10), art_score (1-10), confidence ('low', 'medium', or 'high')
+- art_score rates the art factor only: the reputation, fanbase and visual distinctiveness of the
+  interior artist and of the cover / variant artists (sought-after variant artists, breakout talent,
+  industry legends score high). Judge it from the creators named, not from the publisher or premise.
 - scarcity_tier (Hungarian print-run scarcity tag)
 - comp_title (1-line comparable past issue in Hungarian)
 - suggested_variants (up to 4 specific cover/ratio recommendations)
@@ -1224,6 +1247,7 @@ def main() -> None:
             # Never overwrite remembered AI results with a weaker baseline.
             ev.hype_score = max(1, min(10, int(prev.get("hype") or ev.hype_score)))
             ev.invest_score = max(1, min(10, int(prev.get("invest") or ev.invest_score)))
+            ev.art_score = max(1, min(10, int(prev.get("art") or ev.art_score)))
             if prev.get("notes"):
                 ev.analyst_notes_hu = str(prev["notes"])
             if prev.get("first_appearance"):
@@ -1282,6 +1306,7 @@ def main() -> None:
             "cover_gallery": resolved_gallery,
             "hype": ev.hype_score,
             "invest": ev.invest_score,
+            "art": ev.art_score,
             "hype_delta": ev.hype_score - prev_hype,
             "invest_delta": ev.invest_score - prev_invest,
             "hype_score": ev.hype_score,
@@ -1393,6 +1418,7 @@ def main() -> None:
         ],
         "sourceHealth": {"checkedAt": today.isoformat(), "stats": health_stats, "problems": health_problems},
         "accuracy": accuracy,
+        "picks": picks.weekly_picks(ranked_comics),
         "triageCalls": triage.stats()["calls"],
         "comics": ranked_comics,
         "note": "PanelWatch v3.5 — Tisztán determinisztikus #1 kinyerő (AI nélkül) és Frontier elemzővel.",
