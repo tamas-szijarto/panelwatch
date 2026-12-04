@@ -39,7 +39,7 @@ def test_batch_evaluates_several_issues_in_one_request(monkeypatch):
 
     def item(key, hype):
         return {"issue_key": key, "hype_score": hype, "invest_score": 5, "confidence": "medium",
-                "first_appearance_verified": "-", "analyst_notes_hu": "ok"}
+                "first_appearance_verified": "-", "analyst_notes": "ok"}
 
     class Models:
         def generate_content(self, model, contents, config):
@@ -225,7 +225,7 @@ def test_alert_text_includes_extra_sections():
 import picks  # noqa: E402
 
 
-def _comic(cid, publisher="Image", hype=5, invest=5, art=5, scarcity="Közepes példányszám"):
+def _comic(cid, publisher="Image", hype=5, invest=5, art=5, scarcity="Medium print run"):
     return {"id": cid, "title": cid.upper(), "publisher": publisher, "hype": hype, "invest": invest,
             "art": art, "scarcity_tier": scarcity, "artist": "X"}
 
@@ -241,7 +241,7 @@ def test_art_score_is_in_analyst_schema_and_defaults_when_missing():
     assert "art_score" in collect.HypeEvaluation.model_json_schema()["properties"]
     assert "art_score" in collect._ANALYST_TASK
     ev = collect.HypeEvaluation.model_validate(
-        {"hype_score": 5, "invest_score": 5, "confidence": "low", "first_appearance_verified": "-", "analyst_notes_hu": "-"}
+        {"hype_score": 5, "invest_score": 5, "confidence": "low", "first_appearance_verified": "-", "analyst_notes": "-"}
     )
     assert ev.art_score == 5
 
@@ -250,7 +250,7 @@ def test_weekly_picks_choose_three_distinct_issues():
     comics = [
         _comic("big", "Marvel", hype=9, invest=8, art=7),
         _comic("art", "Image", hype=6, invest=5, art=10),
-        _comic("sleep", "Mad Cave", hype=5, invest=8, art=6, scarcity="Alacsony indie példányszám"),
+        _comic("sleep", "Mad Cave", hype=5, invest=8, art=6, scarcity="Low indie print run"),
         _comic("meh", "DC", hype=4, invest=4, art=4),
     ]
     p = picks.weekly_picks(comics)
@@ -291,7 +291,7 @@ def test_cover_letters_from_item_codes_one_based_and_recommended_by_letter():
     base = "76156801684"
     gallery = [_g(f"{base}0{n}") for n in ("01011", "01071", "01061", "01051", "01041", "01031")]
     out = collect.mark_recommended_images(
-        gallery, ["COVER G JEFFREY ALAN LOVE 1:20 VAR", "Cover F DUSTIN WEAVER 1:10 variáns"],
+        gallery, ["COVER G JEFFREY ALAN LOVE 1:20 VAR", "Cover F DUSTIN WEAVER 1:10 variant"],
         ["COVER H KELLEY JONES 1:50 VAR [1:50]"],
     )
     assert [g.get("cover_letter") for g in out] == ["A", "G", "F", "E", "D", "C"]
@@ -406,7 +406,7 @@ def test_one_shot_format_reaches_triage_and_analyst_prompt():
     debut = _debut(title="ONE OFF GAG #1", kind="one-shot")
     assert "Format: one-shot" in triage.triage_input(debut)
     assert "one-shot (standalone issue" in collect._debut_brief(debut)
-    assert "one-shot" in collect._heuristic_evaluation(debut).analyst_notes_hu
+    assert "one-shot" in collect._heuristic_evaluation(debut).analyst_notes
 
 
 def test_one_recommendation_flags_one_cover_even_if_the_artist_has_two():

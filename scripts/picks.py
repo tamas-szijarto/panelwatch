@@ -34,7 +34,8 @@ def _is_big_two(comic: dict[str, Any]) -> bool:
 
 
 def _is_low_print_run(comic: dict[str, Any]) -> bool:
-    return "alacsony" in str(comic.get("scarcity_tier") or "").lower()
+    tier = str(comic.get("scarcity_tier") or "").lower()
+    return "low" in tier or "alacsony" in tier  # "alacsony": runs stored before the English switch
 
 
 def _pick(candidates: list[dict[str, Any]], key, used: set[str]) -> Optional[dict[str, Any]]:
@@ -62,14 +63,14 @@ def weekly_picks(comics: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         used.add(best["id"])
         picks["overall"] = _entry(
             best,
-            f"Legerősebb összprofil: Hype {best.get('hype')}/10, Invest {best.get('invest')}/10{_art_txt(best)}",
+            f"Strongest overall profile: Hype {best.get('hype')}/10, Invest {best.get('invest')}/10{_art_txt(best)}",
         )
 
     # No art pick until at least one issue actually has an art score.
     art = _pick([c for c in comics if _n(c, "art") > 0], lambda c: (_n(c, "art"), _n(c, "hype") + _n(c, "invest")), used)
     if art:
         used.add(art["id"])
-        picks["art"] = _entry(art, f"Legjobb tiszta art játék: Art {art.get('art')}/10 ({art.get('artist') or '—'})")
+        picks["art"] = _entry(art, f"Best pure art play: Art {art.get('art')}/10 ({art.get('artist') or '—'})")
 
     def sleeper_key(c: dict[str, Any]) -> tuple:
         return (
@@ -84,6 +85,6 @@ def weekly_picks(comics: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         used.add(sleeper["id"])
         picks["sleeper"] = _entry(
             sleeper,
-            f"Sleeper tipp: Invest {sleeper.get('invest')}/10{_art_txt(sleeper)}, {sleeper.get('scarcity_tier') or 'ismeretlen példányszám'}",
+            f"Sleeper pick: Invest {sleeper.get('invest')}/10{_art_txt(sleeper)}, {sleeper.get('scarcity_tier') or 'unknown print run'}",
         )
     return picks

@@ -285,7 +285,7 @@ def test_only_real_variant_recommendations():
             "COVER H KELLEY JONES 1:50 VAR [1:50]",
             "FACSIMILE EDITION CVR B 1:25 X",
         ],
-        "suggested_variants": ["Variant", "CVR B", "Ito, Angela Wu, and Angela Wu", "Cover A (Alap borító)"],
+        "suggested_variants": ["Variant", "CVR B", "Ito, Angela Wu, and Angela Wu", "Cover A (standard cover)"],
         "ratio": "1:25, 1:50, 1:100",
     }
     assert collect.recommend_variants(c) == [
@@ -294,7 +294,7 @@ def test_only_real_variant_recommendations():
         "Cover C: JORGE FORNÉS (1:25)",
     ]
     # Ratios known but no named ratio cover -> generic rarest ratio; nothing known -> nothing.
-    assert collect.recommend_variants({"suggested_variants": ["Dressed, Andrade, and Wells"], "ratio": "1:10, 1:50"}) == ["Incentive 1:50 variáns"]
+    assert collect.recommend_variants({"suggested_variants": ["Dressed, Andrade, and Wells"], "ratio": "1:10, 1:50"}) == ["Incentive 1:50 variant"]
     assert collect.recommend_variants({"suggested_variants": ["Variant", "Cover B: WES CRAIG"], "ratio": ""}) == []
     # AI picks are kept for analyzed issues.
     ai = {"verification_status": "skilled_agent_analyzed", "suggested_variants": ["Cover B: WES CRAIG"], "ratio": ""}
@@ -328,7 +328,7 @@ def test_overloaded_model_is_disabled_for_the_rest_of_the_run(monkeypatch):
             class R:
                 text = (
                     '{"hype_score": 7, "invest_score": 6, "confidence": "medium", '
-                    '"first_appearance_verified": "nincs", "analyst_notes_hu": "ok"}'
+                    '"first_appearance_verified": "none", "analyst_notes": "ok"}'
                 )
             return R()
 
@@ -407,7 +407,7 @@ def test_daily_quota_disables_model_without_retries(monkeypatch):
                 raise RuntimeError("429 RESOURCE_EXHAUSTED. Generate content requests per day limit exceeded on Free Tier.")
 
             class R:
-                text = '{"hype_score": 5, "invest_score": 5, "confidence": "low", "first_appearance_verified": "-", "analyst_notes_hu": "-"}'
+                text = '{"hype_score": 5, "invest_score": 5, "confidence": "low", "first_appearance_verified": "-", "analyst_notes": "-"}'
                 candidates = None
             return R()
 

@@ -82,7 +82,7 @@ def watch_alerts(
 def alert_lines(alerts: dict[str, list[dict[str, Any]]]) -> list[str]:
     lines: list[str] = []
     if alerts["new_favorites"]:
-        lines.append("❤ Új #1 a kedvenceidtől:")
+        lines.append("❤ New #1 from your favorites:")
         lines += [
             f"• {c['title']} ({c['publisher']}, {c['release_date']}) – {', '.join(c['_why'])}"
             for c in alerts["new_favorites"][:15]
@@ -90,9 +90,9 @@ def alert_lines(alerts: dict[str, list[dict[str, Any]]]) -> list[str]:
     if alerts["foc_due"]:
         if lines:
             lines.append("")
-        lines.append("🔔 Figyelt füzet, közeli FOC:")
+        lines.append("🔔 Followed issue, upcoming FOC:")
         lines += [
-            f"• {c['title']} ({c['publisher']}) – FOC {c['foc_date']}, még {c['foc_days_left']} nap"
+            f"• {c['title']} ({c['publisher']}) – FOC {c['foc_date']}, {c['foc_days_left']} days left"
             for c in alerts["foc_due"][:15]
         ]
     return lines
