@@ -14,11 +14,13 @@
       --urgent-bg: #3B1218; --urgent-text: #FCA5A5;   /* red: FOC urgency only */
       --soon-bg: #33290E;   --soon-text: #F5C451;
       --calm-bg: #1B2540;   --calm-text: #C7D2FE;
+      --sel-border: #6B7BD6; --primary: #A5B4FC;   /* selected state, primary action (gold stays for the logo and FOC) */
     }
     body { background: var(--bg); color: var(--text); }
     .pw-surface { background: var(--surface); border: 1px solid var(--border); }
     .muted { color: var(--muted); }
     .accent { color: var(--accent); }
+    .ind { color: var(--calm-text); }
     /* Contrast: the old slate-500/600 text and tiny sizes fail 4.5:1 / legibility on the dark surfaces. */
     .text-slate-500, .text-slate-600 { color: var(--muted) !important; }
     .text-\[10px\], .text-\[9px\], .text-\[8px\] { font-size: 11px !important; }
@@ -31,16 +33,16 @@
     /* ---- Controls: 44px tap targets ---- */
     .tap { min-height: 44px; }
     .ctl { min-height: 44px; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: .6rem; padding: 0 .75rem; font-size: .875rem; }
-    .ctl:focus-visible, .btn:focus-visible, .tab:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .ctl:focus-visible, .btn:focus-visible, .tab:focus-visible, .chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
     select.ctl { padding-right: 1.75rem; text-overflow: ellipsis; }
     .tgl { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; font-weight: 600; font-size: .8125rem; color: var(--muted); cursor: pointer; }
-    .tgl.is-on { color: var(--accent); border-color: var(--accent); background: var(--soon-bg); }
+    .tgl.is-on { color: var(--calm-text); border-color: var(--sel-border); background: var(--calm-bg); }
     .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: 0 .5rem; border-radius: .6rem; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: .8125rem; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
     .btn:hover { background: var(--calm-bg); }
-    .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--soon-bg); }
+    .btn[aria-pressed="true"] { border-color: var(--sel-border); color: var(--calm-text); background: var(--calm-bg); }
     .btn[aria-expanded="true"] { background: var(--calm-bg); }
     .tab { min-height: 44px; display: inline-flex; align-items: center; padding: 0 .9rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; border: 1px solid var(--border); color: var(--muted); background: var(--surface); cursor: pointer; white-space: nowrap; }
-    .tab.is-on { color: var(--accent); border-color: var(--accent); background: var(--soon-bg); }
+    .tab.is-on { color: var(--calm-text); border-color: var(--sel-border); background: var(--calm-bg); }
     .hit44 { position: relative; }
     .hit44::after { content: ""; position: absolute; inset: -14px; } /* 44px hit area around a 16px icon */
 
@@ -50,18 +52,22 @@
     .chip-urgent { background: var(--urgent-bg); color: var(--urgent-text); }
     .chip-soon { background: var(--soon-bg); color: var(--soon-text); }
     .chip-calm { background: var(--calm-bg); color: var(--calm-text); }
+    .chip-near { background: var(--calm-bg); color: #E3E8FF; box-shadow: inset 0 -2px 0 rgba(245,196,81,.55); }
     .chip-lg { font-size: .8125rem; padding: .35rem .65rem; white-space: normal; max-width: 100%; }
     .chip-wrap { white-space: normal; max-width: 100%; }
     .chip-tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; }
 
     /* ---- Score meters: one colour ---- */
-    .meter-bar { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
-    .meter-fill { height: 100%; background: var(--meter); border-radius: 2px; }
+    .meter-bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+    .meter-fill { height: 100%; background: var(--meter); border-radius: 3px; }
+    .meter-fill.lo { opacity: .55; }                              /* 1-4 */
+    .meter-fill.hi { box-shadow: 0 0 8px rgba(45,212,191,.55); }  /* 8-10 */
+    .meter-val.hi { color: var(--meter); }
 
     /* ---- Cards ---- */
     .pw-card { background: var(--surface); border: 1px solid var(--border); border-radius: .85rem; padding: 1rem; display: flex; flex-direction: column; gap: .8rem; scroll-margin-top: 11rem; }
     .pw-card.is-fav { border-color: #EC4899; box-shadow: 0 0 0 1px rgba(236,72,153,.45); }
-    .pw-card .top { min-height: 7.75rem; }
+    .pw-card .top { min-height: 9rem; }
     .pw-card .verdict { min-height: 3.6rem; }
     .scrollbar-thin { scrollbar-width: thin; }
     .ctl:disabled { opacity: .5; cursor: not-allowed; }
@@ -103,7 +109,7 @@
   <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background:var(--bg)">
     <div class="w-full max-w-sm pw-surface rounded-2xl p-6 shadow-2xl space-y-5">
       <div class="text-center space-y-1.5">
-        <span class="inline-block px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded chip-soon">Privát Hozzáférés</span>
+        <span class="inline-block px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded chip-calm">Privát Hozzáférés</span>
         <h1 class="text-2xl font-extrabold tracking-tight text-white">PanelWatch <span class="accent">#1</span></h1>
         <p class="text-xs muted">Add meg a jelszót a gyűjtői felület feloldásához.</p>
       </div>
@@ -113,7 +119,7 @@
           placeholder="Jelszó..." aria-label="Jelszó"
           class="ctl w-full" />
         <p id="unlock-error" class="hidden text-xs font-medium" style="color:var(--urgent-text)">Hibás jelszó! Próbáld újra.</p>
-        <button type="submit" class="btn w-full font-bold" style="background:var(--accent);color:#0B1020;border-color:var(--accent)">
+        <button type="submit" class="btn w-full font-bold" style="background:var(--primary);color:#0B1020;border-color:var(--primary)">
           <svg class="ic" aria-hidden="true"><use href="#i-unlock"/></svg> Feloldás
         </button>
       </form>
@@ -126,7 +132,7 @@
       <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2.5">
-            <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded chip-soon">v3.2 Frontier AI</span>
+            <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded chip-calm">v3.2 Frontier AI</span>
             <h1 class="text-2xl font-extrabold tracking-tight text-white">PanelWatch <span class="accent">#1</span></h1>
           </div>
           <p id="meta-subtitle" class="text-xs muted mt-0.5">Betöltés...</p>
@@ -168,7 +174,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <span class="muted">Érdekel:</span>
-            <span id="stat-star-count" class="font-bold text-sm accent">0 db</span>
+            <span id="stat-star-count" class="font-bold text-sm ind">0 db</span>
           </div>
           <div class="flex items-center gap-1.5">
             <span class="muted">Becsült borítóár (feliratkozva):</span>
@@ -180,7 +186,7 @@
 
       <!-- Top 3 fallback (only when the data has no weekly picks yet) -->
       <section id="top-picks-section" class="hidden space-y-2.5">
-        <h2 class="text-xs font-bold uppercase tracking-wider accent inline-flex items-center gap-1.5"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg>A ciklus Top 3 Spec / Hype #1 ajánlata</h2>
+        <h2 class="text-xs font-bold uppercase tracking-wider ind inline-flex items-center gap-1.5"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg>A ciklus Top 3 Spec / Hype #1 ajánlata</h2>
         <div id="top-picks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
       </section>
 
@@ -232,7 +238,7 @@
             class="ctl tgl">
             <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Törlés
           </button>
-          <span id="count-badge" class="inline-flex items-center min-h-[44px] px-3 rounded-lg font-bold text-sm accent" style="border:1px solid var(--border);background:var(--surface)" aria-live="polite">0 füzet</span>
+          <span id="count-badge" class="inline-flex items-center min-h-[44px] px-3 rounded-lg font-bold text-sm text-white" style="border:1px solid var(--border);background:var(--surface)" aria-live="polite">0 füzet</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -302,14 +308,14 @@
         <div class="flex-1 flex items-center justify-center w-full">
           <img id="lb-img" src="" alt="" referrerpolicy="no-referrer" class="max-h-[62vh] w-auto rounded-lg object-contain shadow-lg" />
         </div>
-        <div id="lb-active-label" class="text-[11px] font-semibold text-amber-300"></div>
+        <div id="lb-active-label" class="text-[11px] font-semibold text-indigo-200"></div>
         <div id="lb-thumbs" class="flex flex-wrap items-center justify-center gap-2 max-w-full"></div>
       </div>
       <div class="p-5 flex flex-col justify-between gap-4">
         <div class="space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div id="lb-meta" class="text-xs font-semibold text-amber-400"></div>
+              <div id="lb-meta" class="text-xs font-semibold text-indigo-300"></div>
               <h3 id="lb-title" class="text-xl font-bold text-white mt-0.5"></h3>
             </div>
             <button id="lb-close" type="button" class="btn" style="min-width:44px" aria-label="Bezárás"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -320,7 +326,7 @@
           <div id="lb-sources" class="text-[11px] text-slate-400 space-y-0.5"></div>
         </div>
         <div class="flex items-center justify-between pt-3 border-t border-slate-800">
-          <a id="lb-source" href="#" target="_blank" rel="noopener" class="text-xs font-semibold text-amber-400 hover:text-amber-300">
+          <a id="lb-source" href="#" target="_blank" rel="noopener" class="text-xs font-semibold text-indigo-300 hover:text-indigo-200">
             Eredeti solicitation megnyitása <svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>
           </a>
         </div>
@@ -493,7 +499,7 @@
     function soldOutBadge(item) {
       const p = (item.later_printings || [])[0];
       if (!p) return "";
-      return `<span title="A terjesztő (${p.source}) már újranyomást listáz: az első nyomás elfogyott. FOC: ${p.foc || "?"}" class="chip chip-soon">${ic("flame")} Elfogyott – ${p.label}</span>`;
+      return `<span title="A terjesztő (${p.source}) már újranyomást listáz: az első nyomás elfogyott. FOC: ${p.foc || "?"}" class="chip chip-calm">${ic("flame")} Elfogyott – ${p.label}</span>`;
     }
 
     // Decision 1 pre-screen: calibrated probabilities, shown as small chips.
@@ -504,7 +510,7 @@
       const demandLabel = ["nagyon alacsony", "alacsony", "közepes", "magas", "nagyon magas"][Math.round(Math.min(4, Math.max(0, t.demand || 0)))];
       return `<div class="flex flex-wrap items-center gap-1 text-[10px] text-slate-400" title="gemini-decision-1 előszűrés (kalibrált valószínűségek)">
         <span class="px-1.5 py-0.5 rounded bg-slate-800/80 border border-slate-700">Új sorozat: ${pct(t.new_series)}</span>
-        <span class="px-1.5 py-0.5 rounded bg-slate-800/80 border border-slate-700 ${t.key_issue >= 0.6 ? "text-amber-300 border-amber-500/40" : ""}">Key issue: ${pct(t.key_issue)}</span>
+        <span class="px-1.5 py-0.5 rounded bg-slate-800/80 border border-slate-700 ${t.key_issue >= 0.6 ? "text-indigo-200 border-indigo-400/40" : ""}">Key issue: ${pct(t.key_issue)}</span>
         <span class="px-1.5 py-0.5 rounded bg-slate-800/80 border border-slate-700">Gyűjtői kereslet: ${demandLabel}</span>
       </div>`;
     }
@@ -513,7 +519,7 @@
     function keyIssueChip(item) {
       const t = item.triage;
       if (!t || !(t.key_issue >= 0.6)) return "";
-      return `<span class="chip chip-soon" title="Decision 1: key issue valószínűség ${Math.round(t.key_issue * 100)}%">${ic("key")} Key issue</span>`;
+      return `<span class="chip chip-calm" title="Decision 1: key issue valószínűség ${Math.round(t.key_issue * 100)}%">${ic("key")} Key issue</span>`;
     }
     // Only a low print run is informative; "Magas kiadói nyomás" / "Közepes példányszám" are defaults.
     function scarcityChip(item) {
@@ -617,7 +623,7 @@
 
     function scoreBadgeColor(score) {
       if (score >= 8) return "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
-      if (score >= 6) return "bg-amber-500/20 text-amber-300 border-amber-500/40";
+      if (score >= 6) return "bg-indigo-400/20 text-indigo-200 border-indigo-400/40";
       if (score <= 3) return "bg-slate-900 text-slate-400 border-slate-800";
       return "bg-slate-800 text-slate-300 border-slate-700";
     }
@@ -657,7 +663,7 @@
         el.title = `${plain(pick.reason || "")} – kattints a füzethez`;
         el.className = "tap w-full text-left pw-surface rounded-xl px-3 py-2 hover:bg-[var(--calm-bg)] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
         el.innerHTML = `
-          <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider accent">${ic(icon)} ${label}</div>
+          <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ind">${ic(icon)} ${label}</div>
           <div class="text-sm font-bold text-white truncate">${item.title}</div>
           <div class="text-xs muted truncate">${scoreLine(item)}</div>
         `;
@@ -683,8 +689,8 @@
       return Math.round((new Date(item.foc_date) - new Date(todayStr)) / 86400000);
     }
 
-    // Red is reserved for FOC urgency: <= 3 days red, <= focWarnDays gold, otherwise calm.
-    function focTone(days) { return days <= 3 ? "urgent" : days <= focWarnDays ? "soon" : "calm"; }
+    // Red is reserved for FOC urgency: <= 3 days red, <= focWarnDays gold, <= 14 days calm with a gold underline, then calm.
+    function focTone(days) { return days <= 3 ? "urgent" : days <= focWarnDays ? "soon" : days <= 14 ? "near" : "calm"; }
 
     function focTip(item) {
       return item.foc_estimated
@@ -699,7 +705,7 @@
       if (days < 0) return `<span title="${focTip(item)}" class="chip chip-calm">FOC lejárt: ${item.foc_date}${est}</span>`;
       const tone = focTone(days);
       const label = days === 0 ? "MA!" : `${days} nap`;
-      return `<span title="${focTip(item)}" class="chip chip-${tone}">${ic(tone === "calm" ? "calendar" : "clock")} FOC: ${item.foc_date}${est} (${label})</span>`;
+      return `<span title="${focTip(item)}" class="chip chip-${tone}">${ic(tone === "calm" || tone === "near" ? "calendar" : "clock")} FOC: ${item.foc_date}${est} (${label})</span>`;
     }
 
     // Prominent FOC chip at the top of a card.
@@ -709,7 +715,7 @@
       const est = item.foc_estimated ? " (becsült)" : "";
       if (days < 0) return `<span class="chip chip-calm chip-lg" title="${focTip(item)}">FOC lejárt: ${item.foc_date}</span>`;
       const tone = focTone(days);
-      return `<span title="${focTip(item)}" class="chip chip-${tone} chip-lg">${ic(tone === "calm" ? "calendar" : "clock")} FOC ${item.foc_date}${est} · ${days === 0 ? "ma!" : `${days} nap`}</span>`;
+      return `<span title="${focTip(item)}" class="chip chip-${tone} chip-lg">${ic(tone === "calm" || tone === "near" ? "calendar" : "clock")} FOC ${item.foc_date}${est} · ${days === 0 ? "ma!" : `${days} nap`}</span>`;
     }
 
     const FOC_DOW = ["V", "H", "K", "Sze", "Cs", "P", "Szo"];
@@ -743,8 +749,8 @@
       if (!els.length) { resetFilters(); render(); els = [...document.querySelectorAll(sel)]; }
       if (!els.length) return;
       els[0].scrollIntoView({ behavior: "smooth", block: "start" });
-      els.forEach(el => el.classList.add("ring-2", "ring-amber-400"));
-      setTimeout(() => els.forEach(el => el.classList.remove("ring-2", "ring-amber-400")), 2200);
+      els.forEach(el => el.classList.add("ring-2", "ring-indigo-300"));
+      setTimeout(() => els.forEach(el => el.classList.remove("ring-2", "ring-indigo-300")), 2200);
     }
 
     // The AI notes end with "no live pre-order data" boilerplate; the card verdict is the first
@@ -766,7 +772,16 @@
       const text = plain(item.notes).replace(/\s+/g, " ").trim();
       const sentences = splitSentences(text);
       let v = (sentences.find(x => !CAVEAT_RE.test(x)) || sentences[0] || text).trim();
-      if (v.length > 120) v = v.slice(0, 119).replace(/\s+\S*$/, "") + "…";
+      if (v.length > 120) {
+        // Cut at the last clause break so the verdict still reads as a complete thought.
+        const head = v.slice(0, 120);
+        // (a comma between digits, like "8,99", is a decimal comma and not a clause break)
+        let cut = Math.max(head.lastIndexOf(" – "), head.lastIndexOf(" — "));
+        for (let i = head.length - 1; i > cut; i--) {
+          if ((head[i] === "," || head[i] === ";") && !(/\d/.test(head[i - 1] || "") && /\d/.test(head[i + 1] || ""))) { cut = i; break; }
+        }
+        v = cut >= 50 ? head.slice(0, cut).replace(/[,;\s–—]+$/, "") + "." : v.slice(0, 119).replace(/\s+\S*$/, "") + "…";
+      }
       return escapeHtml(v);
     }
 
@@ -776,8 +791,8 @@
       const n = value === undefined || value === null || value === "" ? null : Number(value);
       const has = Number.isFinite(n);
       return `<div class="min-w-0" title="${tip}">
-        <div class="flex items-baseline justify-between text-xs"><span class="muted">${label}</span><span class="font-bold tabular-nums text-white">${has ? n : "–"}${has ? deltaBadge(delta) : ""}</span></div>
-        <div class="meter-bar mt-1" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="10" ${has ? `aria-valuenow="${n}"` : ""}><div class="meter-fill" style="width:${has ? n * 10 : 0}%"></div></div>
+        <div class="flex items-baseline justify-between text-xs"><span class="muted">${label}</span><span class="meter-val font-bold tabular-nums text-white ${has && n >= 8 ? "hi" : ""}">${has ? n : "–"}${has ? deltaBadge(delta) : ""}</span></div>
+        <div class="meter-bar mt-1" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="10" ${has ? `aria-valuenow="${n}"` : ""}><div class="meter-fill ${has && n >= 8 ? "hi" : has && n < 5 ? "lo" : ""}" style="width:${has ? n * 10 : 0}%"></div></div>
       </div>`;
     }
 
@@ -823,8 +838,8 @@
       const el = document.getElementById(`card-${id}`);
       if (!el) return;
       el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.classList.add("ring-2", "ring-amber-400");
-      setTimeout(() => el.classList.remove("ring-2", "ring-amber-400"), 2000);
+      el.classList.add("ring-2", "ring-indigo-300");
+      setTimeout(() => el.classList.remove("ring-2", "ring-indigo-300"), 2000);
     }
 
     document.getElementById("btn-watchlist-export").addEventListener("click", exportWatchlist);
@@ -918,7 +933,7 @@
         document.querySelectorAll(".lb-thumb-btn").forEach((b, bIdx) => {
           const isRec = gallery[bIdx]?.is_recommended;
           b.className = bIdx === idx
-            ? "lb-thumb-btn w-12 h-16 rounded overflow-hidden border-2 border-amber-400 bg-slate-900 shrink-0 relative"
+            ? "lb-thumb-btn w-12 h-16 rounded overflow-hidden border-2 border-indigo-300 bg-slate-900 shrink-0 relative"
             : `lb-thumb-btn w-12 h-16 rounded overflow-hidden border ${isRec ? "border-purple-400/80" : "border-slate-700"} opacity-75 hover:opacity-100 bg-slate-900 shrink-0 relative`;
         });
       };
@@ -932,7 +947,7 @@
           btn.title = (g.is_recommended ? "Ajánlott: " : "") + (plain(g.label) || `Borító #${idx + 1}`);
           btn.innerHTML = `
             <img src="${g.url}" referrerpolicy="no-referrer" data-fallback="${g.fallback || ''}" onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}" class="w-full h-full object-cover" />
-            ${g.is_recommended ? `<span class="absolute top-0 right-0 px-0.5 bg-amber-400 text-slate-950 leading-none">${ic("star", "ic-fill")}</span>` : ""}
+            ${g.is_recommended ? `<span class="absolute top-0 right-0 px-0.5 bg-indigo-300 text-slate-950 leading-none">${ic("star", "ic-fill")}</span>` : ""}
           `;
           btn.onclick = () => setSlide(idx);
           thumbsWrap.appendChild(btn);
@@ -958,7 +973,7 @@
         (item.skills_triggered || []).length ? `<div>Elemzési modulok: <span class="text-slate-300">${item.skills_triggered.join(", ")}</span></div>` : "",
         item.analyst_model ? `<div>AI elemző: <span class="text-slate-300">${item.analyst_model}</span></div>` : "",
         sources.length ? `<div>Webes források: ${sources.map(src =>
-          `<a href="${src.uri}" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:text-amber-300 underline">${src.title || "forrás"}</a>`).join(" • ")}</div>` : "",
+          `<a href="${src.uri}" target="_blank" rel="noopener noreferrer" class="text-indigo-300 hover:text-indigo-200 underline">${src.title || "forrás"}</a>`).join(" • ")}</div>` : "",
       ].join("");
       document.getElementById("lb-source").href = plain(item.source_url || item.source) || "#";
 
@@ -1006,11 +1021,11 @@
           el.type = "button";
           el.dataset.openId = item.id;
           el.title = "Szűrés erre a füzetre (cím, kiadó, hónap)";
-          el.className = "tap w-full text-left cursor-pointer pw-surface rounded-xl p-3 flex items-center gap-3 hover:bg-[var(--calm-bg)] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400";
+          el.className = "tap w-full text-left cursor-pointer pw-surface rounded-xl p-3 flex items-center gap-3 hover:bg-[var(--calm-bg)] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300";
           el.innerHTML = `
-            <span class="shrink-0 w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-extrabold text-xs flex items-center justify-center">#${idx + 1}</span>
+            <span class="shrink-0 w-7 h-7 rounded-lg bg-indigo-400/20 border border-indigo-400/40 text-indigo-200 font-extrabold text-xs flex items-center justify-center">#${idx + 1}</span>
             <div class="min-w-0 flex-1">
-              <div class="text-[11px] text-amber-400 font-semibold truncate">${item.publisher} • ${item.date || "TBD"}</div>
+              <div class="text-[11px] text-indigo-300 font-semibold truncate">${item.publisher} • ${item.date || "TBD"}</div>
               <div class="text-sm font-bold text-white truncate">${item.title}</div>
               <div class="text-xs muted mt-0.5">Hype <strong class="text-white">${item.hype}/10</strong> • Invest <strong class="text-white">${item.invest}/10</strong></div>
             </div>
@@ -1124,8 +1139,8 @@
           row.innerHTML = `
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-bold accent">${item.publisher}</span>
-                <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="font-bold text-sm text-white hover:text-amber-300">${item.title}</a>
+                <span class="text-xs font-bold ind">${item.publisher}</span>
+                <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="font-bold text-sm text-white hover:text-indigo-200">${item.title}</a>
                 <span class="text-xs text-slate-400">• ${item.date || "TBD"} • $${Number(item.price || 0).toFixed(2)}</span>
                 ${exactFocBadge(item)}
               </div>
@@ -1154,8 +1169,8 @@
               : `<span class="chip chip-calm chip-wrap">${ic("star", "ic-fill")} ${v}</span>`)
             .join(" ");
           const fallbackBadgeHtml = `
-            <div class="cover-fallback shrink-0 w-[76px] h-[108px] rounded-lg p-2 flex flex-col justify-between text-left" style="background:var(--bg);border:1px solid var(--border)">
-              <span class="text-[9px] font-bold uppercase tracking-wider accent truncate">${item.publisher || "COMIC"}</span>
+            <div class="cover-fallback shrink-0 w-[96px] h-[144px] rounded-lg p-2 flex flex-col justify-between text-left" style="background:var(--bg);border:1px solid var(--border)">
+              <span class="text-[9px] font-bold uppercase tracking-wider ind truncate">${item.publisher || "COMIC"}</span>
               <span class="text-[11px] font-extrabold text-white leading-tight line-clamp-4">${item.title}</span>
               <span class="text-[9px] font-semibold muted">#1 ISSUE</span>
             </div>`;
@@ -1170,7 +1185,7 @@
           const variantCount = (item.suggested_variants || []).length || variantSlides.length;
           const smartVariantShowcaseHtml = (variantsHtml || variantSlides.length > 0) ? `
             <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider accent">
+              <div class="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider ind">
                 <span>Ajánlott variánsok (${variantCount})</span>
                 <span class="text-[11px] normal-case font-normal muted">${variantSlides.length > 0 ? `${variantSlides.length} borító` : ""}${matchedByName && noImage.size ? ` • ${noImage.size} kép nélkül` : ""}</span>
               </div>
@@ -1187,11 +1202,11 @@
                       data-lb-id="${item.id}"
                       data-lb-idx="${v.originalIdx}"
                       title="${(v.is_recommended ? "Ajánlott variáns: " : "") + (v.label || "Variáns")} (Vidd rá az egeret az előnézethez, kattints a nagyításhoz)"
-                      class="variant-smart-thumb lb-trigger relative shrink-0 w-12 h-[72px] rounded-md overflow-hidden bg-slate-950 hover:scale-105 transition" style="border:${v.is_recommended ? "2px solid var(--accent)" : "1px solid var(--border)"}">
+                      class="variant-smart-thumb lb-trigger relative shrink-0 w-12 h-[72px] rounded-md overflow-hidden bg-slate-950 hover:scale-105 transition" style="border:${v.is_recommended ? "2px solid var(--primary)" : "1px solid var(--border)"}">
                       <img src="${v.url}" data-fallback="${v.fallback || ""}" data-proxy="${v.proxy || wsrvFallback(v.url)}" loading="lazy" referrerpolicy="no-referrer" alt=""
                         onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){const f=this.dataset.fallback;this.dataset.fallback='';this.src=f;}else if(this.dataset.proxy && this.src!==this.dataset.proxy){const p=this.dataset.proxy;this.dataset.proxy='';this.src=p;}else{this.closest('button').style.display='none';}"
                         class="w-full h-full object-cover" />
-                      ${v.is_recommended ? `<span class="absolute top-0 left-0 px-0.5 rounded-br" style="background:var(--accent);color:#0B1020">${ic("star", "ic-fill")}</span>` : ""}
+                      ${v.is_recommended ? `<span class="absolute top-0 left-0 px-0.5 rounded-br" style="background:var(--primary);color:#0B1020">${ic("star", "ic-fill")}</span>` : ""}
                       <span class="absolute inset-x-0 bottom-0 px-1 text-[9px] font-semibold bg-slate-950/90 text-white truncate text-center">
                         ${(v.label || "Var").replace(/^Cover\s+/i, "Cov ")}
                       </span>
@@ -1207,7 +1222,7 @@
           const coverHtml = primarySlide
             ? `<div class="shrink-0">
                  <button type="button" data-lb-id="${item.id}" data-lb-idx="0" title="Borítók és variánsok nagyítása" aria-label="${item.title} borítóinak nagyítása"
-                    class="lb-trigger w-[76px] h-[108px] rounded-lg overflow-hidden bg-slate-950 block group relative cursor-zoom-in" style="border:1px solid var(--border)">
+                    class="lb-trigger w-[96px] h-[144px] rounded-lg overflow-hidden bg-slate-950 block group relative cursor-zoom-in" style="border:1px solid var(--border)">
                    <img id="main-cover-${item.id}"
                         src="${primarySlide.url}"
                         data-orig-url="${primarySlide.url}"
@@ -1246,9 +1261,9 @@
             <div class="top flex gap-3">
               ${coverHtml}
               <div class="min-w-0 flex-1 space-y-1">
-                <div class="text-xs muted truncate"><span class="font-semibold accent">${item.publisher}</span> · $${Number(item.price || 0).toFixed(2)}</div>
+                <div class="text-xs muted truncate"><span class="font-semibold ind">${item.publisher}</span> · $${Number(item.price || 0).toFixed(2)}</div>
                 <h2 class="text-base font-bold text-white leading-snug">
-                  <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="line-clamp-2 min-h-[2.75rem] hover:text-amber-300 transition">${item.title}</a>
+                  <a href="${item.source_url || item.source || '#'}" target="_blank" rel="noopener" class="line-clamp-2 min-h-[2.75rem] hover:text-indigo-200 transition">${item.title}</a>
                 </h2>
                 <div>${focChip(item)}</div>
                 <div class="text-xs muted">Megjelenés ${item.date || "TBD"}</div>
@@ -1341,7 +1356,7 @@
           if (badge) {
             badge.textContent = (btn.dataset.previewLabel || "Variáns").slice(0, 18);
             badge.className = "absolute bottom-1 right-1 px-1 py-0.5 text-[10px] font-bold rounded whitespace-nowrap";
-            badge.style.cssText = "background:var(--accent);color:#0B1020";
+            badge.style.cssText = "background:var(--primary);color:#0B1020";
           }
         });
 
