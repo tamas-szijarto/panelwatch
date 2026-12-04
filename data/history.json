@@ -17,7 +17,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.77,
+     "demand": 1.79,
      "foc": "2027-01-25",
      "hype": 4,
      "invest": 3,
@@ -43,7 +43,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.31,
+     "demand": 2.3,
      "foc": "2026-12-21",
      "hype": 5,
      "invest": 4,
@@ -51,6 +51,24 @@
     }
    ],
    "title": "The O.Z. #1"
+  },
+  "pw_079ee3dc59d8": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-02-03",
+   "series_key": "DCSCRAZYLITTLESWAMPTHINGCALLEDLOVE",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.83,
+     "foc": "2027-01-04",
+     "hype": 4,
+     "invest": 2,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "DC’S CRAZY LITTLE SWAMP THING CALLED LOVE #1"
   },
   "pw_0c4d99c9de07": {
    "first_seen": "2026-12-03",
@@ -69,7 +87,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.18,
+     "demand": 2.46,
      "foc": "2027-01-18",
      "hype": 5,
      "invest": 4,
@@ -95,7 +113,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.39,
+     "demand": 2.4,
      "foc": "2026-12-14",
      "hype": 6,
      "invest": 4,
@@ -103,6 +121,24 @@
     }
    ],
    "title": "GREEN LANTERN: DOOMED COSMOS #1"
+  },
+  "pw_0fa19c5105f8": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-01-13",
+   "series_key": "IMMORTALSOLDIERS",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 2.66,
+     "foc": "2026-12-07",
+     "hype": 7,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "IMMORTAL SOLDIERS #1"
   },
   "pw_1bd55247ee2f": {
    "first_seen": "2026-12-03",
@@ -121,7 +157,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.33,
+     "demand": 2.16,
      "foc": "2026-12-14",
      "hype": 5,
      "invest": 4,
@@ -147,7 +183,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.11,
+     "demand": 2.13,
      "foc": "2027-01-11",
      "hype": 5,
      "invest": 4,
@@ -155,6 +191,24 @@
     }
    ],
    "title": "CONAN THE BARBARIAN TIDES OF THE TYRANT KING #1"
+  },
+  "pw_232917b8ebf5": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "BOOM!",
+   "release_date": "2027-02-17",
+   "series_key": "MARIANHERETICBOOKOFJOAN",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.66,
+     "foc": "2027-01-04",
+     "hype": 3,
+     "invest": 2,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "Marian Heretic: Book of Joan #1"
   },
   "pw_286f96b807ee": {
    "first_seen": "2026-12-03",
@@ -173,11 +227,11 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.62,
+     "demand": 2.73,
      "foc": "2027-01-18",
-     "hype": 7,
-     "invest": 6,
-     "model": "gemini-3.5-flash-lite"
+     "hype": 6,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "STATIC #1"
@@ -199,7 +253,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.04,
+     "demand": 2.0,
      "foc": "2027-01-11",
      "hype": 5,
      "invest": 4,
@@ -207,6 +261,24 @@
     }
    ],
    "title": "B.P.R.D.: Declassified #1"
+  },
+  "pw_2ca4f66145ef": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-01-27",
+   "series_key": "EXQUISITECORPSESBOOKOFTHEDEAD",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.75,
+     "foc": "2027-01-04",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "EXQUISITE CORPSES BOOK OF THE DEAD #1"
   },
   "pw_2d92199c2285": {
    "first_seen": "2026-12-03",
@@ -225,7 +297,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.28,
+     "demand": 2.25,
      "foc": "2026-12-21",
      "hype": 5,
      "invest": 2,
@@ -251,7 +323,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.96,
+     "demand": 1.84,
      "foc": "2026-12-28",
      "hype": 5,
      "invest": 4,
@@ -277,7 +349,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.58,
+     "demand": 1.55,
      "foc": "2027-01-11",
      "hype": 4,
      "invest": 4,
@@ -285,6 +357,24 @@
     }
    ],
    "title": "Fatal Fest #1"
+  },
+  "pw_3527714d43e1": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "DC",
+   "release_date": "2027-01-20",
+   "series_key": "ABSOLUTEBLACKCANARY",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 3.06,
+     "foc": "2026-12-14",
+     "hype": 7,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "ABSOLUTE BLACK CANARY #1"
   },
   "pw_3702860b2bed": {
    "first_seen": "2026-12-03",
@@ -303,7 +393,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.78,
+     "demand": 1.83,
      "foc": "2027-01-04",
      "hype": 4,
      "invest": 3,
@@ -329,7 +419,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.79,
+     "demand": 1.83,
      "foc": "2027-01-11",
      "hype": 5,
      "invest": 4,
@@ -355,11 +445,11 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.8,
+     "demand": 2.82,
      "foc": "2026-12-14",
-     "hype": 8,
+     "hype": 7,
      "invest": 7,
-     "model": "gemini-3.5-flash-lite"
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "DUNGEON CRAWLER CARL #1"
@@ -381,7 +471,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.45,
+     "demand": 1.38,
      "foc": "2027-01-04",
      "hype": 4,
      "invest": 3,
@@ -407,11 +497,11 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.55,
+     "demand": 2.54,
      "foc": "2026-12-14",
-     "hype": 7,
-     "invest": 6,
-     "model": "gemini-3.5-flash-lite"
+     "hype": 6,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "SPIDER-PUNK #1"
@@ -433,7 +523,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.28,
+     "demand": 2.37,
      "foc": "2027-01-25",
      "hype": 6,
      "invest": 5,
@@ -459,7 +549,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.43,
+     "demand": 2.47,
      "foc": "2027-01-11",
      "hype": 6,
      "invest": 4,
@@ -485,7 +575,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.46,
+     "demand": 1.56,
      "foc": "2026-12-14",
      "hype": 4,
      "invest": 3,
@@ -520,6 +610,24 @@
    ],
    "title": "We Cannot Remain #1"
   },
+  "pw_596178612c53": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Oni Press",
+   "release_date": "2027-01-27",
+   "series_key": "ECTORTUREDHEARTS2",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.99,
+     "foc": "2026-12-07",
+     "hype": 5,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "EC Tortured Hearts 2 #1"
+  },
   "pw_59c1dc02858a": {
    "first_seen": "2026-12-03",
    "outcome": null,
@@ -537,7 +645,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.75,
+     "demand": 2.97,
      "foc": "2027-01-11",
      "hype": 8,
      "invest": 7,
@@ -563,7 +671,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.74,
+     "demand": 1.71,
      "foc": "2027-01-25",
      "hype": 4,
      "invest": 3,
@@ -589,14 +697,32 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.62,
+     "demand": 2.63,
      "foc": "2027-02-01",
      "hype": 8,
-     "invest": 7,
-     "model": "gemini-3.5-flash-lite"
+     "invest": 6,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "BATMAN: SHADOW OF THE BAT #1"
+  },
+  "pw_69ac87653018": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-01-13",
+   "series_key": "WHATTHE",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.56,
+     "foc": "2026-12-07",
+     "hype": 4,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "WHAT THE–?! #1"
   },
   "pw_6c68499c5ce2": {
    "first_seen": "2026-12-03",
@@ -615,7 +741,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.56,
+     "demand": 1.78,
      "foc": "2027-01-18",
      "hype": 4,
      "invest": 3,
@@ -623,6 +749,42 @@
     }
    ],
    "title": "Teq #1"
+  },
+  "pw_6e2b5bcd2864": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Image",
+   "release_date": "2027-01-20",
+   "series_key": "INNEN",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.62,
+     "foc": "2026-12-14",
+     "hype": 3,
+     "invest": 3,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "INNEN #1"
+  },
+  "pw_7583d2aa40dd": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Oni Press",
+   "release_date": "2027-02-03",
+   "series_key": "ECARTISTSFROMTHEABYSSLEOMACS",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.49,
+     "foc": "2026-12-28",
+     "hype": 3,
+     "invest": 2,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "EC Artists from the Abyss Leomacs #1"
   },
   "pw_7faca4eadd91": {
    "first_seen": "2026-12-03",
@@ -641,11 +803,11 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.71,
+     "demand": 2.59,
      "foc": "2027-01-11",
-     "hype": 9,
-     "invest": 9,
-     "model": "gemini-3.5-flash-lite"
+     "hype": 8,
+     "invest": 8,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "Baldur’s Gate III #1"
@@ -667,7 +829,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.08,
+     "demand": 2.11,
      "foc": "2027-01-18",
      "hype": 4,
      "invest": 3,
@@ -693,7 +855,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.69,
+     "demand": 1.68,
      "foc": "2027-01-18",
      "hype": 4,
      "invest": 3,
@@ -719,7 +881,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.84,
+     "demand": 1.8,
      "foc": "2027-01-04",
      "hype": 4,
      "invest": 3,
@@ -745,7 +907,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.07,
+     "demand": 2.16,
      "foc": "2027-02-01",
      "hype": 5,
      "invest": 4,
@@ -771,7 +933,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.82,
+     "demand": 1.83,
      "foc": "2027-02-08",
      "hype": 4,
      "invest": 4,
@@ -779,6 +941,24 @@
     }
    ],
    "title": "Furious Redbrow: Another Tale from Lands Unknown #1"
+  },
+  "pw_96cf928b0bfc": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-01-27",
+   "series_key": "AVENGERSINCURSIONS",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 2.66,
+     "foc": "2026-12-21",
+     "hype": 6,
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "AVENGERS: INCURSIONS #1"
   },
   "pw_a5bdaa71da9e": {
    "first_seen": "2026-12-03",
@@ -797,11 +977,11 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.82,
+     "demand": 2.99,
      "foc": "2027-01-11",
      "hype": 8,
      "invest": 7,
-     "model": "gemini-3.5-flash-lite"
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "ABSOLUTE JUSTICE #1"
@@ -823,7 +1003,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.77,
+     "demand": 1.98,
      "foc": "2026-12-14",
      "hype": 4,
      "invest": 4,
@@ -849,11 +1029,11 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.88,
+     "demand": 2.85,
      "foc": "2026-12-07",
-     "hype": 8,
-     "invest": 7,
-     "model": "gemini-3.5-flash-lite"
+     "hype": 7,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "MAGNETO: END OF DAYS #1"
@@ -875,11 +1055,11 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.7,
+     "demand": 2.81,
      "foc": "2026-12-07",
      "hype": 7,
-     "invest": 6,
-     "model": "gemini-3.5-flash-lite"
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "HULK WAR: INFERNAL RAGE #1"
@@ -901,14 +1081,32 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.9,
+     "demand": 2.92,
      "foc": "2027-01-18",
      "hype": 6,
-     "invest": 5,
-     "model": "gemini-3.5-flash-lite"
+     "invest": 4,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "JUSTICE LEAGUE VS. GODZILLA VS. KONG III #1"
+  },
+  "pw_c7f03c25e550": {
+   "first_seen": "2026-12-04",
+   "outcome": null,
+   "publisher": "Marvel",
+   "release_date": "2027-02-10",
+   "series_key": "ROCKNROLLERCOASTERSTARRINGTHEMUPPETSPLAYTHEMUSIC",
+   "snapshots": [
+    {
+     "d": "2026-12-04",
+     "demand": 1.77,
+     "foc": "2027-01-11",
+     "hype": 3,
+     "invest": 2,
+     "model": "gemini-4-hydrogen"
+    }
+   ],
+   "title": "ROCK ‘N ROLLER COASTER STARRING THE MUPPETS — PLAY THE MUSIC! #1"
   },
   "pw_c9a3513ba5e5": {
    "first_seen": "2026-12-03",
@@ -927,7 +1125,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.26,
+     "demand": 2.34,
      "foc": "2026-12-14",
      "hype": 6,
      "invest": 4,
@@ -953,7 +1151,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.73,
+     "demand": 1.85,
      "foc": "2027-01-11",
      "hype": 4,
      "invest": 3,
@@ -1005,11 +1203,11 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.86,
+     "demand": 2.95,
      "foc": "2027-01-04",
      "hype": 7,
      "invest": 6,
-     "model": "gemini-3.5-flash-lite"
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "TRANSFORMERS BUMBLEBEE LOST PLANET #1"
@@ -1031,11 +1229,11 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.84,
+     "demand": 2.9,
      "foc": "2026-12-14",
      "hype": 7,
-     "invest": 6,
-     "model": "gemini-3.5-flash-lite"
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "STAR WARS: AHSOKA — ESCAPE FROM THRAWN #1"
@@ -1057,11 +1255,11 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 2.34,
+     "demand": 2.18,
      "foc": "2027-01-11",
-     "hype": 7,
-     "invest": 6,
-     "model": "gemini-3.5-flash-lite"
+     "hype": 6,
+     "invest": 5,
+     "model": "gemini-4-hydrogen"
     }
    ],
    "title": "SPIDER-MAN NOIR #1"
@@ -1083,7 +1281,7 @@
     },
     {
      "d": "2026-12-04",
-     "demand": 1.76,
+     "demand": 1.72,
      "foc": "2027-01-18",
      "hype": 5,
      "invest": 4,

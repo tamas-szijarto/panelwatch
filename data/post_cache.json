@@ -1,6 +1,6 @@
 {
   "https://www.comicreleases.com/2026/11/boom-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "a68c81fb6f8ea1db263bd163059a7aed4497367e91015af0d960205a0e6d46ab",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -45,6 +45,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 84428401392501011 In-Store Date: 2027-02-10 A KILLER FAMILY IS HARD TO FIND. Max has been in the foster system for so long that he’s learned not to expect much when meeting potential new parents. Then"
       },
       {
@@ -73,6 +74,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$7.99 USD | 48 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 84428401394901011 In-Store Date: 2027-02-17 SISTER MARIAN IS BACK! Our favorite warrior nun has returned for a bold, new, irreverent one-shot, featuring dynamic duo Tini Howard and Joe Jaro’s signatur"
       },
       {
@@ -113,12 +115,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$7.99 USD | 56 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 84428401389501011 In-Store Date: 2027-02-03 They say there’s no place like home—but for war veteran Dorothy Gale, home is just another place that doesn’t exist anymore. The Hurt Locker meets The Wizar"
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/boom-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "454db4de1b1ce76479096acc4e5aaf104a29f26fb2ef5cc0037bf740071b5a5b",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -166,18 +169,19 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 24 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 84428401393201011 In-Store Date: 2027-01-06 New creators! New series! New HELLRAISER! Horror guru Mike Costa (TV’s Lucifer) and artist Jan Bazaldua (Loki) kick off a new direction in Clive Barker’s gr"
       }
     ]
   },
   "https://www.comicreleases.com/2026/11/dstlry-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "d746edfe84f26a642e54c3fae8449fa8a4141cc0c533f5cb992f92720c103bad",
     "updated_at": "2026-12-04",
     "debuts": []
   },
   "https://www.comicreleases.com/2026/11/vault-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "4f95645e88e5136719af2619636d6cd379c597492ba7a9687adc00337ef18b40",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -210,12 +214,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "24 pages | Single Issue | UPC: 85876100697301001 | Product Code: 1226VL1147-1226VL1154 In-Store Date: 2/3/2027 Hugo-Nominated Paul Cornell (Doctor Who, Wolverine) And Gio Sposito (Doctor Who, Stranger Things) Bring You… Tarot Super Spies! The Four Houses Of Th"
       }
     ]
   },
   "https://www.comicreleases.com/2026/11/titan-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "5c33019a5d0d03224d6391b3092af7977400e6d0717cf4d786c4620aec33ad10",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -260,6 +265,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 | 32 pages | Single Issue | UPC: 65946003044900111 | Product Code: 1226TN1071-1226TN1076 In-Store Date: 2/10/2027 Roman Dirge’s Lenore Is Back And She’s Not Right In The Head, Or Should That Be On Top Of The Head? And It’s Up To The Spamwitch To Find Out"
       },
       {
@@ -286,18 +292,19 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$24.99 | 32 pages | Single Issue | UPC: 65946018330500111 | Product Code: 1226TN1082 In-Store Date: 2/10/2027 Featuring All 4 Of Jesus Merino’s Connecting Covers. Conan Of Cimmeria Believed That Thulsa Doom’s Evil Had Been Banished Forever, But The Atlantean N"
       }
     ]
   },
   "https://www.comicreleases.com/2026/11/rebellion-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "ad74a7b8f9efb164fa18578fa3b90358dd330adf542ef48e68a1dfa62f65631d",
     "updated_at": "2026-12-04",
     "debuts": []
   },
   "https://www.comicreleases.com/2026/11/mad-cave-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "36bd4b148c8de023251a23d5a8e1ebf41e6d716212c41989c09a1dcde5e7cbd0",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -336,6 +343,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 | 32 pages | Single Issue | UPC: 60396240475800111 | Product Code: 1226MA0900-1226MA0904 In-Store Date: 2/3/2027 Benjamin Percy Sinks His Thumb Into The Rotten Flesh Of The American Medical System In A New Comic Series! Nineteen-Year-Old Brenna Dixon Is "
       },
       {
@@ -376,27 +384,58 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 | 32 pages | Single Issue | UPC: 60196140544800111 | Product Code: 1226MA0933-1226MA0937 In-Store Date: 2/17/2027 Trixie Gets Her Turn In The Spotlight! The Head Of Turnwell Enterprises Is Ready To Shine In Her Own Miniseries From Acclaimed Writer Meghan"
       }
     ]
   },
   "https://www.comicreleases.com/2026/11/fantagraphics-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "8a9d64d9245ac3e4e714f8d2251a7dc1baec8a63e9f0899a5f1ac46ccca6ed19",
     "updated_at": "2026-12-04",
     "debuts": []
   },
   "https://www.comicreleases.com/2026/11/dynamite-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "fc1889313691657f2d98e749d57b1e81db37bf05f85056d6da517ad8aa59d396",
     "updated_at": "2026-12-04",
     "debuts": []
   },
   "https://www.comicreleases.com/2026/11/oni-press-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "d3637c3369ae24b0d3713ee11c9f019b01ca843d365dd5e74cd9b6832aeeda5d",
     "updated_at": "2026-12-04",
     "debuts": [
+      {
+        "title": "EC Artists from the Abyss Leomacs #1",
+        "publisher": "Oni Press",
+        "release_date": "2027-02-03",
+        "foc_date": "",
+        "price": 5.99,
+        "writer": "Corinna Bechko, J. Holtham, and Ben H. Winters",
+        "artist": "Leomacs",
+        "covers": "Leomacs",
+        "upc_codes": [
+          "64985600129000111",
+          "64985600129000121"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [],
+        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600129000111-195x300.webp",
+        "cover_images": [
+          "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600129000111-195x300.webp",
+          "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600129000121-195x300.webp"
+        ],
+        "image_indices": [
+          30,
+          31
+        ],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "kind": "series",
+        "blurb_summary": "$5.99 USD | 32 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 64985600129000111 In-Store Date: 2027-02-03 BRUTALITY UNCHAINED! HORRORS UNLEASHED! At EC Comics, we love to let our artists embrace their darkest instincts! In our final artist-centric one-shot celeb"
+      },
       {
         "title": "Father, the Son, and the Holy Ghost Mine #1",
         "publisher": "Oni Press",
@@ -436,12 +475,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$6.99 USD | 40 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 64985600127600111 In-Store Date: 2027-02-17 THERE ARE RICHES TO BE HAD . . . AND THEY ONLY COST YOUR ETERNAL SOUL! Eisner Awardnominated creator Tyler Crook (Archie in Hell, Out of Alcatraz) and visio"
       }
     ]
   },
   "https://www.comicreleases.com/2026/11/ignition-press-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "7c6965a0073df0d94de3ba5b6ae93d309f314bf01cdc91e28f6a2ed7f948fc42",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -475,6 +515,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 40 pages | 6-5/8 x 10-13/16 | Comic Book | ISBN: 81019628038001011 In-Store Date: 2027-02-10 In 1976, Neil Armstrong led a caving expedition into the Andes, following rumors of hidden extraterrestrial artifacts. That’s a true story. Officially, the"
       },
       {
@@ -507,12 +548,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-13/16 | Comic Book | ISBN: 81019628040301011 In-Store Date: 2027-02-24 In an alternate Los Angeles ruled by a thriving Aztec Empire, Teq, a disillusioned private investigator, is drawn into a string of brutal ritual murders th"
       }
     ]
   },
   "https://www.comicreleases.com/2026/11/idw-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "c0da36ba8da6a83c666191d2b1f63b28accf230ab8a88c6d2ee192532133af88",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -554,6 +596,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 82771403636700111 In-Store Date: 2027-02-17 When six emerging horror filmmakers are invited to compete at Fatal Fest—the mysterious festival run by reclusive horror maestro Frank Finch and his legenda"
       },
       {
@@ -588,6 +631,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 82771403638100111 In-Store Date: 2027-03-03 The Kai-Sei Era crossover you demanded is finally here! Godzilla. Starship Godzilla. Escape the Deadzone. Horror of Godzilla. It’s all been building to this"
       },
       {
@@ -622,6 +666,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 82771403637400111 In-Store Date: 2027-02-24 Something is rotten in Gilbert, Florida. And when five local high school seniors plan to heist Big Mike, the world’s largest anthropomorphic banana statue, "
       },
       {
@@ -671,12 +716,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$8.99 USD | 52 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 82771403640400111 In-Store Date: 2027-03-17 From the jaws of defeat, an opportunity to save the mortal realm.In the year 1600, General Kameyama (translated into English: “turtle mountain”) prepares to"
       }
     ]
   },
   "https://www.comicreleases.com/2026/11/dark-horse-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "190da391ca8a2467adba5b5d2634b5bb7bfc903d78ea2f115788c4c46a1caf7b",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -709,6 +755,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-13/16 | Comic Book | ISBN: 76156801683300111 In-Store Date: 2027-03-17 In Lands Unknown: The Skinless Man, a mysterious old Warrior and his animal companions heard a tale told by a witch. But who was this man, the one the witc"
       },
       {
@@ -751,6 +798,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-13/16 | Comic Book | ISBN: 76156801570600111 In-Store Date: 2027-03-24 “Sit by the river long enough, and you will see the body of your enemy float by.” Japanese proverb When Usagi and his cousin Yukichi pass an archer sitting"
       }
     ]
@@ -3723,7 +3771,7 @@
     "debuts": []
   },
   "https://www.comicreleases.com/2026/10/dark-horse-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "944d2584b3d0442ec580f075257d5aead82c510e17c8ab390a2d3573cd7d207c",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -3756,6 +3804,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-13/16 | Comic Book | ISBN: 76156801690100111 In-Store Date: 2027-02-17 The search for a missing aerospace engineer leads B.P.R.D. agents Susan Xiang and Victor Koestler on a top-secret mission to Honolulu, Hawaii. Henry Rouch "
       },
       {
@@ -3796,6 +3845,7 @@
         "ratio": "",
         "first_appearance_hint": "• Beloved vampire spawn Astarion Ancunín makes his first appearance in comics!",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-13/16 | Comic Book | ISBN: 76156801684000111 In-Store Date: 2027-02-24 Astarion Ancunín is enjoying his freedom after escaping the clutches of Cazador Szarr. But when Waterdeep is rocked by a spree of gruesome ritual murders, "
       },
       {
@@ -3836,6 +3886,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-13/16 | Comic Book | ISBN: 76156801685700111 In-Store Date: 2027-02-10 When Barbie and Ken surprise Barbie at her science internship, they’re not expecting the brush-off they receive. Hurt, Ken wanders into a supercollider tes"
       },
       {
@@ -3867,6 +3918,7 @@
         "ratio": "1:10",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-13/16 | Comic Book | ISBN: 76156801688800111 In-Store Date: 2027-02-10 Celebrate ten years of Black Hammer with this special facsimile edition—setting the stage for the new ongoing Black Hammer Forever series, which resets the"
       },
       {
@@ -3904,12 +3956,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-13/16 | Comic Book | ISBN: 76156801687100111 In-Store Date: 2027-02-03 When both her gender and her mixed race are revealed to the samurai Daisuke, a cruel client of the Swordmaker, young Mizu is forced to confront her vulnera"
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/dc-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "19bead22669a21e090af89f7c0c2b56854a389b18ced402bc85fd6c1d94d3fdb",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -3945,6 +3998,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "Foil variant cover by DUSTIN NGUYEN $5.99 US | 48 Pages | Variant $6.99 US (card stock) Mister Miracle thought he could escape anything. But now, as the new Highfather, he has no choice but to lead the New Gods that have taken refuge on Earth, leaving him with"
       },
       {
@@ -3971,6 +4025,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "Foil variant cover by TK $4.99 US | 32 Pages | Variant $5.99 US (card stock) Dinah Lance’s confrontation with the Green Arrow led her to startling and disturbing discoveries about herself—and her deceased mother. Now she’s traveled to the streets of Bangkok in"
       },
       {
@@ -4003,6 +4058,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$3.99 US | 40 Pages | Variant $4.99 US (card stock) Mallory Headley has always seen the magic in the world, even and perhaps especially in places others might consider strange or frightful. And in 1950s Hollywood, she’s brought that vision to the big screen wo"
       },
       {
@@ -4035,6 +4091,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "Foil variant cover by BJÖRN BARENDS $4.99 US | 32 Pages | Variant $5.99 US (card stock) | Variant $7.99 US (foil) In an Elseworld far from what we know, the Empire of Humanity continues its centuries-long conquest of the universe. They will stop at nothing, la"
       },
       {
@@ -4063,18 +4120,19 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$9.99 US | 80 Pages | All covers card stock Whether you’re happily in love, forever single, or in the throes of a situationship with a werewolf, this latest round of stories will get you in the mood…for comics! Including Klarion, Harley Quinn and Poison Ivy, D"
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/dstlry-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "cc0a44f7f419662d2cfe8aaebad99669ca2cf9ef078deeb2b69515a6983122e6",
     "updated_at": "2026-12-04",
     "debuts": []
   },
   "https://www.comicreleases.com/2026/10/dynamite-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "b23c1121abee1dcf7b6cc666491cd3478354386518e6e4d4e94317996fcf00f3",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -4105,6 +4163,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$9.99 | 80 pages | Single Issue | UPC: 72513037130001011 | Product Code: 1126DE0641-1126DE0642 In-Store Date: 1/13/2027 The Dynamite Return Of The 80 Page Giant! Just Kidding, We’ve Never Done These Before, But Here We Are, Doing Them! Featuring: “dragons” Fro"
       },
       {
@@ -4157,6 +4216,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 | 32 pages | Single Issue | UPC: 72513036860701011 | Product Code: 1126DE0751-1126DE0763 In-Store Date: 1/6/2027 Thunder…Thunder…Thundercats…Hooooooooo!! Get Ready For The Ultimate, Absolute, Pulse-Pumping, Heart-Pounding, Adrenaline-Jangling Comic Of Al"
       },
       {
@@ -4186,12 +4246,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$9.99 | 80 pages | Single Issue | UPC: 72513037131701011 | Product Code: 1126DE0785-1126DE0786 In-Store Date: 1/13/2027 The Dynamite Return Of The 80 Page Giant! Just Kidding, We’ve Never Done These Before, But Here We Are, Doing Them! Featuring: “deaths’ Dark"
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/fantagraphics-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "53bc3a295470040db718b4adb44ba3e395ce463a3823d3ff4a01690e054cb998",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -4219,12 +4280,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$6.99 | 32 pages | Single Issue | UPC: 61520081637700111 | Product Code: 1126FB0841 In-Store Date: 1/20/2027 Originally Published In 1987, This Latest Fantagraphics Facsimile Reprints Jim Woodring’s First Ever Comic Book! Showcasing Woodring’s Surreal, Phantas"
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/idw-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "f58d1d46a6c9197aff8366dbb98298523af8f7f5236189149225bdba82379ff0",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -4255,12 +4317,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$5.99 USD | 36 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 82771403646600111 In-Store Date: 2027-02-03 Return to the classic era of Star Trek with a reprint of Star Trek Gold Key Era #1! Whether you’re a lifelong fan or discovering Star Trek for the first tim"
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/ignition-press-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "a2d29135e130e31f0ec3cd2def89543c8b733e9f34b0990ff51af4ff11a844b5",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -4303,12 +4366,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-13/16 | Comic Book | ISBN: 81019628048901011 In-Store Date: 2027-01-20 “Provide the poor wanderer with shelter…” but they never said what kind… When ruthless, mega-church developers ironically uproot an unhoused population to "
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/image-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "899e860b78f12905fde066a2418a3aa796a38993222686d5979d0a3908e70121",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -4347,6 +4411,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$3.99 | 32 pages | Single Issue | UPC: 70985305010000111 | Product Code: 1126IM0251-1126IM0255 In-Store Date: 1/6/2027 Series Premiere For Centuries A Monstrous Creature Has Been Luring Children Into The Depths Of Lake Totem…and Our Young Hero Is About To Unco"
       },
       {
@@ -4390,6 +4455,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$9.99 | 80 pages | Single Issue | UPC: 70985305011700111 | Product Code: 1126IM0256-1126IM0262 In-Store Date: 1/13/2027 Twelve Of The Deadliest Killers In The World Entered Oak Valley Last Halloween. But Only One Would Survive To See The Dawn. For The Rest, Th"
       },
       {
@@ -4436,6 +4502,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$3.99 | 32 pages | Single Issue | UPC: 70985305012400111 | Product Code: 1126IM0263-1126IM0269 In-Store Date: 1/20/2027 Miniseries Premiere Crime & Punishment: Los Angeles Gehenna Chases The Contract On Her Life To The City Of Angels. But Revenge Isn’t An Exac"
       },
       {
@@ -4479,6 +4546,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$3.99 | 32 pages | Single Issue | UPC: 70985305013100111 | Product Code: 1126IM0270-1126IM0275 In-Store Date: 1/6/2027 Miniseries Premiere Sixteen Years Ago, Civilization Collapsed. The World Has Reset Itself Into A Dystopian Landscape Where Only The Law Of Th"
       },
       {
@@ -4525,6 +4593,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 | 32 pages | Single Issue | UPC: 70985305014800111 | Product Code: 1126IM0276-1126IM0282 In-Store Date: 1/27/2027 Miniseries Premiere Biggest Icons. Biggest Creators. Like You Never Expected. Skybound Visions Is Here! After A Devastating Decepticon Attac"
       },
       {
@@ -4559,12 +4628,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$3.99 | 32 pages | Single Issue | UPC: 70985305015500111 | Product Code: 1126IM0283-1126IM0285 In-Store Date: 1/20/2027 Innen Refers To An Inescapable Relationship Between Rivals. Robert Windom (M1: Monster Racing League) And Mirko Colak (Spawn) Team Up To Bri"
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/mad-cave-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "d61c6c9e2c3ce10f426cc9e6c36bbfaad7f074daa7d2e34beec9ba23d6c75633",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -4606,6 +4676,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 | 32 pages | Single Issue | UPC: 60396240484001011 | Product Code: 1126MA0889-1126MA0894 In-Store Date: 1/13/2027 Dani’s First Trip To Ireland With Her Fiancé, Conor, Was Supposed To Revolve Around Them Announcing Their Engagement To His Family. Instead,"
       },
       {
@@ -4649,12 +4720,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 | 32 pages | Single Issue | UPC: 60396240479601011 | Product Code: 1126MA0913-1126MA0918 In-Store Date: 1/27/2027 Dan Didio And Tom Derenick Reinvent The Original Spy! In 1934, Dashiell Hammett (The Maltese Falcon) And Alex Raymond (Flash Gordon) Created"
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/marvel-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "dfce3d4b2834475a40ae25bc1f570ea08cad3c753bae68aecfd7c9d734c66bb1",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -4695,7 +4767,39 @@
         "ratio": "1:25, 1:100",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "40 PGS./Rated T …$5.99 (With Digital Code) THE BIGGEST CROSSOVER OF THE CENTURY!!! A GALAXY FAR, FAR AWAY is headed to the “World Outside Your Window.” To celebrate the 50th anniversary of STAR WARS, Marvel Comics and Lucasfilm Publishing present STAR WARS | M"
+      },
+      {
+        "title": "IMMORTAL SOLDIERS #1",
+        "publisher": "Marvel",
+        "release_date": "2027-01-13",
+        "foc_date": "2026-12-07",
+        "price": 4.99,
+        "writer": "CHIP ZDARSKY",
+        "artist": "CHRISTIAN ROSADO",
+        "covers": "BEN HARVEY; MARK CHIARELLO; ACO; DECLAN SHALVEY (1:25)",
+        "upc_codes": [],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Cover D: DECLAN SHALVEY (1:25)",
+          "Cover B: MARK CHIARELLO",
+          "Cover C: ACO"
+        ],
+        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/IMMORTALSOLD2027001_Cover-198x300.jpg",
+        "cover_images": [
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/IMMORTALSOLD2027001_Cover-198x300.jpg",
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/IMMORTALSOLD2027001_MarkChiarelloVar-198x300.jpg"
+        ],
+        "image_indices": [
+          40,
+          41
+        ],
+        "ratio": "1:25",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "kind": "one-shot",
+        "blurb_summary": "32 PGS./ONE-SHOT/Rated T …$4.99 (With Digital Code) ARMAGEDDON DIDN’T END THE WAR — IT STARTED ONE! Bucky Barnes tragically died during AVENGERS: ARMAGEDDON…and was mysteriously reborn by the end. How did he come back to life? What’s Nick Fury Sr. got to do wi"
       },
       {
         "title": "SPIDER-PUNK #1",
@@ -4729,6 +4833,7 @@
         "ratio": "1:25, 1:50",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "32 PGS./Rated T+ …$4.99 (With Digital Code) SPIDER-PUNK’S GOING SOLO! The Spider-Band is MISSING, and Hobie Brown’s in L.A. to unravel the mystery of what happened to his friends. But he’ll have to confront his inner demons along the way, and those of a new ad"
       },
       {
@@ -4757,7 +4862,137 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "40 PGS./Rated T+ …$5.99 (With Digital Code) One of comics’ best innovations is the visual sound effect, and the House of Ideas is celebrating the best of all SFX with our new anthology THWIP! Some of comics’ best creators alongside luminaries from outside the "
+      },
+      {
+        "title": "AVENGERS: INCURSIONS #1",
+        "publisher": "Marvel",
+        "release_date": "2027-01-20",
+        "foc_date": "2026-12-14",
+        "price": 4.99,
+        "writer": "AL EWING",
+        "artist": "FRAN MARISCAL MANCILLA",
+        "covers": "FRANCESCO MOBILI; FRANCESCO MOBILI (MIRROR); FRAN MARISCAL MANCILLA; NICOLETTA BALDARI (HOMAGE 1:25)",
+        "upc_codes": [],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Cover D: NICOLETTA BALDARI (HOMAGE 1:25)",
+          "Cover B: FRANCESCO MOBILI (MIRROR)",
+          "Cover C: FRAN MARISCAL MANCILLA"
+        ],
+        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/AVENINCUR2027001_covA-198x300.jpg",
+        "cover_images": [
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/AVENINCUR2027001_covA-198x300.jpg",
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/AVENINCUR2027001_covB-198x300.jpg",
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/AVENINCUR2027001_MancillaVar-195x300.jpg"
+        ],
+        "image_indices": [
+          47,
+          48,
+          49
+        ],
+        "ratio": "1:25",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "kind": "one-shot",
+        "blurb_summary": "32 PGS./ONE-SHOT/Rated T+ …$4.99 (With Digital Code) MARVEL’S BEST VS. MARVEL’S WORST! Set back in the buildup to SECRET WARS, two Earths face off against each other for survival! One is an Earth where the early days of the Marvel Universe never ended, where t"
+      },
+      {
+        "title": "X-MEN ’92: INCURSIONS #1",
+        "publisher": "Marvel",
+        "release_date": "2026-01-06",
+        "foc_date": "2026-11-23",
+        "price": 4.99,
+        "writer": "CRAIG KYLE & CHRISTOPHER YOST",
+        "artist": "SALVA ESPIN",
+        "covers": "LUCIANO VECCHIO; LUCIANO VECCHIO (MIRROR); GURIHIRU; PHIL NOTO (HOMAGE, 1:25)",
+        "upc_codes": [],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Cover D: PHIL NOTO (HOMAGE, 1:25)",
+          "Cover B: LUCIANO VECCHIO (MIRROR)",
+          "Cover C: GURIHIRU"
+        ],
+        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/XMEN92INCUR2027001_covA-198x300.jpg",
+        "cover_images": [
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/XMEN92INCUR2027001_covA-198x300.jpg",
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/XMEN92INCUR2027001_covBVecchio-198x300.jpg",
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/XMEN92INCUR2027001_covCGurihiruVar-198x300.jpg"
+        ],
+        "image_indices": [
+          50,
+          51,
+          52
+        ],
+        "ratio": "1:25",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "kind": "one-shot",
+        "blurb_summary": "32 PGS./ONE-SHOT/Rated T+ …$4.99 (With Digital Code) X-MEN ’92 VS. X-MEN EVOLUTION! The X-Men of the ’90s must save their world! But can they do so when it means destroying another world in the process? Especially one filled with younger versions of themselves"
+      },
+      {
+        "title": "CHALLENGES OF DOOM: MAGNETO #1",
+        "publisher": "Marvel",
+        "release_date": "2026-01-06",
+        "foc_date": "2026-11-23",
+        "price": 4.99,
+        "writer": "AL EWING",
+        "artist": "ANNALISA BORGO",
+        "covers": "FABRIZIO DE TOMMASO; DAVE WACHTER; PEACH MOMOKO; DAVID BALDEÓN (1:25)",
+        "upc_codes": [],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Cover D: DAVID BALDEÓN (1:25)",
+          "Cover B: DAVE WACHTER",
+          "Cover C: PEACH MOMOKO"
+        ],
+        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/CHALLDOOMMAG2027001_Cov-198x300.jpg",
+        "cover_images": [
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/CHALLDOOMMAG2027001_Cov-198x300.jpg",
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/CHALLDOOMMAG2027001_Momoko-var-198x300.jpg",
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/CHALLDOOMMAG2027001_Wachter-198x300.jpg"
+        ],
+        "image_indices": [
+          53,
+          54,
+          55
+        ],
+        "ratio": "1:25",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "kind": "one-shot",
+        "blurb_summary": "32 PGS./ONE-SHOT/Rated T+ …$4.99 (With Digital Code) No one, alive or dead, can match the might of DOCTOR DOOM! Victor Von Doom stands apart from them all, particularly as pertains to power — who else can wield so adeptly the very forces of our universe at the"
+      },
+      {
+        "title": "WHAT THE–?! #1",
+        "publisher": "Marvel",
+        "release_date": "2027-01-13",
+        "foc_date": "2026-12-07",
+        "price": 4.99,
+        "writer": "RYAN STEGMAN, CODY ZIGLAR, JORDAN MORRIS, DANIEL KIBBLESMITH, ERIC GLOVER, NOT CHIP ZDARSKY & MANY MORE!",
+        "artist": "ANNIE WU, MANIX, NOT CHIP ZDARSKY & MANY MORE!",
+        "covers": "RYAN STEGMAN; KAARE ANDREWS (MIDNIGHT); FRANK MILLER",
+        "upc_codes": [],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Cover B: KAARE ANDREWS (MIDNIGHT)",
+          "Cover C: FRANK MILLER"
+        ],
+        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/WHATTHE2027001_Cov_RyanStegman_ArthurHesli-198x300.jpg",
+        "cover_images": [
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/WHATTHE2027001_Cov_RyanStegman_ArthurHesli-198x300.jpg",
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/WHATTHE2027001_Var-Kaare-Andrews-copy-198x300.jpg"
+        ],
+        "image_indices": [
+          56,
+          57
+        ],
+        "ratio": "",
+        "first_appearance_hint": "**Like anyone can afford that first appearance…in this economy?",
+        "is_true_series_launch": true,
+        "kind": "one-shot",
+        "blurb_summary": "32 PGS./ONE-SHOT/Rated T+ …$4.99 (With Digital Code) BECAUSE NO ONE (BUT STEPHEN WACKER) DEMANDED IT: WHAT THE–?! RETURNS FROM OBLIVION! FROM THE ASHES…wait, no, let me start over. THE LIGHT HAD ITS — no, that’s not it either… WHO SAYS A COMIC HAS TO BE GOOD??"
       },
       {
         "title": "STAR WARS: AHSOKA — ESCAPE FROM THRAWN #1",
@@ -4786,12 +5021,13 @@
         "ratio": "1:25, 1:50",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "40 PGS./Rated T …$5.99 (With Digital Code) AN ALL-NEW ADVENTURE BASED ON A STORY BY SERIES CREATOR DAVE FILONI! Witness the unseen story of EZRA BRIDGER’s daring flight from Peridea! Ezra narrowly escaped his exile beyond the known galaxy by stowing away aboar"
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/oni-press-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "6ff94b346cba470979a46d318bee9702b710c1611a68ff47d1f5411bbc79d4df",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -4837,6 +5073,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 64985600106100111 In-Store Date: 2027-01-13 COME ONE, COME ALL! Step right up and witness the greatest event in all of Ooo’s history—a truly magnificent showstopper under the big top led by none other"
       },
       {
@@ -4881,7 +5118,38 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$4.99 USD | 32 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 64985600109201011 In-Store Date: 2027-01-06 SOME REBELLIONS NEVER DIE! Traitor. Rogue. Revenant. Rebel. He’s been known by many names . . . and now modern masters Michael E. Uslan (the blockbuster exe"
+      },
+      {
+        "title": "EC Artists from the Abyss Sami Kivelä #1",
+        "publisher": "Oni Press",
+        "release_date": "2027-01-06",
+        "foc_date": "",
+        "price": 5.99,
+        "writer": "Greg Pak, Chris Condon, and Ben H. Winters",
+        "artist": "Sami Kivelä",
+        "covers": "Sami Kivelä",
+        "upc_codes": [
+          "64985600108500111",
+          "64985600108500121"
+        ],
+        "variant_upc_pairs": [],
+        "suggested_variants": [],
+        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600108500111-195x300.jpg",
+        "cover_images": [
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600108500111-195x300.jpg",
+          "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600108500121-195x300.jpg"
+        ],
+        "image_indices": [
+          36,
+          37
+        ],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "kind": "series",
+        "blurb_summary": "$5.99 USD | 32 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 64985600108500111 In-Store Date: 2027-01-06 KEEP IT BLOODY AND BOLD! BE BRUTAL AND BRAZEN! At EC Comics, we love to encourage artists—which is why we finally decided to take the shackles off of their "
       },
       {
         "title": "EC Tortured Hearts 2 #1",
@@ -4919,24 +5187,25 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$8.99 USD | 56 pages | 6-5/8 x 10-3/16 | Comic Book | ISBN: 64985600107800111 In-Store Date: 2027-01-27 ROSES ARE RED, VIOLETS ARE BLUE, DEATH COMES FOR US ALL . . . AND THAT MEANS YOU, TOO! Just in time for Valentine’s Day, the infectiously infamous EC Comics"
       }
     ]
   },
   "https://www.comicreleases.com/2026/10/rebellion-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "324b180a9caa8c1c820b0f5f9475e2022dad1247a5e6204fbb8d9a0ed68aa7f7",
     "updated_at": "2026-12-04",
     "debuts": []
   },
   "https://www.comicreleases.com/2026/10/titan-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "929b4504ec705cd0c3de91e4fc3d34002abaca2ed9fd5e5c700207adc5aecc50",
     "updated_at": "2026-12-04",
     "debuts": []
   },
   "https://www.comicreleases.com/2026/10/vault-january-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "23f3bb5e6d8fc5c085426fc5a3039c7c35c07271b81f46ab8d1823ee9143460e",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -4969,12 +5238,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "48 pages | Single Issue | UPC: 85005599421801001 | Product Code: 1126VL1137-1126VL1152 In-Store Date: 1/20/2027 New Achievement! You Like ’em Floppy! You Wanted Carl And Donut Every Month, You Get Carl And Donut Every Month. Reward: An Ongoing Series With Scal"
       }
     ]
   },
   "https://www.comicreleases.com/2026/11/dc-solicitations-february-2027/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "da7348f622d858765fb4b5489a06861b084537ad4ffe666163dc50fcca5cc57a",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -5018,6 +5288,7 @@
         "ratio": "1:25, 1:50, 1:100",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "1:25 variant cover by RAFAEL ALBUQUERQUE 1:50 variant cover by HAYDEN SHERMAN 1:100 variant cover by STANLEY “ARTGERM” LAU Blank sketch cover Glow-in-the-dark variant by KYUYONG EOM Blind bag foil edition by VARIOUS ($9.99 US) $5.99 US | 40 pages | Variant $5."
       },
       {
@@ -5050,6 +5321,7 @@
         "ratio": "1:25",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "Next Level variant cover by JAVIER RODRÍGUEZ 1:25 variant cover by BRUNO REDONDO Foil variant cover by SANFORD GREENE ($6.99 US) Blank sketch cover Black History Month: Static Team-Up variant cover by NIKOLAS DRAPER-IVEY $3.99 US | 32 pages | Variant $4.99 US "
       },
       {
@@ -5084,6 +5356,7 @@
         "ratio": "1:25",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "Next Level variant cover by JAVIER RODRÍGUEZ 1:25 variant cover by STIPAN MORIAN Foil variant cover by JORGE JIMÉNEZ ($6.99 US) $3.99 US | 32 pages | Variant $4.99 US (card stock) No one knows exactly how it happened. Not what caused the explosion at an abando"
       },
       {
@@ -5118,6 +5391,7 @@
         "ratio": "1:25",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "Next Level variant cover by JAVI FERNÁNDEZ 1:25 variant cover by MIKE PERKINS Foil variant cover by RICCARDO FEDERICI ($6.99 US) Blank sketch cover $3.99 US | 32 pages | 1 of 6 | Variant $4.99 US (card stock) Levi Kamei, the Avatar of the Green known as Swamp "
       },
       {
@@ -5150,6 +5424,7 @@
         "ratio": "1:25",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "1:25 variant cover by GABRIEL HARDMAN Blank sketch cover $4.99 US | 32 Pages | 1 of 6 | Variant $5.99 US (card stock) The Crime Syndicate has invaded DC’s Prime Earth—and they haven’t come alone. Ultraman, Superwoman, and Owlman unleash their own monstrous Tit"
       },
       {
@@ -5182,6 +5457,7 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "$3.99 US | 32 Pages | Issue 1 of 12 | Variant $4.99 US (card stock) Jane McCall has found a story that makes her feel seen. A lonely, small-town army wife, Jane quickly becomes the first devoted fan of the romantasy webcomic Dreambound after a chance meeting w"
       },
       {
@@ -5212,12 +5488,13 @@
         "ratio": "",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "Foil variant cover by MARTIN SIMMONDS $6.99 US | 48 Pages | 8 1/2 x 10 7/8 One year after defeating The Joker, Harley is still hunting serial killers—just not in the city she used to protect. She burned her association with the GCPD and Lt. Jim Gordon and now "
       }
     ]
   },
   "https://www.comicreleases.com/2026/11/marvel-february-2027-solicitations/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "60da9477fd0f20f13477438598db1ec957601f86744355294fa392cf07b53f53",
     "updated_at": "2026-12-04",
     "debuts": [
@@ -5255,6 +5532,7 @@
         "ratio": "1:25, 1:100",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "32 PGS./Rated T+ …$4.99 (With Digital Code), $7.99 (Foil Only) THE FINAL BATTLE TO STOP THE CORRUPTION OF THE MARVEL UNIVERSE STARTS HERE!!! As Manhattan falls to an army of twisted monsters and the BAXTER BUILDING becomes the heart of a nightmare, the INFERNA"
       },
       {
@@ -5291,6 +5569,7 @@
         "ratio": "1:25, 1:100",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "32 PGS./Rated T+ …$4.99 (With Digital Code) An all-new, lavishly illustrated look at the life of one of the most popular and controversial characters in the history of comics…Magneto. His expansive story told from a fresh illuminating perspective. X-MEN collab"
       },
       {
@@ -5323,6 +5602,7 @@
         "ratio": "1:25, 1:100",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "32 PGS./Rated T+ …$4.99 (With Digital Code) DON’T MESS WITH THE ANGEL OF DEATH! Demons are running amok in New York City, and a new demon hunter has been assigned by Heven to hunt and destroy them — ANGELA. Are things not what they seem? What does the demon lo"
       },
       {
@@ -5354,6 +5634,7 @@
         "ratio": "1:25, 1:50",
         "first_appearance_hint": "Just as life seems to be going Peter Parker’s way, a new foe threatens to engulf him in total darkness — literally!",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "32 PGS./Rated T+ …$4.99 (With Digital Code) THIS CITY EATS HEROES ALIVE! Just as life seems to be going Peter Parker’s way, a new foe threatens to engulf him in total darkness — literally! As he untangles the mystery of what happened to his new girlfriend’s ex"
       },
       {
@@ -5383,12 +5664,42 @@
         "ratio": "1:25, 1:50",
         "first_appearance_hint": "none",
         "is_true_series_launch": true,
+        "kind": "series",
         "blurb_summary": "32 PGS./Rated T+ …$4.99 (With Digital Code) Over a century ago, mutates were hunted and exiled for their mysterious powers— but some were lucky enough to find safety at Louisiana’s Haven House, where a few rose to become REGULATORS! And when a new threat—in an"
+      },
+      {
+        "title": "ROCK ‘N ROLLER COASTER STARRING THE MUPPETS — PLAY THE MUSIC! #1",
+        "publisher": "Marvel",
+        "release_date": "2027-02-10",
+        "foc_date": "2027-01-11",
+        "price": 5.99,
+        "writer": "JASON LOO & ASHLEY ALLEN",
+        "artist": "PACO MEDINA & ÁLVARO LÓPEZ",
+        "covers": "NICK BRADSHAW; RON LIM",
+        "upc_codes": [],
+        "variant_upc_pairs": [],
+        "suggested_variants": [
+          "Cover B: RON LIM"
+        ],
+        "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/MUPPETSCOASTER2027001_Cover-198x300.webp",
+        "cover_images": [
+          "https://www.comicreleases.com/wp-content/uploads/2026/11/MUPPETSCOASTER2027001_Cover-198x300.webp",
+          "https://www.comicreleases.com/wp-content/uploads/2026/11/MUPPETSRNRCOAST2027001_Variant_Lim-198x300.webp"
+        ],
+        "image_indices": [
+          47,
+          48
+        ],
+        "ratio": "",
+        "first_appearance_hint": "none",
+        "is_true_series_launch": true,
+        "kind": "one-shot",
+        "blurb_summary": "40 PGS./ONE-SHOT/All Ages …$5.99 (With Digital Code) AN ALL-NEW, ORIGINAL COMIC ADVENTURE STARRING THE MUPPETS INSPIRED BY THE ATTRACTION CREATED BY WALT DISNEY IMAGINEERING! When The Electric Mayhem don’t show up for their concert, it’s up to KERMIT THE FROG,"
       }
     ]
   },
   "https://www.comicreleases.com/category/solicitations/2027/2027-02/": {
-    "schema": 42,
+    "schema": 43,
     "sha256": "324592c9a043dc8808075a8caeaed9e900b09e299a975f6508ca7af7cd2c5171",
     "updated_at": "2026-12-04",
     "debuts": []
