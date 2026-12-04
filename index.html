@@ -483,6 +483,12 @@
       box.innerHTML = `<div class="font-bold mb-1">Source check (${escapeHtml(String(data.sourceHealth.checkedAt || ""))}):</div><ul class="space-y-0.5">${lines.join("")}</ul>`;
     }
 
+    // "2026-12-04T13:51:22+0000" -> "Dec 4, 2026" (falls back to the raw value if it cannot be parsed).
+    function formatUpdated(raw) {
+      const d = new Date(String(raw).replace(/([+-]\d\d)(\d\d)$/, "$1:$2"));
+      return Number.isNaN(d.getTime()) ? String(raw) : d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    }
+
     function accuracyText(data) {
       const b = (data.accuracy || {}).buckets;
       if (!b || !(data.accuracy.evaluated >= 5)) return "";
@@ -1380,7 +1386,7 @@
 
         const sub = document.getElementById("meta-subtitle");
         sub.textContent = data.updatedAt
-          ? `Updated: ${data.updatedAt} • Window: ${data.windowStart} → ${data.windowEnd} • Deep-dive: ${data.deepDivedCount || 0}${accuracyText(data)}`
+          ? `Updated ${formatUpdated(data.updatedAt)}${accuracyText(data)}`
           : data.note || "No data collection has been run yet.";
 
         if (baseComics.length === 0) {
