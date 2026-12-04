@@ -264,6 +264,7 @@
     const STORAGE_KEY = "panelwatch_user_overrides_v1";
     let baseComics = [];
     let repoPicks = {};
+    const openVariantCards = new Set(); // cards whose variant panel is expanded (survives re-render)
     let userOverrides = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     let filterStarredOnly = false;
     let filterSubscribedOnly = false;
@@ -965,17 +966,21 @@
           // Smart Variant Visual Strip inside the Recommended Variants section:
           // Prioritizes AI-recommended variants first, while letting the user hover to preview in-place on the main cover slot or click to zoom!
           // Only covers matching a recommended variant; every cover stays browsable in the lightbox.
-          const variantSlides = gallery
-            .map((g, originalIdx) => ({ ...g, originalIdx }))
-            .slice(1)
-            .filter(g => g.is_recommended);
+          // Covers are matched to recommended variants by artist name in the file name, which
+          // fails for numeric distributor file names. Then every variant cover is shown instead.
+          const allVariantSlides = gallery.map((g, originalIdx) => ({ ...g, originalIdx })).slice(1);
+          const recommendedSlides = allVariantSlides.filter(g => g.is_recommended);
+          const matchedByName = recommendedSlides.length > 0;
+          const variantSlides = matchedByName ? recommendedSlides : allVariantSlides;
 
+          const variantCount = (item.suggested_variants || []).length || variantSlides.length;
           const smartVariantShowcaseHtml = (variantsHtml || variantSlides.length > 0) ? `
-            <div class="bg-purple-950/20 border border-purple-500/25 rounded-lg p-2.5 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-300">Ajánlott variánsok / borítók</span>
-                ${variantSlides.length > 0 ? `<span class="text-[10px] text-purple-300/80">${variantSlides.length} ajánlott kép</span>` : ""}
-              </div>
+            <details data-vid="${item.id}" ${openVariantCards.has(item.id) ? "open" : ""} class="variant-details bg-purple-950/20 border border-purple-500/25 rounded-lg">
+              <summary class="cursor-pointer select-none list-none flex items-center justify-between gap-2 p-2.5 text-[11px] font-semibold uppercase tracking-wider text-purple-300 hover:text-purple-200">
+                <span>★ Ajánlott variánsok (${variantCount})</span>
+                <span class="text-[10px] normal-case font-normal text-purple-300/70">${variantSlides.length > 0 ? `${variantSlides.length} borító • ` : ""}kattints a részletekért</span>
+              </summary>
+              <div class="px-2.5 pb-2.5 space-y-2">
               ${variantsHtml ? `<div class="flex flex-wrap gap-1.5">${variantsHtml}</div>` : ""}
               ${variantSlides.length > 0 ? `
                 <div class="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5">
@@ -1000,8 +1005,10 @@
                     </button>
                   `).join("")}
                 </div>
+                ${matchedByName ? "" : `<div class="text-[10px] text-slate-400">A borítók neve nem azonosítható a képfájlokból, ezért az összes variáns látható.</div>`}
               ` : ""}
-            </div>
+              </div>
+            </details>
           ` : "";
 
           const primarySlide = gallery[0];
@@ -1109,6 +1116,12 @@
           grid.appendChild(card);
         }
       }
+
+      document.querySelectorAll("details.variant-details").forEach(d => {
+        d.addEventListener("toggle", () => {
+          if (d.open) openVariantCards.add(d.dataset.vid); else openVariantCards.delete(d.dataset.vid);
+        });
+      });
 
       document.querySelectorAll(".lb-trigger").forEach(btn => {
         btn.addEventListener("click", () => {
