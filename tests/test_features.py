@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -422,3 +423,75 @@ def test_one_recommendation_flags_one_cover_even_if_the_artist_has_two():
     assert [g["label"] for g in out if g["is_recommended"]] == ["Cover B", "Cover C 1:25", "Cover E 1:50"]
     assert sum(g["is_recommended"] for g in out) == len(rec)
     assert collect.variants_without_image(out, rec) == []
+
+
+# ---- Distributor-led discovery ---------------------------------------------------
+
+import distributor  # noqa: E402
+
+
+def _lunar_index(titles, publisher_code="IM"):
+    products = [
+        {"title": t, "foc": "2026-12-14", "instore": "2027-01-20", "code": f"1126{publisher_code}{i:04d}",
+         "image": f"https://media.lunardistribution.com/x{i}.jpg", "creators": "(W) Wri Ter (A) Art Ist (CA) Cov Er",
+         "price": "$3.99", "publisher": foc_sources.LUNAR_PUBLISHERS.get(publisher_code, "")}
+        for i, t in enumerate(titles)
+    ]
+    return foc_sources.build_foc_index(products)
+
+
+def test_lunar_creators_are_split_by_role():
+    c = distributor.parse_lunar_creators("(W) Tevagah, Matt Dinniman (A) Laurel Pursuit Studio, Kuzomari (CA) Nathan Gooden")
+    assert c == {"W": "Tevagah, Matt Dinniman", "A": "Laurel Pursuit Studio, Kuzomari", "CA": "Nathan Gooden"}
+
+
+def test_distributor_debuts_keep_real_series_and_drop_noise():
+    idx = _lunar_index([
+        "LAKE TOTEM #1 (OF 4) CVR A SEAN MURPHY", "LAKE TOTEM #1 (OF 4) CVR B SOMEONE VAR",
+        "DC START HERE - BUNDLES OF 25 - LOBO #1 (NET)",
+        "HARLEY QUINN #1 (2021) CVR A",
+        "CURSEDVERSE RESURRECTION #1 CVR F MARK SPARACIO BALTIMORE COMIC CON VAR",
+        "FERAL #1 DORCD EDITION CVR A TRISH FORSTNER",
+        "HARRY POTTER 144 PIECE BUTTON ASST # 1 (NET)",
+        "TRIPWIRE MAGAZINE VOL 02 #1",
+        "ANIMAL CASTLE VOL 3 #1 (OF 3) CVR A FELIX DELEP",
+        "KNOWN SERIES #1 CVR A", "FANATIC / DREAMBOUND FLIPBOOK #1 (OF 12) CVR A HANNAH TEMPLAR",
+        "RETIREMENT PLAN #1 (ONE SHOT) CVR A KLAUS JANSON",
+        "SIX SHOTS #1 (OF 2)",
+    ])
+    known = {foc_sources.series_key("Known Series #1"), foc_sources.series_key("Fanatic / Dreambound #1")}
+    out = {d.title: d for d in distributor.build_debuts(idx, known, date(2026, 12, 4))}
+    assert set(out) == {"LAKE TOTEM #1", "RETIREMENT PLAN #1", "SIX SHOTS #1"}
+    lake = out["LAKE TOTEM #1"]
+    assert (lake.publisher, lake.writer, lake.artist, lake.covers) == ("Image", "Wri Ter", "Art Ist", "Cov Er")
+    assert lake.origin == "distributor" and lake.kind == "series" and lake.price == 3.99
+    assert out["RETIREMENT PLAN #1"].kind == "one-shot"
+    assert lake.cover_images and lake.source_url.startswith("https://www.lunardistribution.com/")
+
+
+def test_distributor_debuts_from_real_lunar_week_have_no_bundles():
+    products = foc_sources.parse_lunar_products((Path(__file__).parent / "fixtures" / "lunar_foc_2026-12-14.html").read_text(encoding="utf-8"))
+    idx = foc_sources.build_foc_index(products)
+    out = distributor.build_debuts(idx, set(), date(2026, 12, 4))
+    assert out
+    assert not any(re.search(r"BUNDLE|\(NET\)|START HERE|\bTP\b", d.title) for d in out)
+    assert all(d.release_date and d.foc_date and d.origin == "distributor" for d in out)
+    dcc = next(d for d in out if d.title == "DUNGEON CRAWLER CARL #1")
+    assert dcc.publisher == "Vault" and dcc.writer.startswith("Tevagah") and "Nathan Gooden" in dcc.covers
+    assert len(collect.gallery_from_images(idx[foc_sources.series_key("Dungeon Crawler Carl #1")]["cover_images"])) >= 2
+
+
+def test_prh_listing_gets_short_publisher_and_authors():
+    products = foc_sources.parse_prh_products((Path(__file__).parent / "fixtures" / "prh_foc_list_page1.html").read_text(encoding="utf-8"))
+    idx = foc_sources.build_foc_index(products, source=foc_sources.PRH_SOURCE)
+    barbie = idx["BARBIE"]["listing"]
+    assert barbie["publisher"] == "Dark Horse" and "Bowen McCurdy" in barbie["authors"]
+    assert barbie["link"].startswith("https://prhcomics.com/book/?isbn=")
+    d = distributor.build_debuts({"BARBIE": idx["BARBIE"]}, set(), date(2026, 12, 4))[0]
+    assert d.writer == "Unknown" and "Bowen McCurdy" in d.creators
+
+
+def test_analyst_brief_marks_missing_blurb_and_unknown_roles():
+    d = distributor.build_debuts(_lunar_index(["LAKE TOTEM #1 (OF 4) CVR A SEAN MURPHY"]), set(), date(2026, 12, 4))[0]
+    brief = collect._debut_brief(d)
+    assert "none (distributor listing" in brief

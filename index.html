@@ -320,7 +320,7 @@
     // Which favorites appear in an issue: creators in writer/artist/cover credits,
     // characters in the title, key-issue and analyst notes.
     function favMatch(c) {
-      const credits = [c.writer, c.artist, c.covers, ...(c.suggested_variants || [])].join(" | ");
+      const credits = [c.writer, c.artist, c.creators, c.covers, ...(c.suggested_variants || [])].join(" | ");
       const story = [c.title, c.first_appearance, c.notes, c.comp_title].join(" | ");
       const creators = favorites.creators.filter(n => containsName(credits, n));
       const characters = favorites.characters.filter(n => containsName(story, n));
@@ -1097,6 +1097,7 @@
                     </span>
                     ${artBadge(item)}
                     ${item.ratio ? `<span class="px-2 py-0.5 rounded-lg text-[11px] bg-purple-500/15 text-purple-300 border border-purple-500/30">${item.ratio}</span>` : ""}
+                    ${item.origin === "distributor" ? `<span class="px-2 py-0.5 rounded-lg text-[11px] bg-slate-800 text-slate-300 border border-slate-700" title="PRH / Lunar terjesztői listából: nincs solicitation szöveg, az elemzés kevésbé megbízható">📦 terjesztői lista</span>` : ""}
                     ${item.kind === "one-shot" ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/35" title="Önálló füzet, nincs folyamatos széria">ONE-SHOT</span>` : ""}
                     ${exactFocBadge(item)}
                     ${soldOutBadge(item)}
@@ -1111,8 +1112,10 @@
               ${smartVariantShowcaseHtml}
 
               <div class="text-xs text-slate-300 space-y-1 bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/80">
-                <div><span class="text-slate-500">Író:</span> ${creatorLinks(item.writer)}</div>
-                <div><span class="text-slate-500">Rajzoló:</span> ${creatorLinks(item.artist)}</div>
+                ${item.creators
+                  ? `<div><span class="text-slate-500">Alkotók:</span> ${creatorLinks(item.creators)}</div>`
+                  : `<div><span class="text-slate-500">Író:</span> ${creatorLinks(item.writer)}</div>
+                <div><span class="text-slate-500">Rajzoló:</span> ${creatorLinks(item.artist)}</div>`}
                 ${item.covers ? `<div><span class="text-slate-500">Összes borító:</span> ${item.covers}</div>` : ""}
                 ${item.variant_tip ? `<div class="text-purple-300/90"><span class="text-slate-500">Variáns tipp:</span> ${item.variant_tip}</div>` : ""}
                 ${hasRealFirstApp(item) ? `<div class="text-amber-300/90 pt-0.5"><span class="text-slate-500">Key / 1st App:</span> ${item.first_appearance}</div>` : ""}

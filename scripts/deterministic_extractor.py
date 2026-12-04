@@ -87,6 +87,9 @@ class ExtractedDebut(BaseModel):
         default=True, description="True ONLY for a new ongoing or mini-series #1"
     )
     kind: str = Field(default="series", description="'series' for a new ongoing/limited series, 'one-shot' for a standalone issue")
+    creators: str = Field(default="", description="Credits whose roles are unknown (distributor listings)")
+    origin: str = Field(default="aggregator", description="'aggregator' (solicitation page) or 'distributor' (PRH / Lunar)")
+    source_url: str = Field(default="", description="Where a distributor-listed issue can be looked up")
     blurb_summary: str = Field(default="", description="Concise 1-2 sentence English summary")
 
 

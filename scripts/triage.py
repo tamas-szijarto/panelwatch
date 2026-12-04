@@ -73,6 +73,7 @@ def triage_input(debut: Any) -> str:
         f"Publisher: {debut.publisher}",
         f"Writer: {debut.writer}",
         f"Artist: {debut.artist}",
+        *([f"Credits: {debut.creators}"] if getattr(debut, "creators", "") and debut.writer == "Unknown" else []),
         f"Covers: {debut.covers}",
         f"Incentive ratio variants: {debut.ratio or 'none'}",
         f"Key / first appearance clue: {debut.first_appearance_hint}",

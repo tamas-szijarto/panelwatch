@@ -39,3 +39,5 @@ GEMINI_API_KEY=... python scripts/collect.py   # kulcs nélkül heurisztikus fal
 ```
 
 Megjegyzés: a Gemini modellnevek (`GEMINI_ANALYST_MODEL`) környezeti változóval állíthatók; ismeretlen modell esetén a script automatikusan a következő fallback modellre lép. Már elemzett füzetek eredménye (pontszámok, variánsok) megmarad, ha az AI nem elérhető. A frontend minden scrape-elt adatot escape-el (XSS védelem).
+
+14. **Terjesztő-vezérelt felfedezés (`scripts/distributor.py`):** a PRH és a Lunar listáiban szereplő `#1`-ek közül azokat is felveszi, amelyeket a comicreleases.com solicitation oldalak nem tartalmaznak (📦 jelvény). Kiszűri a csomagokat (bundle), merchandise-t, korlátozott/convention kiadásokat, régi évjáratú (`(2021)`) újrakiadásokat, magazinokat és a `VOL`/TPB köteteket. Szinopszis nincs hozzájuk, ezért az AI elemzés alacsony megbízhatóságú; a Lunar szerepkörös alkotói (író/rajzoló/borító) és borítóképei jönnek. Kikapcsolás: `PANELWATCH_DISTRIBUTOR_DISCOVERY=0`.

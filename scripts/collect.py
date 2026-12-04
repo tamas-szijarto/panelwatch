@@ -37,6 +37,7 @@ from pydantic import BaseModel, Field, PrivateAttr
 
 import foc_sources
 import health
+import distributor
 import history
 import picks
 import triage
@@ -433,6 +434,28 @@ def match_cover_gallery(
 
 
 PRH_COVER_URL = "https://images.penguinrandomhouse.com/cover/{code}"
+USE_DISTRIBUTOR_DISCOVERY = os.getenv("PANELWATCH_DISTRIBUTOR_DISCOVERY", "1") != "0"
+
+
+def gallery_from_images(covers: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Gallery from distributor cover images (Lunar's hires scans are resized through the proxy)."""
+    gallery: list[dict[str, Any]] = []
+    for c in covers[:MAX_GALLERY_IMAGES]:
+        ratio = re.search(r"1:\d+", c.get("label", ""))
+        proxy = _proxy_image_url(c["url"])
+        gallery.append(
+            {
+                "url": proxy or c["url"],
+                "fallback": c["url"],
+                "proxy": proxy,
+                "label": f"Cover {c['letter']}" + (f" {ratio.group(0)}" if ratio else ""),
+                "is_recommended": False,
+                "cover_letter": c["letter"],
+                "letter_source": "prh",  # letters come from the distributor's own cover titles
+                "hint": c.get("label", ""),
+            }
+        )
+    return gallery
 
 
 def gallery_from_prh(cover_codes: list[dict[str, str]], page_cover: str = "") -> list[dict[str, Any]]:
@@ -601,11 +624,12 @@ def _debut_brief(debut: ExtractedDebut, triage_result: Optional[dict] = None) ->
         f"- Cover Price: ${debut.price:.2f}",
         f"- Writer: {debut.writer}",
         f"- Artist: {debut.artist}",
+        *([f"- Credits (roles not distinguished): {debut.creators}"] if debut.creators and debut.writer == "Unknown" else []),
         f"- Covers: {debut.covers}",
         f"- Ratio Variants: {debut.ratio or 'none'}",
         f"- Solicitation Variant Hint: {', '.join(debut.suggested_variants) or 'none'}",
         f"- First Appearance / Key Clue: {debut.first_appearance_hint}",
-        f"- Blurb: {debut.blurb_summary}",
+        f"- Blurb: {debut.blurb_summary or 'none (distributor listing without solicitation text; judge from the creators and format, use confidence low)'}",
     ]
     if triage_result:
         lines.append(
@@ -1138,7 +1162,14 @@ def main() -> None:
         lunar_index.update(fetch_prh_foc_index(today))
     if USE_LUNAR_FOC:
         for k, v in fetch_lunar_foc_index(today, fetch_url).items():
-            lunar_index.setdefault(k, v)
+            hit = lunar_index.get(k)
+            if hit is None:
+                lunar_index[k] = v
+            else:
+                # Both list it: PRH stays the primary, Lunar adds role-labelled creators and images.
+                if v["listing"].get("creators") and not hit["listing"].get("creators"):
+                    hit["listing"]["creators"] = v["listing"]["creators"]
+                hit.setdefault("cover_images", v.get("cover_images") or [])
 
     fetched_pages: dict[str, tuple[str, PageParser, str]] = {}
 
@@ -1233,6 +1264,14 @@ def main() -> None:
     if accuracy["calibration_note"]:
         print(f"[Accuracy] {accuracy['calibration_note']}")
 
+    # ---- Phase 0.5: distributor-led discovery of #1s the solicitation pages do not carry ----
+    if USE_DISTRIBUTOR_DISCOVERY and lunar_index:
+        known_keys = {series_key(it[0].title) for it in extracted_items} - {None}
+        found = distributor.build_debuts(lunar_index, known_keys, today)
+        for d in found:
+            extracted_items.append((d, d.source_url, d.cover_image, "", []))
+        print(f"[Distributor] {len(found)} extra #1 candidates from PRH/Lunar (not on the solicitation pages).")
+
     # ---- Phase 1: merge distributor data, filter by date / FOC, dedupe ----
     candidates: list[dict[str, Any]] = []
     seen_cids: set[str] = set()
@@ -1269,7 +1308,7 @@ def main() -> None:
             rel_dt = None
         # Not yet released and within the look-ahead window. Distributor-confirmed dates
         # may legitimately fall later than the solicitation month (e.g. delayed books).
-        max_dt = win_end + timedelta(days=92) if lunar_hit else win_end
+        max_dt = win_end + timedelta(days=92) if lunar_hit and debut.origin != "distributor" else win_end
         if rel_dt is None or rel_dt < today or rel_dt > max_dt:
             continue
         cid = stable_id(debut.publisher, debut.title, rel_date)
@@ -1286,6 +1325,11 @@ def main() -> None:
             prh_gallery = gallery_from_prh(lunar_hit["cover_codes"], primary_cov)
             if prh_gallery:
                 primary_cov, fallback_cov, gallery = prh_gallery[0]["url"], prh_gallery[0]["fallback"], prh_gallery
+        # Distributor-only issues have no page gallery: use the distributor's cover images.
+        if not gallery and lunar_hit and lunar_hit.get("cover_images"):
+            gallery = gallery_from_images(lunar_hit["cover_images"])
+            if gallery:
+                primary_cov, fallback_cov = gallery[0]["url"], gallery[0]["fallback"]
         candidates.append(
             {
                 "debut": debut, "post_url": post_url, "primary_cov": primary_cov,
@@ -1444,7 +1488,12 @@ def main() -> None:
             "notes": ev.analyst_notes_hu,
             "source": post_url,
             "source_url": post_url,
-            "sourceType": "ComicReleases.com Solicitations + Deterministic Parser",
+            "sourceType": (
+                "Distributor listing (PRH / Lunar)" if debut.origin == "distributor"
+                else "ComicReleases.com Solicitations + Deterministic Parser"
+            ),
+            "origin": debut.origin,
+            "creators": debut.creators if debut.writer == "Unknown" and debut.artist == "Unknown" else "",
             "checked_at": today.isoformat(),
             "first_appearance": ev.first_appearance_verified,
             "analyst_model": ev._model or (prev.get("analyst_model", "") if prev and analyzed and not used_ai else ""),
@@ -1470,8 +1519,11 @@ def main() -> None:
             and str(old.get("release_date") or "") <= win_end.isoformat()
             # Only when its source post is still one of the latest posts but could not be
             # downloaded this run. Issues from older posts or no longer extracted are dropped.
-            and old.get("source_url") in scouted_urls
-            and old.get("source_url") not in fetched_pages
+            and (
+                (old.get("source_url") in scouted_urls and old.get("source_url") not in fetched_pages)
+                # distributor-listed issues: keep them when both distributor lists failed this run
+                or (old.get("origin") == "distributor" and not lunar_index)
+            )
         ):
             all_comics[cid] = old
 

@@ -31,6 +31,9 @@ LUNAR_SOURCE = "Lunar Distribution"
 PRH_AJAX = "https://prhcomics.com/wp/wp-admin/admin-ajax.php"
 PRH_FOC_PAGE = "https://prhcomics.com/dynamic-titlelist/comics-foc-date-one-week/"
 PRH_SOURCE = "Penguin Random House Comics"
+# Verified against the overlap with solicitation data (IM = Image, DC = DC, VL = Vault); other
+# codes are not guessed and fall back to "Independent".
+LUNAR_PUBLISHERS = {"IM": "Image", "DC": "DC", "VL": "Vault"}
 _MON = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
 
@@ -102,6 +105,11 @@ class _LunarProductParser(HTMLParser):
                 "foc": _us_date(a.get("data-foc", "")),
                 "instore": _us_date(a.get("data-instore", "")),
                 "code": a.get("data-code", ""),
+                "image": a.get("data-img", ""),
+                "creators": " ".join(html.unescape(a.get("data-creators", "")).split()),
+                "price": a.get("data-retail", ""),
+                # Lunar item codes carry the publisher in characters 5-6 ('1126VL1138' -> VL = Vault).
+                "publisher": LUNAR_PUBLISHERS.get((a.get("data-code", "") or "")[4:6], ""),
             }
         )
 
@@ -133,6 +141,12 @@ def parse_prh_products(content_html: str) -> list[dict[str, str]]:
         freq_m = re.search(r'series-frequency"[^>]*>(.*?)</div>', art, re.S)
         div_m = re.search(r'titlelist-meta-division[^"]*"[^>]*>(.*?)</div>', art, re.S)
         isbn_m = re.search(r'titlelist-meta-isbn"[^>]*>\s*(\d+)', art)
+        author_m = re.search(r'titlelist-meta-author"[^>]*>(.*?)</div>', art, re.S)
+        price_m = re.search(r'titlelist-meta-price"[^>]*>(.*?)</div>', art, re.S)
+        authors = [
+            " ".join(html.unescape(a).split())
+            for a in re.findall(r'</span>\s*([^<]+?)\s*</a>', author_m.group(1))
+        ] if author_m else []
         out.append(
             {
                 "title": _strip_tags(title_m.group(1)),
@@ -141,6 +155,8 @@ def parse_prh_products(content_html: str) -> list[dict[str, str]]:
                 "code": isbn_m.group(1) if isbn_m else "",
                 "frequency": _strip_tags(freq_m.group(1)).replace("Series Frequency:", "").strip() if freq_m else "",
                 "publisher": _strip_tags(div_m.group(1)) if div_m else "",
+                "authors": ", ".join(authors),
+                "price": (re.search(r"\$\s*[\d.]+", _strip_tags(price_m.group(1))) or [""])[0] if price_m else "",
             }
         )
     return out
@@ -173,6 +189,61 @@ def _cover_codes(items: list[dict[str, str]]) -> list[dict[str, str]]:
     shared = found["A"]["code"][:15]  # 12-digit UPC + 3-digit issue
     covers = [found[k] for k in sorted(found) if found[k]["code"][:15] == shared]
     return covers if len(covers) >= 2 else []
+
+
+def _short_publisher(name: str, code_publisher: str = "") -> str:
+    """'Dark Horse Comics' -> 'Dark Horse', 'IDW Publishing' -> 'IDW' (the names used on the cards)."""
+    low = (name or "").lower()
+    for pattern, short in ((r"marvel", "Marvel"), (r"dark horse", "Dark Horse"), (r"\bidw\b", "IDW"), (r"boom", "BOOM!"),
+                           (r"\boni\b", "Oni Press"), (r"vault", "Vault"), (r"\bimage\b", "Image"), (r"\bdc\b", "DC")):
+        if re.search(pattern, low):
+            return short
+    return code_publisher or (name or "").strip() or "Independent"
+
+
+def _price(items: list[dict[str, str]]) -> float:
+    for i in items:
+        m = re.search(r"\$\s*(\d+(?:\.\d{1,2})?)", i.get("price", ""))
+        if m:
+            return float(m.group(1))
+    return 0.0
+
+
+def _listing(items: list[dict[str, str]], main: Optional[dict[str, str]], source: str) -> dict:
+    """What a distributor knows about a series: used to track #1s the solicitation scraper lacks."""
+    first = main or items[0]
+    m = _ISSUE_ONE_RE.match(first["title"])
+    series = " ".join(m.group("series").split()) if m else first["title"]
+    titles = [i["title"] for i in items]
+    foc = first.get("foc", "")
+    if source == PRH_SOURCE:
+        link = f"https://prhcomics.com/book/?isbn={first.get('code', '')}" if first.get("code") else PRH_FOC_PAGE
+    else:
+        y, mo, d = (foc.split("-") + ["", "", ""])[:3] if foc else ("", "", "")
+        link = f"{LUNAR_BASE}?foc={mo}/{d}/{y}" if y else LUNAR_BASE
+    return {
+        "title": f"{series} #1",
+        "publisher": _short_publisher(first.get("publisher", ""), first.get("publisher", "") if source != PRH_SOURCE else ""),
+        "price": _price([first] + items),
+        "creators": first.get("creators", ""),  # Lunar: '(W) .. (A) .. (CA) ..'
+        "authors": first.get("authors", ""),  # PRH: names without roles
+        "link": link,
+        "image": first.get("image", ""),
+        "has_letters": any(_COVER_LETTER_RE.search(t) for t in titles),
+        "has_cover_a": any(re.search(r"\b(?:CVR|COVER)\s+A\b", t) for t in titles),
+    }
+
+
+def _cover_images(items: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Lunar cover tiles carry an image each: [{letter, label, url}] sorted by letter, Cover A first."""
+    found: dict[str, dict[str, str]] = {}
+    for i in items:
+        m, letter = _ISSUE_ONE_RE.match(i["title"]), _COVER_LETTER_RE.search(i["title"])
+        if m and i.get("image") and letter:
+            found.setdefault(letter.group(1), {"letter": letter.group(1), "label": _cover_label(m.group("rest")), "url": i["image"]})
+    if not found and len(items) == 1 and items[0].get("image"):
+        return [{"letter": "A", "label": "COVER A", "url": items[0]["image"]}]
+    return [found[k] for k in sorted(found)] if "A" in found else []
 
 
 def build_foc_index(products: list[dict[str, str]], source: str = LUNAR_SOURCE) -> dict[str, dict]:
@@ -215,6 +286,7 @@ def build_foc_index(products: list[dict[str, str]], source: str = LUNAR_SOURCE) 
             variants.append((int(r.group(1)) if r else 0, label))
         variants.sort(key=lambda v: -v[0])
         covers = _cover_codes(items)
+        listing = _listing(items, main, source)
         titles = [i["title"] for i in items]
         index[key] = {
             # Distributor classification: a one-shot or a facsimile/reprint is not a new series.
@@ -233,6 +305,8 @@ def build_foc_index(products: list[dict[str, str]], source: str = LUNAR_SOURCE) 
             "instore": instore,
             "title": (main or items[0])["title"],
             "cover_codes": covers,
+            "listing": listing,
+            "cover_images": _cover_images(items),
             "variants": [label for _, label in variants],
             "ratio_variants": [label for ratio, label in variants if ratio],
             "source": source,
