@@ -14,10 +14,12 @@
       --urgent-bg: #3B1218; --urgent-text: #FCA5A5;   /* red: FOC urgency only */
       --soon-bg: #33290E;   --soon-text: #F5C451;
       --calm-bg: #1B2540;   --calm-text: #C7D2FE;
+      --border-strong: #34456B;   /* card / surface outlines (1.9:1) */
+      --ctl-border: #5B6B8F;      /* inputs, selects, buttons, tabs (3.2:1, WCAG 1.4.11) */
       --sel-border: #6B7BD6; --primary: #A5B4FC;   /* selected state, primary action (gold stays for the logo and FOC) */
     }
     body { background: var(--bg); color: var(--text); }
-    .pw-surface { background: var(--surface); border: 1px solid var(--border); }
+    .pw-surface { background: var(--surface); border: 1px solid var(--border-strong); }
     .muted { color: var(--muted); }
     .accent { color: var(--accent); }
     .ind { color: var(--calm-text); }
@@ -32,16 +34,16 @@
 
     /* ---- Controls: 44px tap targets ---- */
     .tap { min-height: 44px; }
-    .ctl { min-height: 44px; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: .6rem; padding: 0 .75rem; font-size: .875rem; }
+    .ctl { min-height: 44px; background: var(--surface); border: 1px solid var(--ctl-border); color: var(--text); border-radius: .6rem; padding: 0 .75rem; font-size: .875rem; }
     .ctl:focus-visible, .btn:focus-visible, .tab:focus-visible, .chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
     select.ctl { padding-right: 1.75rem; text-overflow: ellipsis; }
     .tgl { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; font-weight: 600; font-size: .8125rem; color: var(--muted); cursor: pointer; }
     .tgl.is-on { color: var(--calm-text); border-color: var(--sel-border); background: var(--calm-bg); }
-    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: 0 .5rem; border-radius: .6rem; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: .8125rem; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: 0 .5rem; border-radius: .6rem; border: 1px solid var(--ctl-border); background: transparent; color: var(--text); font-size: .8125rem; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s; }
     .btn:hover { background: var(--calm-bg); }
     .btn[aria-pressed="true"] { border-color: var(--sel-border); color: var(--calm-text); background: var(--calm-bg); }
     .btn[aria-expanded="true"] { background: var(--calm-bg); }
-    .tab { min-height: 44px; display: inline-flex; align-items: center; padding: 0 .9rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; border: 1px solid var(--border); color: var(--muted); background: var(--surface); cursor: pointer; white-space: nowrap; }
+    .tab { min-height: 44px; display: inline-flex; align-items: center; padding: 0 .9rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; border: 1px solid var(--ctl-border); color: var(--muted); background: var(--surface); cursor: pointer; white-space: nowrap; }
     .tab.is-on { color: var(--calm-text); border-color: var(--sel-border); background: var(--calm-bg); }
     .hit44 { position: relative; }
     .hit44::after { content: ""; position: absolute; inset: -14px; } /* 44px hit area around a 16px icon */
@@ -65,10 +67,11 @@
     .meter-val.hi { color: var(--meter); }
 
     /* ---- Cards ---- */
-    .pw-card { background: var(--surface); border: 1px solid var(--border); border-radius: .85rem; padding: 1rem; display: flex; flex-direction: column; gap: .8rem; scroll-margin-top: 11rem; }
+    .pw-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: .85rem; padding: 1rem; display: flex; flex-direction: column; gap: .8rem; scroll-margin-top: 11rem; }
     .pw-card.is-fav { border-color: #EC4899; box-shadow: 0 0 0 1px rgba(236,72,153,.45); }
     .pw-card .top { min-height: 9rem; }
     .pw-card .verdict { min-height: 3.6rem; }
+    #comics-grid:has(.pw-card.is-open) .pw-card:not(.is-open) { align-self: start; }  /* no stretched gap next to an expanded card */
     .scrollbar-thin { scrollbar-width: thin; }
     .ctl:disabled { opacity: .5; cursor: not-allowed; }
     .tgl:disabled { color: var(--muted); }
@@ -160,7 +163,7 @@
       </div>
     </section>
 
-    <main class="max-w-7xl mx-auto px-4 pt-4 pb-6 space-y-4">
+    <main class="max-w-7xl mx-auto px-4 pt-3 pb-6 flex flex-col gap-4">
       <div id="health-box" role="status" class="hidden p-3 rounded-xl text-xs" style="background:var(--soon-bg);color:var(--soon-text);border:1px solid var(--border)"></div>
       <div id="alert-box" class="hidden p-4 rounded-xl text-sm" style="background:var(--soon-bg);color:var(--soon-text);border:1px solid var(--border)"></div>
       <div id="toast-box" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-[60] px-4 py-2.5 rounded-xl text-xs font-semibold shadow-2xl" style="background:var(--surface);color:var(--calm-text);border:1px solid var(--border)"></div>
@@ -196,7 +199,7 @@
       </section>
 
       <!-- Sticky search / filter / sort bar (sticky from md up; static on phones to keep the screen free) -->
-      <section id="filter-bar" class="md:sticky md:top-0 z-30 -mx-4 px-4 py-3 space-y-2.5" style="background:rgba(11,16,32,.96);border-top:1px solid var(--border);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)" aria-label="Szűrők">
+      <section id="filter-bar" class="md:sticky md:top-0 z-30 -mx-4 px-4 py-3" style="background:rgba(11,16,32,.96);border-top:1px solid var(--border);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)" aria-label="Szűrők">
         <div class="flex flex-wrap items-center gap-2">
           <input id="filter-search" type="search" placeholder="Keresés: cím, alkotó, jegyzet…" aria-label="Keresés"
             class="ctl flex-1 min-w-[12rem] basis-full sm:basis-0" />
@@ -238,9 +241,12 @@
             class="ctl tgl">
             <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Törlés
           </button>
-          <span id="count-badge" class="inline-flex items-center min-h-[44px] px-3 rounded-lg font-bold text-sm text-white" style="border:1px solid var(--border);background:var(--surface)" aria-live="polite">0 füzet</span>
+          <span id="count-badge" class="inline-flex items-center min-h-[44px] px-3 rounded-lg font-bold text-sm text-white" style="border:1px solid var(--border-strong);background:var(--surface)" aria-live="polite">0 füzet</span>
         </div>
+      </section>
 
+      <!-- Second filter row: scrolls away so the sticky bar stays one row high -->
+      <div id="filter-row2" class="-mt-2 -mx-4 px-4 pb-3" style="border-bottom:1px solid var(--border)">
         <div class="flex flex-wrap items-center gap-2">
           <button id="toggle-starred" type="button" class="ctl tgl" aria-pressed="false">
             <svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Érdekel
@@ -254,7 +260,7 @@
             <button id="view-table-btn" type="button" class="tab" aria-pressed="false">Kompakt lista</button>
           </div>
         </div>
-      </section>
+      </div>
 
       <!-- The AI notes say "no live pre-order data": shown once here instead of on every card -->
       <div id="data-caveat" class="flex items-start gap-2 text-xs rounded-lg px-3 py-2" style="background:var(--calm-bg);color:var(--calm-text)">
@@ -1243,7 +1249,7 @@
           const isOpen = openDetailCards.has(item.id);
           card.id = `card-${item.id}`;
           card.dataset.foc = item.foc_date || "";
-          card.className = `pw-card${fm.any ? " is-fav" : ""}`;
+          card.className = `pw-card${fm.any ? " is-fav" : ""}${isOpen ? " is-open" : ""}`;
 
           // Tags only when there is something to say (fav match, one-shot, key issue, sold out ...).
           const tags = [
@@ -1329,6 +1335,7 @@
           btn.setAttribute("aria-expanded", String(open));
           const chev = btn.querySelector(".ic-chev");
           if (chev) chev.style.transform = open ? "rotate(180deg)" : "";
+          btn.closest(".pw-card")?.classList.toggle("is-open", open);
           if (open) openDetailCards.add(id); else openDetailCards.delete(id);
         });
       });
