@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T11:43:48+0000",
+  "updatedAt": "2026-12-04T13:30:24+0000",
   "windowStart": "2026-12-04",
   "windowEnd": "2027-02-28",
   "source": "ComicReleases.com Solicitations + Pure Deterministic Extractor + Gemini Frontier Agent v3.5",
   "candidateCount": 42,
-  "deepDivedCount": 30,
-  "reusedFromMemoryCount": 12,
+  "deepDivedCount": 0,
+  "reusedFromMemoryCount": 42,
   "postCacheHits": 22,
   "errors": [],
   "focWarnDays": 7,
@@ -70,6 +70,23 @@
     "min_age_days": 60,
     "calibration_note": ""
   },
+  "picks": {
+    "overall": {
+      "id": "pw_ab1be8ff522f",
+      "title": "MAGNETO: END OF DAYS #1",
+      "reason": "Legerősebb összprofil: Hype 8/10, Invest 7/10, Art 7/10"
+    },
+    "art": {
+      "id": "pw_f74a9f4d637f",
+      "title": "SPIDER-MAN NOIR #1",
+      "reason": "Legjobb tiszta art játék: Art 7/10 (FARID KARAMI)"
+    },
+    "sleeper": {
+      "id": "pw_a9ad3c2a4328",
+      "title": "Dr Syn #1",
+      "reason": "Sleeper tipp: Invest 4/10, Art 6/10, Alacsony indie példányszám (Oni Press) "
+    }
+  },
   "triageCalls": 0,
   "comics": [
     {
@@ -102,48 +119,67 @@
         "CreatorPedigree",
         "VariantArbitrage"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000111-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801684000111.jpg&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/76156801684000111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000111.jpg",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801684000111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000111-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801684000111.jpg&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/76156801684000111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000111.jpg",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801684000111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "(CVR A) (GERALD PAREL)"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000151.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000151-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801684000151.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801684000121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801684000121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801684000121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "(CVR B) (SCOTT FISCHER)",
+          "matched_variant": "Scott Fischer"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000141.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000141-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801684000141.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801684000131?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801684000131",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801684000131%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C",
+          "is_recommended": true,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "(CVR C) (ANGELA WU)",
+          "matched_variant": "Angela Wu"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000131.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000131-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801684000131.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801684000141?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801684000141",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801684000141%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover D",
+          "is_recommended": true,
+          "cover_letter": "D",
+          "letter_source": "prh",
+          "hint": "(CVR D) (TYLER WALPOLE)",
+          "matched_variant": "Tyler Walpole"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000121.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801684000121-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801684000121.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801684000151?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801684000151",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801684000151%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover E",
+          "is_recommended": false,
+          "cover_letter": "E",
+          "letter_source": "prh",
+          "hint": "(CVR E) (BLANK) (CHARACTER CREATION)"
         }
       ],
       "hype": 9,
       "invest": 9,
+      "art": 5,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 9,
@@ -167,8 +203,15 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "(CVR B) (SCOTT FISCHER)",
+        "(CVR C) (ANGELA WU)",
+        "(CVR D) (TYLER WALPOLE)",
+        "(CVR E) (BLANK) (CHARACTER CREATION)"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [],
       "foc_days_left": 38,
       "foc_status": "open",
       "trend": [
@@ -217,41 +260,77 @@
         "CreatorPedigree",
         "VariantArbitrage"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_cov.webp",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_cov-198x300.webp",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FMAGENDOD2026001_cov.webp&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/75960621610900111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_cov.webp",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621610900111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_cov.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_cov-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FMAGENDOD2026001_cov.webp&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/75960621610900111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_cov.webp",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621610900111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_DiazVar.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_DiazVar-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FMAGENDOD2026001_DiazVar.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/75960621610900121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621610900121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621610900121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B ALEX MALEEV VARIANT",
+          "matched_variant": "ALEX MALEEV (VIRGIN 1:100)"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_MaleevVar.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_MaleevVar-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FMAGENDOD2026001_MaleevVar.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": true
+          "url": "https://images.penguinrandomhouse.com/cover/75960621610900116?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621610900116",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621610900116%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C 1:25",
+          "is_recommended": true,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "COVER C JEROME OPENA 1:25 VARIANT [1:25]",
+          "matched_variant": "JEROME OPEÑA (1:25)"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_OPENA_VAR.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/MAGENDOD2026001_OPENA_VAR-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FMAGENDOD2026001_OPENA_VAR.webp&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": true
+          "url": "https://images.penguinrandomhouse.com/cover/75960621610900131?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621610900131",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621610900131%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D",
+          "letter_source": "prh",
+          "hint": "COVER D NETHO DIAZ VARIANT"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621610900117?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621610900117",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621610900117%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover E 1:100",
+          "is_recommended": true,
+          "cover_letter": "E",
+          "letter_source": "prh",
+          "hint": "COVER E ALEX MALEEV VIRGIN 1:100 VARIANT [1:100]",
+          "matched_variant": "ALEX MALEEV (VIRGIN 1:100)"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621610900151?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621610900151",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621610900151%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover F",
+          "is_recommended": false,
+          "cover_letter": "F",
+          "letter_source": "prh",
+          "hint": "COVER F ANDREA SORRENTINO FOIL VARIANT"
         }
       ],
       "hype": 8,
       "invest": 7,
+      "art": 7,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 8,
@@ -275,8 +354,18 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER E ALEX MALEEV VIRGIN 1:100 VARIANT [1:100]",
+        "COVER C JEROME OPENA 1:25 VARIANT [1:25]",
+        "COVER B ALEX MALEEV VARIANT",
+        "COVER D NETHO DIAZ VARIANT",
+        "COVER F ANDREA SORRENTINO FOIL VARIANT"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "ALEX MALEEV"
+      ],
       "foc_days_left": 3,
       "foc_status": "soon",
       "trend": [
@@ -330,18 +419,21 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/85005599421801001-194x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F85005599421801001.jpg&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/85005599421801011.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/85005599421801011-194x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F85005599421801011.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B"
         }
       ],
       "hype": 8,
       "invest": 7,
+      "art": 6,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 8,
@@ -365,8 +457,27 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR K INC 1:20 (200) RYAN OTTLEY VAR",
+        "CVR J INC 1:15 (150) FRANK CHO VAR",
+        "CVR I INC 1:10 (100) CLAYTON CRAIN VAR",
+        "CVR B YOSHI YOSHITANI CONNECTING VAR",
+        "CVR C TODD BEATS VAR",
+        "CVR D BRETT BEAN VAR",
+        "CVR E INC 1:1 (10) KATIE COOK VAR",
+        "CVR F INC 1:3 (30) RILEY ROSSMO VAR",
+        "CVR G INC 1:5 (50) TYLER WALPOLE VAR",
+        "CVR H INC 1:7 (70) TONY MOY VAR",
+        "CVR L DOUG MAHNKE FOIL VAR",
+        "CVR M BRETT BEAN DCC X D'ORC CROSSOVER FOIL VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "1:10 ratio variant",
+        "Clayton Crain variant",
+        "Frank Cho variant"
+      ],
       "foc_days_left": 10,
       "foc_status": "open",
       "trend": [
@@ -460,11 +571,36 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/absolute-justice-1-rafael-albuquerque-1-in-25-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2Fabsolute-justice-1-rafael-albuquerque-1-in-25.webp&w=480&output=webp",
           "label": "Variant #5",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "1:25 Rafael Albuquerque card stock variant"
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-blank-cardstock-variant.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-Cv1-blank-cardstock-variant-195x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-Cv1-blank-cardstock-variant.webp&w=480&output=webp",
+          "label": "Variant #6",
+          "is_recommended": false
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-1-Hayden-Sherman.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-1-Hayden-Sherman-300x232.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-1-Hayden-Sherman.webp&w=480&output=webp",
+          "label": "Variant #7",
+          "is_recommended": true,
+          "matched_variant": "1:50 Hayden Sherman card stock variant"
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-1-Hayden-Sherman-BW-1-in-50.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Absolute-Justice-1-Hayden-Sherman-BW-1-in-50-300x232.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FAbsolute-Justice-1-Hayden-Sherman-BW-1-in-50.webp&w=480&output=webp",
+          "label": "Variant #8",
+          "is_recommended": true,
+          "matched_variant": "1:50 Hayden Sherman card stock variant"
         }
       ],
       "hype": 8,
       "invest": 7,
+      "art": 6,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 8,
@@ -488,8 +624,18 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR J INC 1:50 HAYDEN SHERMAN CARD STOCK VAR",
+        "CVR I INC 1:25 RAFAEL ALBUQUERQUE CARD STOCK VAR",
+        "CVR B STANLEY ARTGERM LAU CARD STOCK VAR",
+        "CVR E HAYDEN SHERMAN CARD STOCK VAR",
+        "CVR F KYUYONG EOM GLOW-IN-THE-DARK VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "1:100 Stanley Artgerm Lau variant"
+      ],
       "foc_days_left": 38,
       "foc_status": "open",
       "trend": [
@@ -560,25 +706,29 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Batman-Shadow-of-the-Bat_01_OTO_1_Jimenez-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FBatman-Shadow-of-the-Bat_01_OTO_1_Jimenez.webp&w=480&output=webp",
           "label": "Variant #2",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "Jorge Jimenez Foil variant"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Batman-Shadow-of-the-Bat_01_OTO_2_Samnee.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Batman-Shadow-of-the-Bat_01_OTO_2_Samnee-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FBatman-Shadow-of-the-Bat_01_OTO_2_Samnee.webp&w=480&output=webp",
           "label": "Variant #3",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "Chris Samnee card stock"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Batman-Shadow-of-the-Bat_01_1in25_Morian.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Batman-Shadow-of-the-Bat_01_1in25_Morian-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FBatman-Shadow-of-the-Bat_01_1in25_Morian.webp&w=480&output=webp",
           "label": "Variant #4",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "1:25 Stipan Morian variant"
         }
       ],
       "hype": 8,
       "invest": 7,
+      "art": 6,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 8,
@@ -602,8 +752,15 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR G INC 1:25 STIPAN MORIAN CARD STOCK VAR",
+        "CVR B JORGE JIMENEZ CARD STOCK VAR",
+        "CVR C CHIS SAMNEE CARD STOCK VAR",
+        "CVR D JAVIER RODRIGUEZ NEXT LEVEL CARD STOCK VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [],
       "foc_days_left": 59,
       "foc_status": "open",
       "trend": [
@@ -659,46 +816,69 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400111-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400111.webp&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400191.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400191-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400191.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "label": "Cover I",
+          "is_recommended": false,
+          "cover_letter": "I"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400171.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400171-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400171.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "label": "Cover G",
+          "is_recommended": false,
+          "cover_letter": "G"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400161.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400161-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400161.webp&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "label": "Cover F",
+          "is_recommended": false,
+          "cover_letter": "F"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400151.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400151-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400151.webp&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
+          "label": "Cover E",
+          "is_recommended": false,
+          "cover_letter": "E"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400141.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400141-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400141.webp&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D"
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400131.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400131-196x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400131.webp&w=480&output=webp",
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C"
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400121.webp",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403640400121-196x300.webp",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403640400121.webp&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B"
         }
       ],
       "hype": 8,
       "invest": 7,
+      "art": 6,
       "hype_delta": 1,
       "invest_delta": 0,
       "hype_score": 8,
@@ -722,8 +902,24 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "VARIANT RI (100) FOIL (ITO FULL ART) [1:100]",
+        "VARIANT RI (50) (TOKITOKORO) [1:50]",
+        "VARIANT RI (25) (GODTAIL) [1:25]",
+        "VARIANT RI (10) (SAKAI) [1:10]",
+        "VARIANT B (SAKAI)",
+        "VARIANT C (ITO)",
+        "VARIANT D (PE)",
+        "VARIANT E (CURREY)",
+        "VARIANT F (SKETCH VARIANT)"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "1:100 Ratio Variant",
+        "1:50 Ratio Variant",
+        "Stan Sakai Variant / Full Art"
+      ],
       "foc_days_left": 38,
       "foc_status": "open",
       "trend": [
@@ -772,27 +968,67 @@
         "CreatorPedigree",
         "VariantArbitrage"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/SMNOIR2027001_maincov.webp",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/SMNOIR2027001_maincov-198x300.webp",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FSMNOIR2027001_maincov.webp&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/75960621759500111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/SMNOIR2027001_maincov.webp",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621759500111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/SMNOIR2027001_maincov.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/SMNOIR2027001_maincov-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FSMNOIR2027001_maincov.webp&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/75960621759500111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/SMNOIR2027001_maincov.webp",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621759500111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/SMNOIR2027001_Fornes.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/SMNOIR2027001_Fornes-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FSMNOIR2027001_Fornes.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": true
+          "url": "https://images.penguinrandomhouse.com/cover/75960621759500121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621759500121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621759500121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B GIUSEPPE CAMUNCOLI VARIANT",
+          "matched_variant": "Giuseppe Camuncoli borító"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621759500116?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621759500116",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621759500116%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C 1:25",
+          "is_recommended": true,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "COVER C JORGE FORNES 1:25 VARIANT [1:25]",
+          "matched_variant": "Jorge Fornés 1:25 arányú variáns"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621759500131?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621759500131",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621759500131%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D",
+          "letter_source": "prh",
+          "hint": "COVER D ATHILA FABBIO VARIANT"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621759500117?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621759500117",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621759500117%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover E 1:50",
+          "is_recommended": true,
+          "cover_letter": "E",
+          "letter_source": "prh",
+          "hint": "COVER E STEPHEN MOONEY VIRGIN 1:50 VARIANT [1:50]",
+          "matched_variant": "Stephen Mooney 1:50 virgin variáns"
         }
       ],
       "hype": 7,
       "invest": 6,
+      "art": 7,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 7,
@@ -816,8 +1052,15 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER E STEPHEN MOONEY VIRGIN 1:50 VARIANT [1:50]",
+        "COVER C JORGE FORNES 1:25 VARIANT [1:25]",
+        "COVER B GIUSEPPE CAMUNCOLI VARIANT",
+        "COVER D ATHILA FABBIO VARIANT"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [],
       "foc_days_left": 38,
       "foc_status": "open",
       "trend": [
@@ -866,41 +1109,77 @@
         "CreatorPedigree",
         "VariantArbitrage"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/HULKWARINFRAGE2027001_Cov.webp",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/HULKWARINFRAGE2027001_Cov-198x300.webp",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FHULKWARINFRAGE2027001_Cov.webp&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/75960621493800111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/HULKWARINFRAGE2027001_Cov.webp",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621493800111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/HULKWARINFRAGE2027001_Cov.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/HULKWARINFRAGE2027001_Cov-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FHULKWARINFRAGE2027001_Cov.webp&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/75960621493800111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/HULKWARINFRAGE2027001_Cov.webp",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621493800111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/HULKWARINFRAGE2027001_Yu_Connecting.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/HULKWARINFRAGE2027001_Yu_Connecting-197x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FHULKWARINFRAGE2027001_Yu_Connecting.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/75960621493800121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621493800121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621493800121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B MARTIN COCCOLO VARIANT",
+          "matched_variant": "MARTÍN CÓCCOLO"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/HULKWARINFRAGE2027001_CAPPUCCIO-FOIL-VARIANT_COL.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/HULKWARINFRAGE2027001_CAPPUCCIO-FOIL-VARIANT_COL-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FHULKWARINFRAGE2027001_CAPPUCCIO-FOIL-VARIANT_COL.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/75960621493800131?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621493800131",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621493800131%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "COVER C LEINIL YU CONNECTING VARIANT"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/HULKWARINFRAGE2027001_COCCOLO-VARIANT_COL.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/HULKWARINFRAGE2027001_COCCOLO-VARIANT_COL-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FHULKWARINFRAGE2027001_COCCOLO-VARIANT_COL.webp&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": true
+          "url": "https://images.penguinrandomhouse.com/cover/75960621493800116?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621493800116",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621493800116%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover D 1:25",
+          "is_recommended": true,
+          "cover_letter": "D",
+          "letter_source": "prh",
+          "hint": "COVER D STEVE RUDE 1:25 VARIANT [1:25]",
+          "matched_variant": "STEVE RUDE (1:25)"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621493800141?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621493800141",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621493800141%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover E",
+          "is_recommended": false,
+          "cover_letter": "E",
+          "letter_source": "prh",
+          "hint": "COVER E ALESSANDRO CAPPUCCIO FOIL VARIANT"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621493800117?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621493800117",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621493800117%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover F 1:100",
+          "is_recommended": true,
+          "cover_letter": "F",
+          "letter_source": "prh",
+          "hint": "COVER F NIC KLEIN VIRGIN 1:100 VARIANT [1:100]",
+          "matched_variant": "NIC KLEIN (VIRGIN 1:100)"
         }
       ],
       "hype": 7,
       "invest": 6,
+      "art": 7,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 7,
@@ -924,8 +1203,17 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER F NIC KLEIN VIRGIN 1:100 VARIANT [1:100]",
+        "COVER D STEVE RUDE 1:25 VARIANT [1:25]",
+        "COVER B MARTIN COCCOLO VARIANT",
+        "COVER C LEINIL YU CONNECTING VARIANT",
+        "COVER E ALESSANDRO CAPPUCCIO FOIL VARIANT",
+        "COVER JRJR JOHN ROMITA JR. 50TH SPECIAL VARIANT"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [],
       "foc_days_left": 3,
       "foc_status": "soon",
       "trend": [
@@ -973,20 +1261,68 @@
         "CreatorPedigree",
         "VariantArbitrage"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/STWTHREZRA2027001_Cov.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/STWTHREZRA2027001_Cov-198x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FSTWTHREZRA2027001_Cov.jpg&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/75960621174600111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/STWTHREZRA2027001_Cov.jpg",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621174600111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/STWTHREZRA2027001_Cov.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/STWTHREZRA2027001_Cov-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FSTWTHREZRA2027001_Cov.jpg&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/75960621174600111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/STWTHREZRA2027001_Cov.jpg",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621174600111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621174600121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621174600121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621174600121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B ROD REIS STAR WARS: AHSOKA SEASON 2 PREVIEW VARIANT",
+          "matched_variant": "ROD REIS (SEASON 2 PREVIEW)"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621174600116?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621174600116",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621174600116%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C 1:25",
+          "is_recommended": true,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "COVER C TAKASHI OKAZAKI 1:25 VARIANT [1:25]",
+          "matched_variant": "TAKASHI OKAZAKI (1:25)"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621174600131?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621174600131",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621174600131%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover D",
+          "is_recommended": true,
+          "cover_letter": "D",
+          "letter_source": "prh",
+          "hint": "COVER D KEN LASHLEY VARIANT",
+          "matched_variant": "KEN LASHLEY (VIRGIN 1:50)"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621174600117?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621174600117",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621174600117%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover E 1:50",
+          "is_recommended": true,
+          "cover_letter": "E",
+          "letter_source": "prh",
+          "hint": "COVER E KEN LASHLEY VIRGIN 1:50 VARIANT [1:50]",
+          "matched_variant": "KEN LASHLEY (VIRGIN 1:50)"
         }
       ],
       "hype": 7,
       "invest": 6,
+      "art": 7,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 7,
@@ -1010,8 +1346,15 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER E KEN LASHLEY VIRGIN 1:50 VARIANT [1:50]",
+        "COVER C TAKASHI OKAZAKI 1:25 VARIANT [1:25]",
+        "COVER B ROD REIS STAR WARS: AHSOKA SEASON 2 PREVIEW VARIANT",
+        "COVER D KEN LASHLEY VARIANT"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [],
       "foc_days_left": 10,
       "foc_status": "open",
       "trend": [
@@ -1065,46 +1408,61 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800111-195x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305014800111.jpg&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800171.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800171-195x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305014800171.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "label": "Cover G",
+          "is_recommended": false,
+          "cover_letter": "G"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800161.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800161-195x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305014800161.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "label": "Cover F 1:100",
+          "is_recommended": false,
+          "cover_letter": "F"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800151.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800151-195x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305014800151.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "label": "Cover E 1:50",
+          "is_recommended": false,
+          "cover_letter": "E"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800141.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800141-195x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305014800141.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
+          "label": "Cover D 1:25",
+          "is_recommended": false,
+          "cover_letter": "D"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800131.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800131-195x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305014800131.jpg&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C"
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800121.jpg",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305014800121-195x300.jpg",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305014800121.jpg&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B"
         }
       ],
       "hype": 7,
       "invest": 6,
+      "art": 6,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 7,
@@ -1128,8 +1486,21 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR F INC 1:100 ARIST DEYN FOIL VAR",
+        "CVR E INC 1:50 LUKE PREECE VAR",
+        "CVR D INC 1:25 JUNI BA VAR",
+        "CVR B LADRONN VAR",
+        "CVR C TOM WHALEN VAR",
+        "CVR G BLANK SKETCH VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "1:25 ratio variant",
+        "1:50 ratio variant",
+        "Juni Ba variant"
+      ],
       "foc_days_left": 31,
       "foc_status": "open",
       "trend": [
@@ -1178,34 +1549,78 @@
         "CreatorPedigree",
         "VariantArbitrage"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_cov.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_cov-198x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FSPIDERPUNK2027001_cov.jpg&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/75960621724300111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_cov.jpg",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621724300111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_cov.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_cov-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FSPIDERPUNK2027001_cov.jpg&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/75960621724300111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_cov.jpg",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621724300111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_mason.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_mason-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FSPIDERPUNK2027001_mason.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/75960621724300121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621724300121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621724300121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B OLIVIER COIPEL VARIANT",
+          "matched_variant": "1:50 Olivier Coipel virgin"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_Coipel.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/SPIDERPUNK2027001_Coipel-194x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FSPIDERPUNK2027001_Coipel.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": true
+          "url": "https://images.penguinrandomhouse.com/cover/75960621724300116?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621724300116",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621724300116%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C 1:25",
+          "is_recommended": true,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "COVER C JEROME OPENA 1:25 VARIANT [1:25]",
+          "matched_variant": "1:25 Jerome Opena variant"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621724300131?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621724300131",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621724300131%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover D",
+          "is_recommended": true,
+          "cover_letter": "D",
+          "letter_source": "prh",
+          "hint": "COVER D SIMONE DI MEO THWIP! VARIANT",
+          "matched_variant": "Simone Di Meo Thwip variant"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621724300141?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621724300141",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621724300141%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover E",
+          "is_recommended": false,
+          "cover_letter": "E",
+          "letter_source": "prh",
+          "hint": "COVER E JUSTIN MASON VARIANT"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621724300117?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621724300117",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621724300117%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover F 1:50",
+          "is_recommended": true,
+          "cover_letter": "F",
+          "letter_source": "prh",
+          "hint": "COVER F OLIVIER COIPEL VIRGIN 1:50 VARIANT [1:50]",
+          "matched_variant": "1:50 Olivier Coipel virgin"
         }
       ],
       "hype": 7,
       "invest": 6,
+      "art": 7,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 7,
@@ -1229,8 +1644,16 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER F OLIVIER COIPEL VIRGIN 1:50 VARIANT [1:50]",
+        "COVER C JEROME OPENA 1:25 VARIANT [1:25]",
+        "COVER B OLIVIER COIPEL VARIANT",
+        "COVER D SIMONE DI MEO THWIP! VARIANT",
+        "COVER E JUSTIN MASON VARIANT"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [],
       "foc_days_left": 10,
       "foc_status": "open",
       "trend": [
@@ -1295,14 +1718,16 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_GreeneVariant-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FStatic-1_GreeneVariant.webp&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "Sanford Greene foil variant"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_RedondoVariant.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_RedondoVariant-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FStatic-1_RedondoVariant.webp&w=480&output=webp",
           "label": "Variant #2",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "1:25 Bruno Redondo variant"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Static-1_TokiVariant.webp",
@@ -1314,6 +1739,7 @@
       ],
       "hype": 7,
       "invest": 6,
+      "art": 6,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 7,
@@ -1337,8 +1763,18 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR H INC 1:25 BRUNO REDONDO CARD STOCK VAR",
+        "FACSIMILE EDITION CVR B JASON GEYER & ALEX SAVIUK SUPER POWERS ACTION FIGURE CARD STOCK VAR",
+        "CVR B SANFORD GREENE CARD STOCK VAR",
+        "CVR C TOKITOKORO CARD STOCK VAR",
+        "CVR D JAVIER RODRIGUEZ NEXT LEVEL CARD STOCK VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Nikolas Draper-Ivey variant"
+      ],
       "foc_days_left": 45,
       "foc_status": "open",
       "trend": [
@@ -1400,25 +1836,29 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/JL-vs-Godzilla-vs-Kong-III-1-Aguillo-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FJL-vs-Godzilla-vs-Kong-III-1-Aguillo.webp&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "DON AGUILLO CARD STOCK"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/JL-vs-Godzilla-vs-Kong-III-1-Hardman.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/JL-vs-Godzilla-vs-Kong-III-1-Hardman-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FJL-vs-Godzilla-vs-Kong-III-1-Hardman.webp&w=480&output=webp",
           "label": "Variant #2",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "GABRIEL HARDMAN (1:25)"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/JL-vs-Godzilla-vs-Kong-III-1-Mora.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/JL-vs-Godzilla-vs-Kong-III-1-Mora-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FJL-vs-Godzilla-vs-Kong-III-1-Mora.webp&w=480&output=webp",
           "label": "Variant #3",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "DAN MORA CARD STOCK"
         }
       ],
       "hype": 6,
       "invest": 5,
+      "art": 6,
       "hype_delta": 0,
       "invest_delta": 0,
       "hype_score": 6,
@@ -1442,8 +1882,14 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR F INC 1:25 GABRIEL HARDMAN CARD STOCK VAR",
+        "CVR B DON AGUILLO CARD STOCK VAR",
+        "CVR C DAN MORA CARD STOCK VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [],
       "foc_days_left": 45,
       "foc_status": "open",
       "trend": [
@@ -1493,27 +1939,77 @@
         "VariantArbitrage",
         "KeyIssueForensics"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/ANGELA2027001_Cover.webp",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/ANGELA2027001_Cover-198x300.webp",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FANGELA2027001_Cover.webp&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/75960621758800111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/ANGELA2027001_Cover.webp",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621758800111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/ANGELA2027001_Cover.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/ANGELA2027001_Cover-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FANGELA2027001_Cover.webp&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/75960621758800111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/ANGELA2027001_Cover.webp",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621758800111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/ANGELA2027001_Perez.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/ANGELA2027001_Perez-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FANGELA2027001_Perez.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/75960621758800121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621758800121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621758800121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B WES CRAIG VARIANT"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621758800131?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621758800131",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621758800131%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C",
+          "is_recommended": true,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "COVER C MARK BROOKS ANGELIC VARIANT",
+          "matched_variant": "Mark Brooks (Virgin 1:100)"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621758800116?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621758800116",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621758800116%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover D 1:25",
+          "is_recommended": true,
+          "cover_letter": "D",
+          "letter_source": "prh",
+          "hint": "COVER D ALEXANDER LOZANO 1:25 VARIANT [1:25]",
+          "matched_variant": "Alexander Lozano (1:25)"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621758800141?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621758800141",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621758800141%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover E",
+          "is_recommended": false,
+          "cover_letter": "E",
+          "letter_source": "prh",
+          "hint": "COVER E PERE PEREZ VARIANT"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621758800117?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621758800117",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621758800117%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover F 1:100",
+          "is_recommended": true,
+          "cover_letter": "F",
+          "letter_source": "prh",
+          "hint": "COVER F MARK BROOKS VIRGIN 1:100 VARIANT [1:100]",
+          "matched_variant": "Mark Brooks (Virgin 1:100)"
         }
       ],
       "hype": 6,
       "invest": 5,
+      "art": 7,
       "hype_delta": -1,
       "invest_delta": -1,
       "hype_score": 6,
@@ -1537,8 +2033,18 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER F MARK BROOKS VIRGIN 1:100 VARIANT [1:100]",
+        "COVER D ALEXANDER LOZANO 1:25 VARIANT [1:25]",
+        "COVER B WES CRAIG VARIANT",
+        "COVER C MARK BROOKS ANGELIC VARIANT",
+        "COVER E PERE PEREZ VARIANT"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Mark Brooks (Angelic)"
+      ],
       "foc_days_left": 38,
       "foc_status": "open",
       "trend": [
@@ -1593,25 +2099,31 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100111-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403638100111.webp&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100131.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100131-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403638100131.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": true
+          "label": "Cover C",
+          "is_recommended": true,
+          "cover_letter": "C",
+          "matched_variant": "Tunica Classic Comic Homage variáns"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100141.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403638100141-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403638100141.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": true
+          "label": "Cover D",
+          "is_recommended": true,
+          "cover_letter": "D",
+          "matched_variant": "Tunica Classic Comic Homage variáns"
         }
       ],
       "hype": 6,
       "invest": 5,
+      "art": 6,
       "hype_delta": 0,
       "invest_delta": -1,
       "hype_score": 6,
@@ -1635,8 +2147,17 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "VARIANT RI (10) (LAROSA) [1:10]",
+        "VARIANT B (BRATUKHIN)",
+        "VARIANT C (TUNICA CLASSIC COMIC HOMAGE COVER)"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "1:10 arányú variáns",
+        "Bratukhin variáns"
+      ],
       "foc_days_left": 52,
       "foc_status": "open",
       "trend": [
@@ -1700,7 +2221,8 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/Green-Lantern-Doomed-Cosmos-1-OTO-Barends-195x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FGreen-Lantern-Doomed-Cosmos-1-OTO-Barends.jpg&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "Björn Barends Foil variáns ($7.99)"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/Green-Lantern-Doomed-Cosmos-1-OTO-Beach.jpg",
@@ -1714,11 +2236,13 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/Green-Lantern-Doomed-Cosmos-1-OTO-Wood-198x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FGreen-Lantern-Doomed-Cosmos-1-OTO-Wood.jpg&w=480&output=webp",
           "label": "Variant #3",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "CVR D Ashley Wood Card Stock variáns"
         }
       ],
       "hype": 6,
       "invest": 4,
+      "art": 5,
       "hype_delta": -1,
       "invest_delta": -2,
       "hype_score": 6,
@@ -1742,8 +2266,16 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR B BJORN BARENDS CARD STOCK VAR",
+        "CVR C STEVE BEACH CARD STOCK VAR",
+        "CVR D ASHLEY WOOD CARD STOCK VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "CVR B Björn Barends Card Stock variáns"
+      ],
       "foc_days_left": 10,
       "foc_status": "open",
       "trend": [
@@ -1806,7 +2338,8 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Joker-Harley-Malicious-Intent-1-Rossmo-236x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FJoker-Harley-Malicious-Intent-1-Rossmo.webp&w=480&output=webp",
           "label": "Variant #1",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "CVR C Riley Rossmo variáns"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Joker-Harley-MaliciousIntent-1-Analecto.webp",
@@ -1818,6 +2351,7 @@
       ],
       "hype": 6,
       "invest": 4,
+      "art": 5,
       "hype_delta": -1,
       "invest_delta": -2,
       "hype_score": 6,
@@ -1841,8 +2375,16 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR B JAY ANACLETO VAR",
+        "CVR C RILEY ROSSMO VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Martin Simmonds Foil variáns",
+        "CVR B Jay Anacleto variáns"
+      ],
       "foc_days_left": 38,
       "foc_status": "open",
       "trend": [
@@ -1888,41 +2430,56 @@
         "VariantArbitrage",
         "KeyIssueForensics"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801687100111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801687100111-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801687100111.jpg&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/76156801687100111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801687100111.jpg",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801687100111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801687100111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801687100111-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801687100111.jpg&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/76156801687100111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801687100111.jpg",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801687100111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "(CVR A) (DAVID MACK)"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801687100141.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801687100141-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801687100141.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801687100121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801687100121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801687100121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "(CVR B) (ITO)"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801687100131.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801687100131-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801687100131.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801687100131?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801687100131",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801687100131%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C",
+          "is_recommended": true,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "(CVR C) (ANGELA WU)",
+          "matched_variant": "Angela Wu Variant"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801687100121.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801687100121-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801687100121.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801687100141?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801687100141",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801687100141%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover D 1:15",
+          "is_recommended": true,
+          "cover_letter": "D",
+          "letter_source": "prh",
+          "hint": "(CVR D) (1:15) (ANGELA WU) [1:15]",
+          "matched_variant": "Angela Wu Variant"
         }
       ],
       "hype": 6,
       "invest": 4,
+      "art": 6,
       "hype_delta": 0,
       "invest_delta": -2,
       "hype_score": 6,
@@ -1946,8 +2503,17 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "(CVR D) (1:15) (ANGELA WU) [1:15]",
+        "(CVR B) (ITO)",
+        "(CVR C) (ANGELA WU)"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "1:15 Ratio Variant",
+        "David Mack Main Cover"
+      ],
       "foc_days_left": 10,
       "foc_status": "open",
       "trend": [
@@ -1996,20 +2562,65 @@
         "VariantArbitrage",
         "BrandMomentum"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/XMENREGULATORS2027001_cov.webp",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/XMENREGULATORS2027001_cov-198x300.webp",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FXMENREGULATORS2027001_cov.webp&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/75960621783000111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/XMENREGULATORS2027001_cov.webp",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621783000111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/XMENREGULATORS2027001_cov.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/XMENREGULATORS2027001_cov-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FXMENREGULATORS2027001_cov.webp&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/75960621783000111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/XMENREGULATORS2027001_cov.webp",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621783000111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621783000121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621783000121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621783000121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B BRYAN HITCH VARIANT",
+          "matched_variant": "Bryan Hitch (Cover B)"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621783000116?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621783000116",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621783000116%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C 1:25",
+          "is_recommended": false,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "COVER C TBD ARTIST 1:25 VARIANT [1:25]"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621783000131?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621783000131",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621783000131%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D",
+          "letter_source": "prh",
+          "hint": "COVER D TBD ARTIST VARIANT"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/75960621783000117?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621783000117",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621783000117%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover E 1:50",
+          "is_recommended": false,
+          "cover_letter": "E",
+          "letter_source": "prh",
+          "hint": "COVER E TBD ARTIST 1:50 VIRGIN VARIANT [1:50]"
         }
       ],
       "hype": 5,
       "invest": 4,
+      "art": 7,
       "hype_delta": -1,
       "invest_delta": -2,
       "hype_score": 5,
@@ -2033,8 +2644,18 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER E TBD ARTIST 1:50 VIRGIN VARIANT [1:50]",
+        "COVER C TBD ARTIST 1:25 VARIANT [1:25]",
+        "COVER B BRYAN HITCH VARIANT",
+        "COVER D TBD ARTIST VARIANT"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "TBA (1:50 Virgin)",
+        "TBA (1:25)"
+      ],
       "foc_days_left": 45,
       "foc_status": "open",
       "trend": [
@@ -2089,39 +2710,45 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401389501011-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401389501011.webp&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401389501051.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401389501051-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401389501051.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "label": "Cover E",
+          "is_recommended": false,
+          "cover_letter": "E"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401389501041.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401389501041-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401389501041.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401389501031.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401389501031-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401389501031.webp&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401389501021.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401389501021-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401389501021.webp&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B"
         }
       ],
       "hype": 5,
       "invest": 4,
+      "art": 6,
       "hype_delta": -1,
       "invest_delta": -3,
       "hype_score": 5,
@@ -2145,8 +2772,20 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "E 1:25 INCV (FULL ART, FRISON) [1:25]",
+        "D 1:10 INCV (FULL ART, HOUSE) [1:10]",
+        "A MAIN (DRESSED, FRISON)",
+        "B VARIANT (DRESSED, MOONEYHAM)",
+        "C BLANK SKETCH VARIANT"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Jenny Frison (Full Art / Cover)",
+        "1:25 Ratio Variant",
+        "1:10 Ratio Variant"
+      ],
       "foc_days_left": 17,
       "foc_status": "open",
       "trend": [
@@ -2218,7 +2857,8 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Swamp-Thing-OTO-Bolland-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FSwamp-Thing-OTO-Bolland.webp&w=480&output=webp",
           "label": "Variant #2",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "Brian Bolland (Card Stock)"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/Swamp-Thing-OTO-Cho.webp",
@@ -2232,11 +2872,13 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/Swamp-Thing-1in25-Perkins-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2FSwamp-Thing-1in25-Perkins.webp&w=480&output=webp",
           "label": "Variant #4",
-          "is_recommended": true
+          "is_recommended": true,
+          "matched_variant": "Mike Perkins (1:25 Card Stock)"
         }
       ],
       "hype": 5,
       "invest": 4,
+      "art": 6,
       "hype_delta": -1,
       "invest_delta": -2,
       "hype_score": 5,
@@ -2260,8 +2902,17 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR G INC 1:25 MIKE PERKINS CARD STOCK VAR",
+        "CVR B BRIAN BOLLAND CARD STOCK VAR",
+        "CVR C FRANK CHO CARD STOCK VAR",
+        "CVR D JAVIER FERNANDEZ NEXT LEVEL CARD STOCK VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Riccardo Federici (Foil Variant)"
+      ],
       "foc_days_left": 59,
       "foc_status": "open",
       "trend": [
@@ -2316,46 +2967,53 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501011-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401392501011.webp&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501071.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501071-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401392501071.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "label": "Cover G",
+          "is_recommended": false,
+          "cover_letter": "G"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501051.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501051-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401392501051.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "label": "Cover E",
+          "is_recommended": false,
+          "cover_letter": "E"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501041.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501041-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401392501041.webp&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501031.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501031-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401392501031.webp&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501021.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/84428401392501021-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F84428401392501021.webp&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B"
         }
       ],
       "hype": 5,
       "invest": 4,
+      "art": 6,
       "hype_delta": -1,
       "invest_delta": -2,
       "hype_score": 5,
@@ -2379,8 +3037,23 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "G 1:50 INCV (FULL ART, HORVATH) [1:50]",
+        "F 1:25 INCV (FULL ART, TBA) [1:25]",
+        "E 1:10 INCV (FULL ART, WELLS) [1:10]",
+        "A MAIN (DRESSED, WELLS)",
+        "B VARIANT (DRESSED, ANDRADE)",
+        "C VARIANT (DESIGN, GLOW IN THE DARK)",
+        "D SKETCH VARIANT",
+        "H FOC REVEAL VARIANT (DRESSED, TBA)"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "1:50 arányú variáns",
+        "1:25 arányú variáns",
+        "Horvath Full Art variáns"
+      ],
       "foc_days_left": 24,
       "foc_status": "open",
       "trend": [
@@ -2426,48 +3099,66 @@
         "VariantArbitrage",
         "CoverArtistDemand"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700111-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801685700111.jpg&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/76156801685700111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700111.jpg",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801685700111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700111-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801685700111.jpg&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/76156801685700111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700111.jpg",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801685700111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "(CVR A) (BOWEN MCCURDY)"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700151.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700151-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801685700151.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801685700121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801685700121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801685700121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "(CVR B) (LAIA LOPEZ)",
+          "matched_variant": "Laia Lopez Variant"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700141.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700141-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801685700141.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801685700131?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801685700131",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801685700131%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "(CVR C) (GRETEL LUSKY)"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700131.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700131-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801685700131.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801685700141?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801685700141",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801685700141%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover D 1:25",
+          "is_recommended": true,
+          "cover_letter": "D",
+          "letter_source": "prh",
+          "hint": "(CVR D) (1:25) (PAULINA GANUCHEAU) [1:25]",
+          "matched_variant": "Paulina Ganucheau Variant"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700121.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801685700121-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801685700121.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801685700151?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801685700151",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801685700151%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover E",
+          "is_recommended": false,
+          "cover_letter": "E",
+          "letter_source": "prh",
+          "hint": "(CVR E) (BLANK SKETCH)"
         }
       ],
       "hype": 5,
       "invest": 4,
+      "art": 6,
       "hype_delta": -1,
       "invest_delta": -2,
       "hype_score": 5,
@@ -2491,8 +3182,17 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "(CVR D) (1:25) (PAULINA GANUCHEAU) [1:25]",
+        "(CVR B) (LAIA LOPEZ)",
+        "(CVR C) (GRETEL LUSKY)",
+        "(CVR E) (BLANK SKETCH)"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "1:25 Ratio Variant"
+      ],
       "foc_days_left": 10,
       "foc_status": "open",
       "trend": [
@@ -2547,32 +3247,37 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/60396240475800111-197x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F60396240475800111.webp&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/60396240475800141.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/60396240475800141-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F60396240475800141.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/60396240475800131.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/60396240475800131-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F60396240475800131.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/60396240475800121.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/60396240475800121-197x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F60396240475800121.webp&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B"
         }
       ],
       "hype": 5,
       "invest": 4,
+      "art": 5,
       "hype_delta": -1,
       "invest_delta": -2,
       "hype_score": 5,
@@ -2596,8 +3301,19 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR B ANDREA SORRENTINO VAR",
+        "CVR C SAMUEL ARAYA VAR",
+        "CVR D HERNAN GONZALEZ VAR",
+        "CVR E ANDREA SORRENTINO CARDSTOCK VIRGIN VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Jacob Phillips Cover A",
+        "Andrea Sorrentino Variant",
+        "Samuel Araya Variant"
+      ],
       "foc_days_left": 38,
       "foc_status": "open",
       "trend": [
@@ -2653,6 +3369,7 @@
       ],
       "hype": 5,
       "invest": 4,
+      "art": 5,
       "hype_delta": -1,
       "invest_delta": -2,
       "hype_score": 5,
@@ -2676,8 +3393,12 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Jésus Merino 4 részes connecting cover szett"
+      ],
       "foc_days_left": 38,
       "foc_status": "open",
       "trend": [
@@ -2722,27 +3443,35 @@
         "UniverseContinuity",
         "KeyIssueForensics"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801690100111.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801690100111-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801690100111.jpg&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/76156801690100111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801690100111.jpg",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801690100111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801690100111.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801690100111-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801690100111.jpg&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/76156801690100111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801690100111.jpg",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801690100111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "(CVR A)"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801690100121.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/76156801690100121-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F76156801690100121.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801690100121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801690100121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801690100121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "(CVR B)",
+          "matched_variant": "CVR B variáns"
         }
       ],
       "hype": 5,
       "invest": 4,
+      "art": 5,
       "hype_delta": -1,
       "invest_delta": -2,
       "hype_score": 5,
@@ -2766,8 +3495,14 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "(CVR B)"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Mike Norton CVR A"
+      ],
       "foc_days_left": 38,
       "foc_status": "open",
       "trend": [
@@ -2813,55 +3548,46 @@
         "FranchiseLongevity",
         "VariantArbitrage"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600111.webp",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600111-195x300.webp",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801570600111.webp&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/76156801570600111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600111.webp",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801570600111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600111.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600111-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801570600111.webp&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/76156801570600111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600111.webp",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801570600111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "(CVR A) (STAN SAKAI)"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600131.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600131-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801570600131.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801570600121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801570600121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801570600121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "(CVR B) (MICHAEL AVON OEMING)",
+          "matched_variant": "Michael Avon Oeming variáns"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600121.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801570600121-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801570600121.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/9781962265454.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/9781962265454-390x205.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F9781962265454.webp&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/85876100697301001.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/85876100697301001-390x205.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F85876100697301001.webp&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946035369209041.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946035369209041-390x205.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F65946035369209041.webp&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801570600131?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801570600131",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801570600131%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C",
+          "is_recommended": true,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "(CVR C) (BEN BISHOP)",
+          "matched_variant": "Ben Bishop variáns"
         }
       ],
       "hype": 5,
       "invest": 4,
+      "art": 5,
       "hype_delta": -1,
       "invest_delta": -2,
       "hype_score": 5,
@@ -2885,8 +3611,15 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "(CVR B) (MICHAEL AVON OEMING)",
+        "(CVR C) (BEN BISHOP)"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Stan Sakai CVR A"
+      ],
       "foc_days_left": 45,
       "foc_status": "open",
       "trend": [
@@ -2937,55 +3670,98 @@
         "CreatorPedigree",
         "ScarcityModeling"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011-198x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201011.jpg&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/64985600109201011?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011.jpg",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600109201011%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201011.jpg&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/64985600109201011?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201011.jpg",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600109201011%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A DUSTIN WEAVER"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201071.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201071-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201071.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/64985600109201021?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/64985600109201021",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600109201021%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B ELIA BONETTI VAR"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201061.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201061-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201061.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/64985600109201031?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/64985600109201031",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600109201031%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "COVER C SEBASTIÁN CABROL VAR"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201051.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201051-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201051.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/64985600109201041?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/64985600109201041",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600109201041%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D",
+          "letter_source": "prh",
+          "hint": "COVER D BLANK SKETCH VAR"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201041.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201041-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201041.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/64985600109201051?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/64985600109201051",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600109201051%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover E",
+          "is_recommended": true,
+          "cover_letter": "E",
+          "letter_source": "prh",
+          "hint": "COVER E DUSTIN WEAVER FOIL VAR",
+          "matched_variant": "Cover F Dustin Weaver Character Design 1:10 variáns"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201031.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/64985600109201031-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F64985600109201031.jpg&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/64985600109201061?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/64985600109201061",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600109201061%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover F 1:10",
+          "is_recommended": true,
+          "cover_letter": "F",
+          "letter_source": "prh",
+          "hint": "COVER F DUSTIN WEAVER CHARACTER DESIGN 1:10 VAR [1:10]",
+          "matched_variant": "Cover F Dustin Weaver Character Design 1:10 variáns"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/64985600109201071?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/64985600109201071",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600109201071%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover G 1:20",
+          "is_recommended": true,
+          "cover_letter": "G",
+          "letter_source": "prh",
+          "hint": "COVER G JEFFREY ALAN LOVE 1:20 VAR [1:20]",
+          "matched_variant": "Cover G Jeffrey Alan Love 1:20 arányú variáns"
+        },
+        {
+          "url": "https://images.penguinrandomhouse.com/cover/64985600109201081?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/64985600109201081",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600109201081%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover H 1:50",
+          "is_recommended": true,
+          "cover_letter": "H",
+          "letter_source": "prh",
+          "hint": "COVER H KELLEY JONES 1:50 VAR [1:50]",
+          "matched_variant": "Cover H Kelley Jones 1:50 arányú variáns"
         }
       ],
       "hype": 4,
       "invest": 4,
+      "art": 6,
       "hype_delta": -2,
       "invest_delta": -2,
       "hype_score": 4,
@@ -3009,8 +3785,18 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER H KELLEY JONES 1:50 VAR [1:50]",
+        "COVER G JEFFREY ALAN LOVE 1:20 VAR [1:20]",
+        "COVER F DUSTIN WEAVER CHARACTER DESIGN 1:10 VAR [1:10]",
+        "COVER B ELIA BONETTI VAR",
+        "COVER C SEBASTIÁN CABROL VAR",
+        "COVER D BLANK SKETCH VAR",
+        "COVER E DUSTIN WEAVER FOIL VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [],
       "foc_days_left": 10,
       "foc_status": "open",
       "trend": [
@@ -3065,39 +3851,45 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403636700111-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403636700111.webp&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403636700161.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403636700161-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403636700161.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "label": "Cover F",
+          "is_recommended": false,
+          "cover_letter": "F"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403636700141.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403636700141-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403636700141.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403636700131.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403636700131-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403636700131.webp&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403636700121.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403636700121-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403636700121.webp&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B"
         }
       ],
       "hype": 4,
       "invest": 4,
+      "art": 6,
       "hype_delta": -2,
       "invest_delta": -2,
       "hype_score": 4,
@@ -3121,8 +3913,17 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "VARIANT RI (25) (FRANCAVILLA) [1:25]",
+        "VARIANT C (CURREY)"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "1:25 Ratio Variant",
+        "Francavilla Variant",
+        "Vilchez Movie Marquee Variant Set"
+      ],
       "foc_days_left": 38,
       "foc_status": "open",
       "trend": [
@@ -3167,27 +3968,35 @@
         "VariantArbitrage",
         "KeyIssueForensics"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300111.webp",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300111-195x300.webp",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801683300111.webp&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/76156801683300111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300111.webp",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801683300111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300111.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300111-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801683300111.webp&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/76156801683300111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300111.webp",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801683300111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "(CVR A) (BEN STENBECK)"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300121.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/76156801683300121-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F76156801683300121.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/76156801683300121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/76156801683300121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F76156801683300121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "(CVR B) (MIKE MIGNOLA)",
+          "matched_variant": "Mike Mignola variáns borító"
         }
       ],
       "hype": 4,
       "invest": 4,
+      "art": 5,
       "hype_delta": -2,
       "invest_delta": -2,
       "hype_score": 4,
@@ -3211,8 +4020,14 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "(CVR B) (MIKE MIGNOLA)"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Ben Stenbeck CVR A"
+      ],
       "foc_days_left": 66,
       "foc_status": "open",
       "trend": [
@@ -3257,27 +4072,35 @@
         "FormatDiscounting",
         "KeyIssueForensics"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/MARSFXTHWIP2027001cov.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/MARSFXTHWIP2027001cov-198x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FMARSFXTHWIP2027001cov.jpg&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/75960621725000111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/MARSFXTHWIP2027001cov.jpg",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621725000111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/MARSFXTHWIP2027001cov.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/MARSFXTHWIP2027001cov-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FMARSFXTHWIP2027001cov.jpg&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/75960621725000111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/MARSFXTHWIP2027001cov.jpg",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621725000111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/MARSFXTHWIP2027001_chiarello_var.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/MARSFXTHWIP2027001_chiarello_var-198x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2FMARSFXTHWIP2027001_chiarello_var.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": true
+          "url": "https://images.penguinrandomhouse.com/cover/75960621725000121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/75960621725000121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F75960621725000121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B MARK CHIARELLO VARIANT",
+          "matched_variant": "Cover B Mark Chiarello Variant"
         }
       ],
       "hype": 5,
       "invest": 2,
+      "art": 5,
       "hype_delta": -2,
       "invest_delta": -4,
       "hype_score": 5,
@@ -3301,8 +4124,14 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER B MARK CHIARELLO VARIANT"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Alessandro Cappuccio Main Cover"
+      ],
       "foc_days_left": 17,
       "foc_status": "open",
       "trend": [
@@ -3352,55 +4181,77 @@
         "VariantArbitrage",
         "IndiePrintRunDynamics"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600111.webp",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600111-198x300.webp",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F64985600127600111.webp&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/64985600127600111?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600111.webp",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600127600111%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600111.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600111-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F64985600127600111.webp&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/64985600127600111?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600111.webp",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600127600111%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A TYLER CROOK"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600161.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600161-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F64985600127600161.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/64985600127600121?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/64985600127600121",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600127600121%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B EMILY SCHNALL VAR",
+          "matched_variant": "Cover B Emily Schnall Variant"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600151.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600151-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F64985600127600151.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/64985600127600131?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/64985600127600131",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600127600131%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "COVER C ANAND RK VAR"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600141.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600141-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F64985600127600141.webp&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/64985600127600141?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/64985600127600141",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600127600141%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D",
+          "letter_source": "prh",
+          "hint": "COVER D BLANK SKETCH VAR"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600131.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600131-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F64985600127600131.webp&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/64985600127600151?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/64985600127600151",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600127600151%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover E",
+          "is_recommended": true,
+          "cover_letter": "E",
+          "letter_source": "prh",
+          "hint": "COVER E TYLER CROOK SILVER FOIL VAR",
+          "matched_variant": "Cover E Tyler Crook Silver Foil Variant"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600121.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/64985600127600121-198x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F64985600127600121.webp&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/64985600127600161?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/64985600127600161",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F64985600127600161%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover F 1:20",
+          "is_recommended": true,
+          "cover_letter": "F",
+          "letter_source": "prh",
+          "hint": "COVER F NOAH BAILEY 1:20 VAR [1:20]",
+          "matched_variant": "Cover F Noah Bailey 1:20 Variant"
         }
       ],
       "hype": 4,
       "invest": 3,
+      "art": 6,
       "hype_delta": -2,
       "invest_delta": -3,
       "hype_score": 4,
@@ -3424,8 +4275,16 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER F NOAH BAILEY 1:20 VAR [1:20]",
+        "COVER B EMILY SCHNALL VAR",
+        "COVER C ANAND RK VAR",
+        "COVER D BLANK SKETCH VAR",
+        "COVER E TYLER CROOK SILVER FOIL VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [],
       "foc_days_left": 38,
       "foc_status": "open",
       "trend": [
@@ -3480,25 +4339,29 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403637400111-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403637400111.webp&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403637400141.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403637400141-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403637400141.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403637400131.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/82771403637400131-195x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F82771403637400131.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C"
         }
       ],
       "hype": 4,
       "invest": 3,
+      "art": 6,
       "hype_delta": -2,
       "invest_delta": -3,
       "hype_score": 4,
@@ -3522,8 +4385,18 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "VARIANT RI (10) (BALDEON) [1:10]",
+        "VARIANT B (BIVENS)",
+        "VARIANT C (CATALAN)"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "1:10 Ratio Variant",
+        "Bob Q Main Cover",
+        "Bivens Variant"
+      ],
       "foc_days_left": 45,
       "foc_status": "open",
       "trend": [
@@ -3578,46 +4451,53 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240479601011-197x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F60396240479601011.jpg&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240479601051.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240479601051-197x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F60396240479601051.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "label": "Cover E",
+          "is_recommended": false,
+          "cover_letter": "E"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240479601041.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240479601041-197x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F60396240479601041.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240479601031.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240479601031-197x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F60396240479601031.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240479601021.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240479601021-197x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F60396240479601021.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240479601061.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/60396240479601061-197x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F60396240479601061.jpg&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
+          "label": "Cover F",
+          "is_recommended": false,
+          "cover_letter": "F"
         }
       ],
       "hype": 4,
       "invest": 3,
+      "art": 5,
       "hype_delta": -2,
       "invest_delta": -3,
       "hype_score": 4,
@@ -3641,8 +4521,20 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR B MIGUEL MERCADO VAR",
+        "CVR C TOM DERENICK VAR",
+        "CVR D GABRIEL HARDMAN VAR",
+        "CVR E MIKE PERKINS VIRGIN VAR",
+        "CVR F MIGUEL MERCADO FOIL VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Mike Perkins Cover A",
+        "Miguel Mercado Variant",
+        "Gabriel Hardman Variant"
+      ],
       "foc_days_left": 31,
       "foc_status": "open",
       "trend": [
@@ -3721,6 +4613,7 @@
       ],
       "hype": 4,
       "invest": 3,
+      "art": 5,
       "hype_delta": -2,
       "invest_delta": -3,
       "hype_score": 4,
@@ -3744,8 +4637,13 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Hannah Templer & Brandt&Stein Cover A",
+        "Card Stock Variant ($4.99)"
+      ],
       "foc_days_left": 52,
       "foc_status": "open",
       "trend": [
@@ -3800,18 +4698,21 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/85876100697301001-193x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F85876100697301001.webp&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/85876100697301011.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/85876100697301011-193x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F85876100697301011.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B"
         }
       ],
       "hype": 4,
       "invest": 3,
+      "art": 5,
       "hype_delta": -2,
       "invest_delta": -3,
       "hype_score": 4,
@@ -3835,8 +4736,14 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "A.L. Kaplan Cover A",
+        "Yuko Shimizu Variant",
+        "Sweeney Boo Variant"
+      ],
       "foc_days_left": 31,
       "foc_status": "open",
       "trend": [
@@ -3891,39 +4798,45 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/60196140544800111-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F60196140544800111.webp&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/60196140544800151.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/60196140544800151-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F60196140544800151.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": true
+          "label": "Cover E",
+          "is_recommended": false,
+          "cover_letter": "E"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/60196140544800141.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/60196140544800141-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F60196140544800141.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": true
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/60196140544800131.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/60196140544800131-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F60196140544800131.webp&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": true
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/60196140544800121.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/60196140544800121-196x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F60196140544800121.webp&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": true
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B"
         }
       ],
       "hype": 4,
       "invest": 3,
+      "art": 5,
       "hype_delta": -2,
       "invest_delta": -3,
       "hype_score": 4,
@@ -3947,8 +4860,19 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR B RIAN GONZALEZ VAR",
+        "CVR C VALENTINE SMITH VAR",
+        "CVR D DANICA BRINE VAR",
+        "CVR E RIAN GONZALEZ CARDSTOCK VIRGIN VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Paulina Ganucheau Cover A",
+        "Rian Gonzalez Variant",
+        "Danica Brine Variant"
+      ],
       "foc_days_left": 52,
       "foc_status": "open",
       "trend": [
@@ -3995,55 +4919,46 @@
         "VariantArbitrage",
         "KeyIssueForensics"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/10/81019628048901011.jpg",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/81019628048901011-195x300.jpg",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F81019628048901011.jpg&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/81019628048901011?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/81019628048901011.jpg",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F81019628048901011%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/81019628048901011.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/81019628048901011-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F81019628048901011.jpg&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/81019628048901011?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/81019628048901011.jpg",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F81019628048901011%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A MARIKA CRESTA"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/81019628048901041.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/81019628048901041-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F81019628048901041.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/81019628048901021?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/81019628048901021",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F81019628048901021%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B JOËLLE JONES",
+          "matched_variant": "Cover B Joëlle Jones"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/81019628048901021.jpg",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/81019628048901021-195x300.jpg",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F81019628048901021.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036764802111.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/72513036764802111-390x205.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F72513036764802111.webp&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/85005599406503011.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/85005599406503011-390x205.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F85005599406503011.webp&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
-        },
-        {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/65946007369900251.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/65946007369900251-390x205.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F65946007369900251.webp&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/81019628048901041?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/81019628048901041",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F81019628048901041%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C 1:10",
+          "is_recommended": true,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "COVER C ANDREW K. CURREY 1:10 [1:10]",
+          "matched_variant": "Cover C Andrew K. Currey (1:10)"
         }
       ],
       "hype": 4,
       "invest": 3,
+      "art": 6,
       "hype_delta": -2,
       "invest_delta": -3,
       "hype_score": 4,
@@ -4067,8 +4982,15 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER C ANDREW K. CURREY 1:10 [1:10]",
+        "COVER B JOËLLE JONES"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "COVER C ANDREW K. CURREY 1:10"
+      ],
       "foc_days_left": 3,
       "foc_status": "soon",
       "trend": [
@@ -4115,34 +5037,46 @@
         "VariantArbitrage",
         "KeyIssueForensics"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628040301011.webp",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628040301011-195x300.webp",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F81019628040301011.webp&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/81019628040301011?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628040301011.webp",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F81019628040301011%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628040301011.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628040301011-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F81019628040301011.webp&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/81019628040301011?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628040301011.webp",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F81019628040301011%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A DAVID RUBÍN"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628040301041.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628040301041-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F81019628040301041.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/81019628040301021?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/81019628040301021",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F81019628040301021%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B GILBERT HERNANDEZ",
+          "matched_variant": "Cover B Gilbert Hernandez"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628040301021.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628040301021-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F81019628040301021.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/81019628040301041?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/81019628040301041",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F81019628040301041%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C 1:10",
+          "is_recommended": true,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "COVER C J. GONZO 1:10 [1:10]",
+          "matched_variant": "Cover C J. Gonzo (1:10)"
         }
       ],
       "hype": 4,
       "invest": 3,
+      "art": 6,
       "hype_delta": -2,
       "invest_delta": -3,
       "hype_score": 4,
@@ -4166,8 +5100,15 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER C J. GONZO 1:10 [1:10]",
+        "COVER B GILBERT HERNANDEZ"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "COVER C J. GONZO 1:10"
+      ],
       "foc_days_left": 45,
       "foc_status": "open",
       "trend": [
@@ -4214,34 +5155,46 @@
         "VariantArbitrage",
         "KeyIssueForensics"
       ],
-      "cover_image": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628038001011.webp",
-      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628038001011-195x300.webp",
-      "cover_proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F81019628038001011.webp&w=480&output=webp",
+      "cover_image": "https://images.penguinrandomhouse.com/cover/81019628038001011?width=600",
+      "cover_fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628038001011.webp",
+      "cover_proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F81019628038001011%3Fwidth%3D600&w=480&output=webp",
       "cover_gallery": [
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628038001011.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628038001011-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F81019628038001011.webp&w=480&output=webp",
+          "url": "https://images.penguinrandomhouse.com/cover/81019628038001011?width=600",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628038001011.webp",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F81019628038001011%3Fwidth%3D600&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A",
+          "letter_source": "prh",
+          "hint": "COVER A CLAIRE ROE"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628038001041.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628038001041-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F81019628038001041.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/81019628038001021?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/81019628038001021",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F81019628038001021%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": true,
+          "cover_letter": "B",
+          "letter_source": "prh",
+          "hint": "COVER B SAM WOLFE CONNELLY",
+          "matched_variant": "Cover B Sam Wolfe Connelly"
         },
         {
-          "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628038001021.webp",
-          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/81019628038001021-195x300.webp",
-          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F81019628038001021.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "url": "https://images.penguinrandomhouse.com/cover/81019628038001041?width=600",
+          "fallback": "https://images.penguinrandomhouse.com/cover/81019628038001041",
+          "proxy": "https://wsrv.nl/?url=images.penguinrandomhouse.com%2Fcover%2F81019628038001041%3Fwidth%3D600&w=480&output=webp",
+          "label": "Cover C 1:10",
+          "is_recommended": true,
+          "cover_letter": "C",
+          "letter_source": "prh",
+          "hint": "COVER C NICK DERINGTON 1:10 [1:10]",
+          "matched_variant": "Cover C Nick Derington (1:10)"
         }
       ],
       "hype": 4,
       "invest": 3,
+      "art": 6,
       "hype_delta": -2,
       "invest_delta": -3,
       "hype_score": 4,
@@ -4265,8 +5218,15 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "COVER C NICK DERINGTON 1:10 [1:10]",
+        "COVER B SAM WOLFE CONNELLY"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "COVER C NICK DERINGTON 1:10"
+      ],
       "foc_days_left": 31,
       "foc_status": "open",
       "trend": [
@@ -4321,46 +5281,61 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400111-300x225.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305012400111.jpg&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400171.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400171-200x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305012400171.jpg&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "label": "Cover G",
+          "is_recommended": false,
+          "cover_letter": "G"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400161.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400161-200x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305012400161.jpg&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "label": "Cover F",
+          "is_recommended": false,
+          "cover_letter": "F"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400151.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400151-200x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305012400151.jpg&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "label": "Cover E",
+          "is_recommended": false,
+          "cover_letter": "E"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400141.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400141-200x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305012400141.jpg&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400131.jpg",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400131-200x300.jpg",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305012400131.jpg&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C"
+        },
+        {
+          "url": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400121.jpg",
+          "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/10/70985305012400121-200x300.jpg",
+          "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F10%2F70985305012400121.jpg&w=480&output=webp",
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B"
         }
       ],
       "hype": 4,
       "invest": 3,
+      "art": 5,
       "hype_delta": -2,
       "invest_delta": -3,
       "hype_score": 4,
@@ -4384,8 +5359,21 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "CVR B CHLOE BRAILSFORD NSFW POLYBAGGED VAR",
+        "CVR C KERBCRAWLERGHOST VAR",
+        "CVR D AKLIA GABRIEL VAR",
+        "CVR E ZAWAYUKI VAR",
+        "CVR F MARCO FERRARI VAR",
+        "CVR G BLANK SKETCH VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Kerbcrawlerghost Variant",
+        "Marco Ferrari Variant",
+        "Blank Sketch Variant"
+      ],
       "foc_days_left": 10,
       "foc_status": "open",
       "trend": [
@@ -4439,46 +5427,53 @@
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946003044900111-200x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F65946003044900111.webp&w=480&output=webp",
           "label": "Cover A",
-          "is_recommended": false
+          "is_recommended": false,
+          "cover_letter": "A"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946003044900161.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946003044900161-200x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F65946003044900161.webp&w=480&output=webp",
-          "label": "Variant #1",
-          "is_recommended": false
+          "label": "Cover F",
+          "is_recommended": false,
+          "cover_letter": "F"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946003044900151.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946003044900151-198x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F65946003044900151.webp&w=480&output=webp",
-          "label": "Variant #2",
-          "is_recommended": false
+          "label": "Cover E",
+          "is_recommended": false,
+          "cover_letter": "E"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946003044900141.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946003044900141-200x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F65946003044900141.webp&w=480&output=webp",
-          "label": "Variant #3",
-          "is_recommended": false
+          "label": "Cover D",
+          "is_recommended": false,
+          "cover_letter": "D"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946003044900131.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946003044900131-200x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F65946003044900131.webp&w=480&output=webp",
-          "label": "Variant #4",
-          "is_recommended": false
+          "label": "Cover C",
+          "is_recommended": false,
+          "cover_letter": "C"
         },
         {
           "url": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946003044900121.webp",
           "fallback": "https://www.comicreleases.com/wp-content/uploads/2026/11/65946003044900121-200x300.webp",
           "proxy": "https://wsrv.nl/?url=www.comicreleases.com%2Fwp-content%2Fuploads%2F2026%2F11%2F65946003044900121.webp&w=480&output=webp",
-          "label": "Variant #5",
-          "is_recommended": false
+          "label": "Cover B",
+          "is_recommended": false,
+          "cover_letter": "B"
         }
       ],
       "hype": 4,
       "invest": 3,
+      "art": 5,
       "hype_delta": -2,
       "invest_delta": -3,
       "hype_score": 4,
@@ -4502,8 +5497,19 @@
         "model": "gemini-decision-1"
       },
       "later_printings": [],
+      "cover_labels": [
+        "SHERLOCK MODE CVR F ROMAN DIRGE FOIL VAR",
+        "SHERLOCK MODE CVR B KIT WALLIS VAR",
+        "SHERLOCK MODE CVR C ROMAN DIRGE VAR",
+        "SHERLOCK MODE CVR D ROMAN DIRGE VIRGIN CARDSTOCK VAR",
+        "SHERLOCK MODE CVR E KIT WALLIS INKS CARDSTOCK VAR"
+      ],
       "reviewRequired": true,
       "demo": false,
+      "variants_no_image": [
+        "Roman Dirge CVR A",
+        "Kit Wallis variáns borító"
+      ],
       "foc_days_left": 45,
       "foc_status": "open",
       "trend": [
