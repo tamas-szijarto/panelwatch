@@ -128,13 +128,7 @@
             <svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg><span>Pull list · <span id="pull-n">0</span></span>
           </button>
           <button id="btn-favs" type="button" class="ctl tgl" aria-haspopup="dialog" aria-controls="fav-drawer" title="Favorite creators, characters and settings">
-            <svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span><span id="fav-label">Favorites</span><span id="fav-count" class="hidden"> · 0</span></span>
-          </button>
-          <button id="btn-bell" type="button" class="ctl tgl hidden" aria-label="Alerts" title="Your alerts">
-            <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span id="bell-n" class="hidden px-1.5 rounded-full bg-pink-500 text-white text-[11px] font-black"></span>
-          </button>
-          <button id="btn-account" type="button" class="ctl tgl" aria-haspopup="dialog" title="Sign in, plans and billing">
-            <svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Sign in / Plans</span>
+            <svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span>Favorites<span id="fav-count" class="hidden"> · 0</span></span>
           </button>
         </div>
       </div>
@@ -285,9 +279,6 @@
       <div id="fav-matches" class="hidden"></div>
     </section>
 
-    <!-- Pro: personal profile and alert settings (filled in by assets/account.js) -->
-    <section id="pro-profile" class="hidden space-y-4 pt-4" style="border-top:1px solid var(--border)"></section>
-
     <!-- Settings -->
     <section id="settings-section" class="space-y-3 pt-4" style="border-top:1px solid var(--border)">
       <h3 class="text-xs font-bold uppercase tracking-wider muted inline-flex items-center gap-1.5"><svg class="ic" aria-hidden="true"><use href="#i-cog"/></svg>Settings</h3>
@@ -330,7 +321,6 @@
     </div>
   </div>
 
-  <script src="assets/account.js"></script>
   <script>
     const STORAGE_KEY = "panelwatch_user_overrides_v1";
     let baseComics = [];
@@ -425,7 +415,6 @@
     // Which favorites appear in an issue: creators in writer/artist/cover credits,
     // characters in the title, key-issue and analyst notes.
     function favMatch(c) {
-      if (!PW.can("favorites")) return { creators: [], characters: [], any: false };
       const credits = [c.writer, c.artist, c.creators, c.covers, ...(c.suggested_variants || [])].join(" | ");
       const story = [c.title, c.first_appearance, c.notes, c.comp_title].join(" | ");
       const creators = favorites.creators.filter(n => containsName(credits, n));
@@ -438,12 +427,10 @@
     }
 
     function toggleFavorite(type, name) {
-      if (!PW.can("favorites")) { PW.showAccount("Favorites are part of the Pro plan."); return; }
       const clean = plain(name).replace(/\s+/g, " ").trim().slice(0, 60);
       if (clean.length < 2) return;
       const list = favorites[type];
       const idx = list.findIndex(n => foldText(n) === foldText(clean));
-      PW.saveFavorite(type, clean, idx < 0);  // keep the account (server) copy in step
       if (idx >= 0) {
         list.splice(idx, 1);
         showToast(`Removed from favorites: ${clean}`);
@@ -463,7 +450,6 @@
         .map(n => n.replace(/^(?:written by|art by|by)\s+/i, "").trim())
         .filter(n => n.length >= 2 && !/many more/i.test(n))
         .map(n => {
-          if (!PW.can("favorites")) return `<span>${escapeHtml(n)}</span>`;
           const fav = isFavCreator(n);
           const label = fav ? `Remove ${n} from favorite creators` : `Mark ${n} as a favorite creator`;
           return `<span class="inline-flex items-center gap-0.5 whitespace-nowrap"><span class="${fav ? "text-pink-300 font-semibold" : ""}">${escapeHtml(n)}</span><button type="button"
@@ -547,6 +533,29 @@
       return ` • Accuracy (reprints): high hype ${r("high")}, medium ${r("mid")}, low ${r("low")}`;
     }
 
+    // Repo watchlist (data/watchlist.json) merged with this browser's favorites.
+    async function loadRepoWatchlist() {
+      try {
+        const res = await fetch("data/watchlist.json?ts=" + Date.now());
+        if (!res.ok) return;
+        const wl = await res.json();
+        let added = 0;
+        for (const type of ["creators", "characters"]) {
+          for (const n of (Array.isArray(wl[type]) ? wl[type] : [])) {
+            if (typeof n !== "string" || plain(n).trim().length < 2) continue;
+            if (!favorites[type].some(x => foldText(x) === foldText(n))) { favorites[type].push(plain(n).trim().slice(0, 60)); added++; }
+          }
+        }
+        for (const id of (Array.isArray(wl.issues) ? wl.issues : [])) {
+          if (typeof id === "string" && /^pw_[a-f0-9]{6,32}$/.test(id) && !(userOverrides[id] && userOverrides[id].subscribed)) {
+            userOverrides[id] = { ...(userOverrides[id] || {}), subscribed: true };
+            added++;
+          }
+        }
+        if (added) { saveFavorites(); saveOverrides(); }
+      } catch { /* optional file */ }
+    }
+
     function exportWatchlist() {
       const issues = Object.entries(userOverrides).filter(([, v]) => v && (v.subscribed || (v.want_covers || []).length)).map(([id]) => id).sort();
       const wl = { creators: [...favorites.creators].sort(), characters: [...favorites.characters].sort(), issues };
@@ -560,7 +569,6 @@
     }
 
     function renderFavorites(items) {
-      if (!PW.can("favorites")) { document.getElementById("fav-count").classList.add("hidden"); return; }
       const chips = document.getElementById("fav-chips");
       const all = [
         ...favorites.creators.map(n => ({ type: "creators", n, icon: ic("pencil") })),
@@ -677,7 +685,6 @@
     }
 
     function exactFocBadge(item) {
-      if (!PW.can("foc")) return "";
       const days = focDaysLeft(item);
       if (days === null) return "";
       const est = item.foc_estimated ? " (estimated)" : "";
@@ -689,7 +696,6 @@
 
     // Prominent FOC chip at the top of a card.
     function focChip(item) {
-      if (!PW.can("foc")) return "";
       const days = focDaysLeft(item);
       if (days === null) return `<span class="chip chip-calm chip-lg" title="No FOC date in the data">${ic("calendar")} FOC: no data</span>`;
       const est = item.foc_estimated ? " (estimated)" : "";
@@ -1061,12 +1067,6 @@
     }
 
     function render() {
-      // Free plan: the server only sent id + title, there is nothing to filter or score.
-      if (!PW.can("details")) {
-        PW.renderTitles(baseComics);
-        document.getElementById("count-badge").textContent = `${baseComics.length} issues`;
-        return;
-      }
       const q = document.getElementById("filter-search").value.trim().toLowerCase();
       const pub = document.getElementById("filter-publisher").value;
       const conv = document.getElementById("filter-conviction").value;
@@ -1452,15 +1452,13 @@
 
     async function init() {
       try {
-        await PW.boot();  // session + plan; the server only returns the data this plan includes
-        const res = await fetch("/api/releases", { credentials: "same-origin" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        const res = await fetch("data/releases.json?ts=" + Date.now());
         const data = await res.json();
         baseComics = sanitizeData(data.comics || []);
         repoPicks = sanitizeData(data.picks || {});
         if (Number.isInteger(data.focWarnDays)) focWarnDays = data.focWarnDays;
-        if (PW.can("favorites")) { favorites = await PW.loadFavorites(favorites); saveFavorites(); }
-        if (PW.can("details")) renderHealth(data);
+        await loadRepoWatchlist();
+        renderHealth(data);
 
         const sub = document.getElementById("meta-subtitle");
         sub.textContent = data.updatedAt
@@ -1484,7 +1482,7 @@
 
         render();
       } catch (err) {
-        document.getElementById("meta-subtitle").textContent = "Error loading the releases: " + err.message;
+        document.getElementById("meta-subtitle").textContent = "Error loading data/releases.json: " + err.message;
       }
     }
 
