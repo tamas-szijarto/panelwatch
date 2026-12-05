@@ -79,11 +79,21 @@ MIGRATIONS = [
     );
     CREATE INDEX alert_events_user ON alert_events(user_id, created_at);
     """,
+    # 3: per-account Interested / Wanted marks (starred, subscribed, want_covers, user_note per issue)
+    """
+    CREATE TABLE marks (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        comic_id TEXT NOT NULL,
+        data TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (user_id, comic_id)
+    );
+    """,
 ]
 
 
 def connect(path: Path) -> sqlite3.Connection:
-    conn = sqlite3.connect(str(path), timeout=15, isolation_level=None)  # autocommit; explicit BEGIN where needed
+    conn = sqlite3.connect(str(path), timeout=15, isolation_level=None, check_same_thread=False)  # autocommit; explicit BEGIN where needed
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 15000")

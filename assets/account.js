@@ -8,6 +8,7 @@
   "use strict";
 
   const NONE = { details: false, filters: false, picks: false, trends: false, foc: false, favorites: false, profile: false, alerts: false };
+  const LEGACY = { details: true, filters: true, picks: true, trends: true, foc: true, favorites: true, profile: false, alerts: false };
   const PW = (window.PW = { me: { authenticated: false, plan: "free", features: NONE, prices: { basic: 1.99, pro: 2.99 } }, features: NONE });
   PW.can = f => !!PW.features[f];
 
@@ -90,14 +91,14 @@
       "Hype, Invest and Art scores, weekly change and trend",
       "Covers, creators, price, release date, key-issue and variant notes, weekly picks",
       "Search, filters (publisher, type, month, AI), sorting, compact list",
-      "Interested / Want marks and pull list (saved in this browser)",
+      "Interested / Want marks and pull list, saved in your account",
       "Not included: FOC deadlines, favorites, alerts",
     ],
     pro: [
       "Everything in Basic",
       "FOC (final order cutoff) dates, countdowns, FOC filter and sorting",
       "Favorite creators and characters: highlighted issues, filter, synced to your account",
-      "Personal profile",
+      "Profile settings: display name, favorites, alerts",
       "Alerts on the page and/or by e-mail when a new issue features a favorite, or its Hype, Invest, Art or overall score reaches your threshold (1-10)",
     ],
   };
@@ -141,8 +142,8 @@
       const msg = el("p", { class: "text-xs muted", role: "status", "aria-live": "polite" });
       const input = el("input", { type: "email", required: true, autocomplete: "email", placeholder: "you@example.com", "aria-label": "E-mail address", class: "ctl flex-1 min-w-[12rem]", maxlength: "254" });
       const form = el("form", { class: "space-y-2" },
-        el("label", { class: "text-sm font-semibold text-white", for: "pw-email", text: "Sign in or create an account" }),
-        el("p", { class: "text-xs muted", text: "No password: we e-mail you a one-time sign-in link." }),
+        el("label", { class: "text-sm font-semibold text-white", for: "pw-email", text: "Sign in or sign up" }),
+        el("p", { class: "text-xs muted", text: "New here? Just enter your e-mail: your account is created with the first sign-in. No password, we e-mail you a one-time link." }),
         el("div", { class: "flex flex-wrap gap-2" }, input, el("button", { type: "submit", class: "btn px-4 font-bold", style: "background:var(--primary);color:#0B1020;border-color:var(--primary)", text: "Send link" })),
         msg);
       input.id = "pw-email";
@@ -166,6 +167,11 @@
       body.append(el("div", { class: "space-y-2" }, lines, actions));
     }
 
+    if (me.authenticated) {
+      const host = el("section", { class: "space-y-4 rounded-xl p-4", style: "border:1px solid var(--border-strong)" });
+      body.append(host);
+      buildProfileSettings(host);
+    }
     const plans = el("div", { class: "grid grid-cols-1 sm:grid-cols-3 gap-3" }, ["free", "basic", "pro"].map(planCard));
     body.append(plans, el("p", { class: "text-xs muted", text: "Monthly, cancel any time. Billed in EUR or USD; the currency is shown at checkout. Payments are handled by Stripe." }));
 
@@ -180,7 +186,7 @@
           },
         })));
     }
-    showDialog(me.authenticated ? "Your account" : "Sign in / plans", body, true);
+    showDialog(me.authenticated ? "Your profile" : "Sign in / Sign up", body, true);
   };
 
   // ---- Pro: profile and alerts (rendered inside the favorites drawer) ---------------------------------------
@@ -192,25 +198,49 @@
     { kind: "overall", label: "Overall score reaches", threshold: true },
   ];
 
-  async function renderProfile() {
-    const host = $("pro-profile");
-    if (!host) return;
-    host.replaceChildren();
-    if (!PW.can("profile")) { host.classList.add("hidden"); return; }
-    host.classList.remove("hidden");
+  // Settings of the signed-in user. Pro: name, favorites, alerts. Others see them locked, with the way to upgrade.
+  async function buildProfileSettings(host) {
+    host.replaceChildren(el("h3", { class: "text-sm font-bold text-white", text: "Profile settings" }));
+    if (!PW.can("profile")) {
+      host.append(
+        el("p", { class: "text-sm muted", text: "Favorite creators and characters, alerts and your display name are Pro settings. Your Interested / Want marks are saved with your account on the Basic and Pro plans." }),
+        el("p", { class: "text-sm", style: "color:var(--soon-text)", text: PW.me.plan === "free" ? "Choose Basic or Pro below." : "Upgrade to Pro below to unlock them." }));
+      return;
+    }
     let profile;
     try { profile = await PW.api("/api/profile"); } catch (e) { host.append(el("p", { class: "text-xs muted", text: e.message })); return; }
     const byKind = Object.fromEntries(profile.rules.map(r => [r.kind, r]));
 
+    // -- display name
     const name = el("input", { type: "text", class: "ctl flex-1 min-w-[10rem]", maxlength: "60", value: profile.display_name || "", "aria-label": "Display name", placeholder: "Display name" });
-    const profileBox = el("div", { class: "space-y-2" },
-      el("h3", { class: "text-xs font-bold uppercase tracking-wider ind", text: "Profile" }),
+    host.append(
       el("div", { class: "text-xs muted" }, "E-mail: ", el("span", { class: "text-white", text: profile.email })),
-      el("div", { class: "flex flex-wrap gap-2" }, name, secondary("Save", async () => {
+      el("div", { class: "flex flex-wrap gap-2" }, name, secondary("Save name", async () => {
         try { await PW.api("/api/profile", { method: "PUT", body: { display_name: name.value } }); toast("Profile saved."); } catch (e) { toast(e.message); }
-      })),
-      secondary("Account and billing", () => PW.showAccount()));
+      })));
 
+    // -- favorites
+    const chips = el("div", { class: "flex flex-wrap gap-2" });
+    const paint = fav => {
+      chips.replaceChildren(...["creators", "characters"].flatMap(type => fav[type].map(n =>
+        el("span", { class: "inline-flex items-center gap-1 text-xs pl-3 pr-1 min-h-[36px] rounded-full bg-pink-500/10 text-pink-200 border border-pink-500/30" },
+          (type === "creators" ? "Creator: " : "Character: ") + n,
+          el("button", { type: "button", class: "btn", style: "min-height:32px;min-width:32px;padding:0", "aria-label": "Remove " + n, text: "✕",
+            onclick: async () => { try { const f = await PW.api("/api/favorites/delete", { method: "POST", body: { type, name: n } }); paint(f); changed(f); } catch (e) { toast(e.message); } } })))));
+      if (!chips.children.length) chips.append(el("span", { class: "text-xs muted", text: "No favorites yet." }));
+    };
+    const changed = f => { if (window.pwFavoritesChanged) window.pwFavoritesChanged(f); };
+    paint(profile.favorites);
+    const type = el("select", { class: "ctl", "aria-label": "Type" }, el("option", { value: "creators", text: "Creator" }), el("option", { value: "characters", text: "Character" }));
+    const fname = el("input", { type: "text", class: "ctl flex-1 min-w-[10rem]", maxlength: "60", placeholder: "e.g. Jonathan Hickman or Spider-Man", "aria-label": "Favorite name" });
+    const addForm = el("form", { class: "flex flex-wrap gap-2" }, type, fname, el("button", { type: "submit", class: "btn px-3", text: "+ Add" }));
+    addForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      try { const f = await PW.api("/api/favorites", { method: "POST", body: { type: type.value, name: fname.value } }); fname.value = ""; paint(f); changed(f); } catch (err) { toast(err.message); }
+    });
+    host.append(el("h4", { class: "text-xs font-bold uppercase tracking-wider ind", text: "Favorites" }), addForm, chips);
+
+    // -- alerts
     const rows = RULES.map(def => {
       const r = byKind[def.kind] || {};
       const on = el("input", { type: "checkbox", checked: !!r.enabled, "aria-label": def.label });
@@ -226,35 +256,62 @@
             el("label", { class: "inline-flex items-center gap-1.5" }, mail, "By e-mail"))),
       };
     });
-    const alertsBox = el("div", { class: "space-y-2" },
-      el("h3", { class: "text-xs font-bold uppercase tracking-wider ind", text: "Alerts" }),
+    host.append(
+      el("h4", { class: "text-xs font-bold uppercase tracking-wider ind", text: "Alerts" }),
       el("p", { class: "text-xs muted", text: "You are alerted about issues that match after you save. Issues that already match now are not announced." }),
-      rows.map(r => r.node),
+      ...rows.map(r => r.node),
       primary("Save alerts", async () => {
         const rules = rows.filter(r => r.on.checked).map(r => ({ kind: r.def.kind, threshold: r.th ? Number(r.th.value) : null, on_page: r.page.checked, email: r.mail.checked, enabled: true }));
         if (rules.some(r => !r.on_page && !r.email)) { toast("Choose the page, e-mail or both for every active alert."); return; }
         try { await PW.api("/api/alerts/rules", { method: "PUT", body: { rules } }); toast("Alerts saved."); } catch (e) { toast(e.message); }
       }));
-    host.append(profileBox, alertsBox);
   }
-  PW.renderProfile = renderProfile;
 
   // Keeps the server copy of the favorites in step with the browser (Pro).
   PW.saveFavorite = async function (type, name, added) {
+    if (!PW.me.authenticated) return;
     try { await PW.api(added ? "/api/favorites" : "/api/favorites/delete", { method: "POST", body: { type, name } }); }
     catch (e) { toast("Could not save the favorite: " + e.message); }
   };
   // First sign-in on this browser merges the old local favorites into the account; afterwards the server list wins.
   PW.loadFavorites = async function (local) {
+    if (!PW.me.authenticated) return local;
     const key = "panelwatch_fav_imported_" + PW.me.email;
     try {
       if (!localStorage.getItem(key)) {
         const merged = await PW.api("/api/favorites/import", { method: "POST", body: { creators: local.creators, characters: local.characters } });
         localStorage.setItem(key, "1");
+        localStorage.removeItem("panelwatch_favorites_v1");  // the account is the store now
         return merged;
       }
       return (await PW.api("/api/profile")).favorites;
     } catch { return local; }
+  };
+
+  // Interested / Want marks live in the account (Basic and up). First sign-in merges what this browser already had.
+  PW.loadMarks = async function (local) {
+    if (!PW.me.authenticated) return local;
+    const key = "panelwatch_marks_imported_" + PW.me.email;
+    try {
+      if (!localStorage.getItem(key)) {
+        const server = (await PW.api("/api/marks")).marks;
+        const merged = { ...local, ...server };
+        const saved = (await PW.api("/api/marks", { method: "PUT", body: { marks: merged } })).marks;
+        localStorage.setItem(key, "1");
+        localStorage.removeItem("panelwatch_user_overrides_v1");  // the account is the store now
+        return saved;
+      }
+      return (await PW.api("/api/marks")).marks;
+    } catch { return local; }
+  };
+  let marksTimer = null;
+  PW.saveMarks = function (marks) {
+    if (!PW.me.authenticated || !PW.can("details")) return;
+    clearTimeout(marksTimer);
+    marksTimer = setTimeout(async () => {
+      try { await PW.api("/api/marks", { method: "PUT", body: { marks } }); }
+      catch (e) { toast("Could not save your marks to the account: " + e.message); }
+    }, 700);
   };
 
   // ---- alerts bell ----------------------------------------------------------------------------------------
@@ -278,11 +335,11 @@
         el("button", { type: "button", "data-open-id": ev.comic_id, class: "text-left w-full rounded-lg px-3 py-2 hover:bg-[var(--calm-bg)]", style: "border:1px solid var(--border-strong)" },
           el("div", { class: "text-sm font-bold text-white" }, ev.read ? null : el("span", { class: "px-1.5 mr-1 rounded bg-pink-500 text-white text-[11px]", text: "NEW" }), ev.title),
           el("div", { class: "text-xs muted", text: ev.message + " · " + new Date(ev.created_at).toLocaleDateString() })))))
-      : el("p", { class: "text-sm muted", text: "No alerts yet. Set them up under Favorites → Alerts." });
+      : el("p", { class: "text-sm muted", text: "No alerts yet. Set them up in your profile." });
     const body = el("div", { class: "space-y-3" }, list,
       el("div", { class: "flex flex-wrap gap-2" },
         feed.unread ? secondary("Mark all as read", async () => { await PW.api("/api/alerts/read", { method: "POST", body: {} }); refreshBell(); closeDialog(); }) : null,
-        secondary("Alert settings", () => { closeDialog(); const b = $("btn-favs"); if (b) b.click(); })));
+        secondary("Alert settings", () => { closeDialog(); PW.showAccount(); })));
     showDialog("Alerts", body, false);
   }
 
@@ -305,7 +362,7 @@
 
     // Header: account button, bell, locked favorites button.
     const acct = $("btn-account");
-    acct.querySelector("span").textContent = PW.me.authenticated ? PLAN_NAME[PW.me.plan] + " · Account" : "Sign in / Plans";
+    acct.querySelector("span").textContent = PW.me.authenticated ? PLAN_NAME[PW.me.plan] + " · Account" : "Sign in / Sign up";
     acct.onclick = () => PW.showAccount();
     const bell = $("btn-bell");
     if (bell) { bell.classList.toggle("hidden", !f.alerts); bell.onclick = openBell; }
@@ -318,7 +375,6 @@
         favs.addEventListener("click", e => { e.stopImmediatePropagation(); PW.showAccount("Favorites, FOC dates and alerts are part of the Pro plan."); }, true);
       }
     }
-    if (f.profile) renderProfile();
     refreshBell();
     if (f.alerts) setInterval(refreshBell, 5 * 60 * 1000);
   }
@@ -364,11 +420,20 @@
 
   PW.boot = async function boot() {
     await handleLoginFragment();
-    try { PW.me = await PW.api("/api/me"); } catch { /* server unreachable: stay on the free layout */ }
+    try {
+      PW.me = await PW.api("/api/me");
+    } catch {
+      // No subscription server behind this page (e.g. static hosting): behave like the classic single-user page.
+      PW.legacy = true;
+      PW.features = LEGACY;
+      const a = $("btn-account");
+      if (a) a.classList.add("hidden");
+      return PW.me;
+    }
     await handleCheckoutReturn();
     PW.features = PW.me.features || NONE;
     applyPlanUI();
-    if (location.hash === "#profile" && PW.can("profile")) setTimeout(() => { const b = $("btn-favs"); if (b) b.click(); }, 300);
+    if (location.hash === "#profile" && PW.me.authenticated) setTimeout(() => PW.showAccount(), 300);
     return PW.me;
   };
 })();

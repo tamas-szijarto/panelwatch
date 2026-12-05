@@ -5,7 +5,7 @@ FastAPI app that serves the UI (`index.html`, `assets/`) and the API. Plans (see
 | Plan | Price | Includes |
 |---|---|---|
 | Free | 0 | titles of all upcoming #1 issues; no scores, covers, notes, search, filters or sorting |
-| Basic | 1.99/month | scores with weekly change and trend, covers, creators, price, release date, key-issue and variant notes, weekly picks, search/filters/sorting, Interested/Want marks (browser-local). No FOC dates, favorites or alerts |
+| Basic | 1.99/month | scores with weekly change and trend, covers, creators, price, release date, key-issue and variant notes, weekly picks, search/filters/sorting, Interested/Want marks (saved in the account). No FOC dates, favorites or alerts |
 | Pro | 2.99/month | everything in Basic + FOC dates/countdowns/filter/sort, favorites (synced to the account), personal profile, alerts on the page and/or by e-mail for favorites and Hype/Invest/Art/overall thresholds (1-10) |
 
 Data not in a plan is removed on the server (`/api/releases`), not just hidden in the browser.

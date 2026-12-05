@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import logging
 import re
 import sqlite3
@@ -60,6 +61,37 @@ class FavoriteImport(BaseModel):
 
 class RulesBody(BaseModel):
     rules: list[dict[str, Any]] = Field(max_length=10)
+
+
+class MarksBody(BaseModel):
+    marks: dict[str, dict[str, Any]] = Field(max_length=2000)
+
+
+MARK_ID_RE = re.compile(r"^pw_[a-f0-9]{6,32}$")
+
+
+def clean_marks(raw: dict) -> dict:
+    """Keeps only the known per-issue keys with sane types; empty entries are dropped."""
+    out: dict = {}
+    for cid, v in raw.items():
+        if not MARK_ID_RE.match(cid) or not isinstance(v, dict):
+            continue
+        m: dict = {}
+        if v.get("starred") is True:
+            m["starred"] = True
+        if v.get("subscribed") is True:
+            m["subscribed"] = True
+        covers = v.get("want_covers")
+        if isinstance(covers, list):
+            cl = [str(c)[:40] for c in covers if isinstance(c, (str, int))][:20]
+            if cl:
+                m["want_covers"] = cl
+        note = v.get("user_note")
+        if isinstance(note, str) and note.strip():
+            m["user_note"] = note.strip()[:500]
+        if m:
+            out[cid] = m
+    return out
 
 
 class ReadBody(BaseModel):
@@ -257,6 +289,39 @@ def create_app(settings: Optional[Settings] = None, mailer=None, http: Optional[
 
         result = await run_in_threadpool(apply)  # an exception -> 500 -> Stripe retries the event
         return {"received": True, "result": result}
+
+    # ---- Interested / Wanted marks (Basic and up), stored with the account -------------------------------------
+
+    def require_details(user=Depends(require_user)) -> sqlite3.Row:
+        if not at_least(user["plan"], "basic"):
+            raise HTTPException(403, "Marks are part of the Basic and Pro plans")
+        return user
+
+    def marks_of(conn: sqlite3.Connection, user_id: int) -> dict:
+        rows = conn.execute("SELECT comic_id, data FROM marks WHERE user_id = ?", (user_id,)).fetchall()
+        return {r["comic_id"]: json.loads(r["data"]) for r in rows}
+
+    @app.get("/api/marks")
+    def marks_get(user=Depends(require_details), conn=Depends(get_conn)):
+        return {"marks": marks_of(conn, user["id"])}
+
+    @app.put("/api/marks")
+    def marks_put(body: MarksBody, user=Depends(require_details), conn=Depends(get_conn)):
+        """Replaces the account's marks with the browser's current set (last write wins)."""
+        marks = clean_marks(body.marks)
+        t = now()
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            conn.execute("DELETE FROM marks WHERE user_id = ?", (user["id"],))
+            conn.executemany(
+                "INSERT INTO marks (user_id, comic_id, data, updated_at) VALUES (?, ?, ?, ?)",
+                [(user["id"], cid, json.dumps(v, separators=(",", ":")), t) for cid, v in marks.items()],
+            )
+            conn.execute("COMMIT")
+        except Exception:
+            conn.execute("ROLLBACK")
+            raise
+        return {"marks": marks}
 
     # ---- Pro: profile, favorites, alerts ----------------------------------------------------------------------
 

@@ -368,3 +368,22 @@ def test_alert_helpers_fold_and_whole_word():
     assert alerts.contains_name("Written by Zoë Quinn", "zoe quinn")
     assert not alerts.contains_name("Spider-Manor", "Spider-Man")
     assert alerts.contains_name("SPIDER-MAN #1", "spider-man")
+
+
+# ---- marks (Interested / Wanted) ----------------------------------------------------------------------------
+
+def test_marks_stored_per_account_for_basic_and_up(env):
+    assert env.client.get("/api/marks").status_code == 401
+    login(env)
+    assert env.client.get("/api/marks").status_code == 403  # free
+    set_plan(env, "basic")
+    body = {"marks": {
+        "pw_abc123": {"starred": True, "subscribed": True, "want_covers": ["B", 1], "user_note": " hi ", "evil": "x"},
+        "pw_def456": {"starred": False},                  # empty -> dropped
+        "../etc": {"starred": True},                      # bad id -> dropped
+    }}
+    r = env.client.put("/api/marks", json=body)
+    assert r.json()["marks"] == {"pw_abc123": {"starred": True, "subscribed": True, "want_covers": ["B", "1"], "user_note": "hi"}}
+    assert env.client.get("/api/marks").json() == r.json()
+    env.client.put("/api/marks", json={"marks": {}})
+    assert env.client.get("/api/marks").json() == {"marks": {}}
