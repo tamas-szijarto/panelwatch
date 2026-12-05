@@ -36,10 +36,10 @@ jobs:
       - name: Run tests
         run: python -m pytest -q tests
 
-      - name: Pull previous state from the PanelWatch server
+      - name: Pull previous state from Supabase Storage
         env:
-          PANELWATCH_URL: ${{ secrets.PANELWATCH_URL }}
-          PANELWATCH_ADMIN_TOKEN: ${{ secrets.PANELWATCH_ADMIN_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/sync_state.py pull
 
       - name: Run PanelWatch Pipeline
@@ -52,10 +52,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -u scripts/collect.py
 
-      - name: Publish data to the PanelWatch server and send alerts
+      - name: Publish data to Supabase Storage and send alerts
         env:
-          PANELWATCH_URL: ${{ secrets.PANELWATCH_URL }}
-          PANELWATCH_ADMIN_TOKEN: ${{ secrets.PANELWATCH_ADMIN_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           python scripts/sync_state.py push
           python scripts/sync_state.py alerts

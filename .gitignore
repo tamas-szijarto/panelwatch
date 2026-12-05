@@ -9,5 +9,4 @@ __pycache__/
 data/releases.json
 data/post_cache.json
 data/history.json
-server/var/
 .env

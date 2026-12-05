@@ -1,0 +1,8 @@
+project_id = "panelwatch"
+
+# Authenticity of these two calls is checked inside the function (Stripe signature / service-role key).
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.alerts-run]
+verify_jwt = false

@@ -327,6 +327,8 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"></script>
+  <script src="assets/config.js"></script>
   <script src="assets/account.js"></script>
   <script>
     const STORAGE_KEY = "panelwatch_user_overrides_v1";
@@ -1454,9 +1456,7 @@
     async function init() {
       try {
         await PW.boot();  // session + plan; the server only returns the data this plan includes
-        const res = await fetch(PW.legacy ? "data/releases.json?ts=" + Date.now() : "/api/releases", { credentials: "same-origin" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
+        const data = await PW.releases();
         baseComics = sanitizeData(data.comics || []);
         repoPicks = sanitizeData(data.picks || {});
         if (Number.isInteger(data.focWarnDays)) focWarnDays = data.focWarnDays;

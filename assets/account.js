@@ -29,22 +29,121 @@
   const toast = msg => (window.showToast ? window.showToast(msg) : undefined);
   const money = n => Number(n).toFixed(2);
 
-  PW.api = async function api(path, opts = {}) {
-    const res = await fetch(path, {
-      method: opts.method || "GET",
-      credentials: "same-origin",
-      headers: opts.body !== undefined ? { "Content-Type": "application/json" } : undefined,
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-    });
-    let data = null;
-    try { data = await res.json(); } catch { /* empty body */ }
-    if (!res.ok) {
-      const d = data && data.detail;
-      const err = new Error(typeof d === "string" ? d : Array.isArray(d) ? "Please check the form and try again." : "Request failed (" + res.status + ")");
-      err.status = res.status;
-      throw err;
+  // ---- backend: Supabase (auth, row-level-secured tables, edge functions) ---------------------------------
+  // PW.api keeps the same route names the UI always used; each route is answered by Supabase.
+  const CFG = window.PANELWATCH || {};
+  const FEATURES = {
+    free: NONE,
+    basic: { details: true, filters: true, picks: true, trends: true, foc: false, favorites: false, profile: false, alerts: false },
+    pro: { details: true, filters: true, picks: true, trends: true, foc: true, favorites: true, profile: true, alerts: true },
+  };
+  let sb = null;
+  function client() {
+    if (!sb) {
+      if (!CFG.supabaseUrl || !CFG.supabaseAnonKey || !window.supabase) throw new Error("not configured");
+      sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    }
+    return sb;
+  }
+  const fail = (message, status) => Object.assign(new Error(message || "Request failed"), { status });
+
+  async function fn(name, body) {
+    const { data, error } = await client().functions.invoke(name, { body });
+    if (error) {
+      let detail = error.message;
+      try { detail = (await error.context.json()).detail || detail; } catch { /* not an HTTP error body */ }
+      throw fail(detail, error.context && error.context.status);
     }
     return data;
+  }
+  const ok = ({ data, error }) => { if (error) throw fail(error.message, 400); return data; };
+
+  async function currentUser() {
+    const { data } = await client().auth.getSession();
+    return data.session ? data.session.user : null;
+  }
+
+  const ROUTES = {
+    "GET /api/me": async () => {
+      const user = await currentUser();
+      const prices = { basic: 1.99, pro: 2.99 };
+      if (!user) return { authenticated: false, plan: "free", features: NONE, prices, checkout_enabled: true };
+      const p = ok(await client().from("profiles").select("*").eq("user_id", user.id).maybeSingle()) || {};
+      const plan = p.plan || "free";
+      return {
+        authenticated: true, email: user.email, display_name: p.display_name || "", plan, features: FEATURES[plan], prices, checkout_enabled: true,
+        subscription: { status: p.sub_status || "", cancel_at_period_end: !!p.cancel_at_period_end, current_period_end: p.current_period_end, can_manage: !!p.stripe_customer_id },
+      };
+    },
+    "GET /api/releases": () => fn("releases"),
+    "POST /api/auth/request": async body => {
+      const email = String(body.email || "").trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw fail("Enter a valid e-mail address", 422);
+      ok(await client().auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } }));
+      return { message: "Check your inbox: a sign-in link is on its way. New addresses get an account automatically." };
+    },
+    "POST /api/auth/logout": async () => { await client().auth.signOut(); return { ok: true }; },
+    "POST /api/billing/checkout": body => fn("checkout", body),
+    "POST /api/billing/portal": () => fn("portal", {}),
+    "DELETE /api/me": async () => { await fn("account", { action: "delete" }); await client().auth.signOut({ scope: "local" }).catch(() => {}); return { ok: true }; },
+    "GET /api/profile": async () => {
+      const user = await currentUser();
+      if (!user) throw fail("Sign in required", 401);
+      const [p, favs, rules] = await Promise.all([
+        client().from("profiles").select("display_name").eq("user_id", user.id).maybeSingle(),
+        client().from("favorites").select("type,name").order("name_fold"),
+        client().from("alert_rules").select("kind,threshold,on_page,email,enabled").order("kind"),
+      ]);
+      return {
+        email: user.email, display_name: (ok(p) || {}).display_name || "",
+        favorites: groupFavs(ok(favs)),
+        rules: ok(rules).map(r => ({ ...r, threshold: r.threshold === null ? null : Number(r.threshold) })),
+      };
+    },
+    "PUT /api/profile": async body => {
+      const user = await currentUser();
+      ok(await client().from("profiles").update({ display_name: String(body.display_name || "").trim().slice(0, 60) }).eq("user_id", user.id));
+      return { ok: true };
+    },
+    "POST /api/favorites": body => fn("account", { action: "favorites.add", ...body }),
+    "POST /api/favorites/delete": body => fn("account", { action: "favorites.remove", ...body }),
+    "POST /api/favorites/import": body => fn("account", { action: "favorites.import", ...body }),
+    "PUT /api/alerts/rules": body => fn("account", { action: "rules.save", rules: body.rules }),
+    "GET /api/alerts": async () => {
+      const rows = ok(await client().from("alert_events").select("id,kind,comic_id,title,message,created_at,read_at")
+        .eq("baseline", false).eq("want_page", true).order("created_at", { ascending: false }).limit(50));
+      const { count } = await client().from("alert_events").select("id", { count: "exact", head: true }).eq("baseline", false).eq("want_page", true).is("read_at", null);
+      return { unread: count || 0, events: rows.map(r => ({ id: r.id, kind: r.kind, comic_id: r.comic_id, title: r.title, message: r.message, created_at: r.created_at, read: !!r.read_at })) };
+    },
+    "POST /api/alerts/read": async body => {
+      let q = client().from("alert_events").update({ read_at: new Date().toISOString() }).is("read_at", null);
+      if (Array.isArray(body.ids)) q = q.in("id", body.ids.slice(0, 200));
+      ok(await q);
+      return ROUTES["GET /api/alerts"]();
+    },
+    "GET /api/marks": async () => {
+      const rows = ok(await client().from("marks").select("comic_id,data"));
+      return { marks: Object.fromEntries(rows.map(r => [r.comic_id, r.data])) };
+    },
+    "PUT /api/marks": async body => ({ marks: ok(await client().rpc("replace_marks", { p: body.marks })) }),
+  };
+  function groupFavs(rows) {
+    return { creators: rows.filter(r => r.type === "creators").map(r => r.name), characters: rows.filter(r => r.type === "characters").map(r => r.name) };
+  }
+
+  PW.api = async function api(path, opts = {}) {
+    const route = ROUTES[(opts.method || "GET") + " " + path];
+    if (!route) throw fail("Unknown request " + path);
+    return route(opts.body || {});
+  };
+  // The dataset: from the backend (plan-redacted), or the classic public file when no backend is configured.
+  PW.releases = async function () {
+    if (PW.legacy) {
+      const res = await fetch("data/releases.json?ts=" + Date.now());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }
+    return PW.api("/api/releases");
   };
 
   // ---- dialog ---------------------------------------------------------------------------------------------
@@ -394,14 +493,12 @@
   };
 
   // ---- boot -----------------------------------------------------------------------------------------------
-  async function handleLoginFragment() {
-    const m = /^#login=([\w-]{20,200})$/.exec(location.hash);
+  // A failed or expired magic link comes back as #error_description=... : tell the user instead of failing silently.
+  function handleAuthError() {
+    const m = /[#&]error_description=([^&]+)/.exec(location.hash);
     if (!m) return;
-    history.replaceState(null, "", location.pathname + location.search);  // the token must not stay in the URL
-    try {
-      await PW.api("/api/auth/verify", { method: "POST", body: { token: m[1] } });
-      toast("Signed in.");
-    } catch (e) { toast(e.message); }
+    history.replaceState(null, "", location.pathname + location.search);
+    toast(decodeURIComponent(m[1].replace(/\+/g, " ")) + ". Request a new sign-in link.");
   }
   async function handleCheckoutReturn() {
     const q = new URLSearchParams(location.search);
@@ -419,11 +516,11 @@
   }
 
   PW.boot = async function boot() {
-    await handleLoginFragment();
+    handleAuthError();
     try {
       PW.me = await PW.api("/api/me");
     } catch {
-      // No subscription server behind this page (e.g. static hosting): behave like the classic single-user page.
+      // No backend configured (assets/config.js) or reachable: behave like the classic single-user page.
       PW.legacy = true;
       PW.features = LEGACY;
       const a = $("btn-account");

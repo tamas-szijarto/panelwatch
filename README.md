@@ -44,4 +44,4 @@ Note: the Gemini model names (`GEMINI_ANALYST_MODEL`) can be set through an envi
 
 ## Subscriptions (Free / Basic / Pro)
 
-The UI is now served by the subscription server in `server/` (see `server/README.md`), not GitHub Pages. The weekly pipeline pulls its state from the server, runs, uploads the datasets back (`scripts/sync_state.py`) and triggers the Pro alerts. Item 12 (UI reading `data/watchlist.json`) is replaced by account-synced favorites for Pro users.
+The page stays on GitHub Pages; accounts, plan gating, Stripe billing and alerts run on Supabase (see `supabase/README.md`). Until `assets/config.js` is filled in, the page works as the classic single-user page. The weekly pipeline pulls its state from a private Supabase bucket, uploads the datasets back (`scripts/sync_state.py`) and triggers the Pro alerts. Item 12 (UI reading `data/watchlist.json`) is replaced by account-synced favorites for Pro users.
