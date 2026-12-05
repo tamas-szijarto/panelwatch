@@ -41,3 +41,7 @@ GEMINI_API_KEY=... python scripts/collect.py   # without a key a heuristic fallb
 Note: the Gemini model names (`GEMINI_ANALYST_MODEL`) can be set through an environment variable; for an unknown model the script automatically steps to the next fallback model. Results of issues that were already analyzed (scores, variants) are kept when the AI is unavailable. The frontend escapes all scraped data (XSS protection).
 
 14. **Distributor-driven discovery (`scripts/distributor.py`):** From the `#1`s in the PRH and Lunar lists it also picks up those that the comicreleases.com solicitation pages do not contain (📦 badge). It filters out bundles, merchandise, limited/convention editions, old-year (`(2021)`) reissues, magazines, and `VOL`/TPB volumes. They have no synopsis, so the AI analysis has low confidence; the creators with roles (writer/artist/cover) and the cover images come from Lunar. Disable with `PANELWATCH_DISTRIBUTOR_DISCOVERY=0`.
+
+## Subscriptions (Free / Basic / Pro)
+
+The UI is now served by the subscription server in `server/` (see `server/README.md`), not GitHub Pages. The weekly pipeline pulls its state from the server, runs, uploads the datasets back (`scripts/sync_state.py`) and triggers the Pro alerts. Item 12 (UI reading `data/watchlist.json`) is replaced by account-synced favorites for Pro users.

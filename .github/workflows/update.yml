@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: panelwatch-update
@@ -36,6 +36,12 @@ jobs:
       - name: Run tests
         run: python -m pytest -q tests
 
+      - name: Pull previous state from the PanelWatch server
+        env:
+          PANELWATCH_URL: ${{ secrets.PANELWATCH_URL }}
+          PANELWATCH_ADMIN_TOKEN: ${{ secrets.PANELWATCH_ADMIN_TOKEN }}
+        run: python scripts/sync_state.py pull
+
       - name: Run PanelWatch Pipeline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -46,15 +52,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -u scripts/collect.py
 
-      - name: Commit and push updated data
+      - name: Publish data to the PanelWatch server and send alerts
+        env:
+          PANELWATCH_URL: ${{ secrets.PANELWATCH_URL }}
+          PANELWATCH_ADMIN_TOKEN: ${{ secrets.PANELWATCH_ADMIN_TOKEN }}
         run: |
-          git config user.name "panelwatch-agent[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/releases.json data/post_cache.json data/history.json
-          if git diff --staged --quiet; then
-            echo "No changes to data files"
-          else
-            git commit -m "chore(agent): update PanelWatch #1 releases & cache"
-            git pull --rebase origin "${GITHUB_REF_NAME}"
-            git push
-          fi
+          python scripts/sync_state.py push
+          python scripts/sync_state.py alerts

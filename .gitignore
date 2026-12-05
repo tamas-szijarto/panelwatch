@@ -4,3 +4,10 @@ __pycache__/
 .venv/
 .DS_Store
 .pytest_cache/
+
+# paid datasets live on the server, not in the public repo
+data/releases.json
+data/post_cache.json
+data/history.json
+server/var/
+.env
